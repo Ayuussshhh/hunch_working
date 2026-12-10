@@ -51,5 +51,5 @@ const ffmpeg = (...args) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", 
 const input = ["-f", "concat", "-safe", "0", "-i", list, "-vf", "fps=30,scale=out_range=tv:out_color_matrix=bt709,format=yuv420p"];
 const color = ["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
 ffmpeg(...input, ...color, "-c:v", "libx264", "-profile:v", "high", "-level", "4.1", "-preset", "slow", "-crf", "23", "-g", "60", "-movflags", "+faststart", join(out, "hunch-demo.mp4"));
-ffmpeg("-ss", "29", "-i", join(out, "hunch-demo.mp4"), "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "4", join(out, "hunch-demo-poster.jpg"));
+ffmpeg("-ss", "32.5", "-i", join(out, "hunch-demo.mp4"), "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "4", join(out, "hunch-demo-poster.jpg"));
 console.log(`Wrote ${out}`);

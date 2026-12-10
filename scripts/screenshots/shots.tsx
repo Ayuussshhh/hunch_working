@@ -49,7 +49,7 @@ const results: Record<string, ReturnType<typeof hit>[]> = {
     hit("plumber quote - March.pdf", "Downloads", "pdf", "Page 1", "Call-out fee £65 includes inspection of the kitchen mixer tap and replacement of the cartridge if required.", { page_number: 1 }),
     hit("Flat inventory 2025.pdf", "Documents/House", "pdf", "Page 6", "Kitchen: stainless ⟦sink⟧ with single-lever mixer, minor limescale, no visible leaks at check-in.", { page_number: 6 }),
     hit("IMG_4471.jpg", "Pictures/2026/04", "jpg", "Image", "IMG_4471.jpg (image)"),
-    hit("call with landlord.mp3", "Music/Voice notes", "mp3", "Audio", "call with landlord.mp3 (audio)"),
+    hit("call with landlord.mp3", "Music/Voice notes", "mp3", "Audio · 0:42", "“…so you'll get the full £1,400 back once the flat's checked, within ten days.”"),
   ],
   "photo of a receipt": [
     hit("IMG_20261102_1841.jpg", "Pictures/Camera Roll", "jpg", "Text in image", "HALDEN HARDWARE · 2 Nov 2026 · Tap washer set 13 mm £3.49 · Plumber's tape £1.99 · TOTAL £17.82 · Card ending 4417"),
@@ -58,7 +58,7 @@ const results: Record<string, ReturnType<typeof hit>[]> = {
     hit("IMG_20261102_1840.jpg", "Pictures/Camera Roll", "jpg", "Image", "IMG_20261102_1840.jpg (image)"),
   ],
   "voice note about the deposit": [
-    hit("call with landlord.mp3", "Music/Voice notes", "mp3", "Audio", "call with landlord.mp3 (audio)"),
+    hit("call with landlord.mp3", "Music/Voice notes", "mp3", "Audio · 0:42", "“…the ⟦deposit⟧ is protected, so you'll get the full £1,400 back once the flat's checked, within ten days.”"),
     hit("Tenancy agreement.pdf", "Documents/House", "pdf", "Page 4", "The ⟦deposit⟧ of £1,400 is protected by a government-approved scheme and returned within 10 days of the end of the tenancy.", { page_number: 4 }),
     hit("flat viewing.mp4", "Videos", "mp4", "Video", "flat viewing.mp4 (video)"),
     hit("scan_0042.pdf", "Documents/Scans", "pdf", "Page 1", "RECEIPT No. 0042 · Received from Sam Patel the sum of £1,400 as tenancy ⟦deposit⟧ for Flat 3, 18 Marine Road.", { page_number: 1 }),
@@ -73,8 +73,15 @@ const results: Record<string, ReturnType<typeof hit>[]> = {
 const previews: Record<string, string> = {
   "Home repairs.docx": "Kitchen\n\nTap drips when closed. Turn off the isolation valve under the counter, take the handle off and replace the worn washer (13 mm, in the drawer by the boiler). If it still drips, the cartridge needs replacing: take a photo of it to the shop.\n\nBathroom\n\nExtractor fan rattles. Clean the grille and check the screws.\n\nHall\n\nRadiator at the far end stays cold at the top. Bleed it with the key on the hook.",
   "IMG_20261102_1841.jpg": "Text read from this photo with Windows OCR\n\nHALDEN HARDWARE\n14 Quay Street\n2 Nov 2026  18:41\n\nTap washer set 13 mm        £3.49\nPlumber's tape              £1.99\nAdjustable spanner         £12.34\n\nTOTAL                      £17.82\nCard ending 4417   APPROVED\n\nThank you for shopping local",
+  "call with landlord.mp3": "Transcript\n\n0:31  Landlord: Hi Sam, it's Martin about Flat 3.\n0:36  Landlord: Just so you know, the deposit is in the protection scheme.\n0:42  Landlord: So you'll get the full £1,400 back once the flat's checked, within ten days.\n0:49  Sam: Great. Shall I leave the keys with the agent?\n0:53  Landlord: Yes, Friday is fine.",
   "Tenancy agreement.pdf": "4. Deposit\n\nThe deposit of £1,400 is protected by a government-approved scheme and returned within 10 days of the end of the tenancy, less any agreed deductions.\n\n5. Repairs\n\nThe tenant reports repairs in writing. The landlord fixes leaks within 48 hours.",
   "Invoices 2026 export.txt": "INV-2288  2026-02-02  Northwind Café     Menu design          £480.00    paid\nINV-2289  2026-02-19  Halden & Co        Brochure, 12pp       £1,650.00  paid\nINV-2290  2026-03-03  Brightline Studio  Icon set             £720.00    paid\nINV-2291  2026-03-14  Brightline Studio  Logo refresh, 3 rds  £1,200.00  unpaid\nINV-2292  2026-04-01  Pell Physio        Website copy edit    £300.00    paid",
+};
+
+// Pictures shown in the preview, as the app sends them.
+const images: Record<string, string> = {
+  "IMG_20261102_1841.jpg": "/scripts/screenshots/samples/receipt-photo.jpg",
+  "Screenshot 2026-12-01 093112.png": "/scripts/screenshots/samples/order-screenshot.png",
 };
 
 const docs = ([
@@ -102,7 +109,7 @@ mockIPC((cmd, args) => {
     case "search_files": return results[a.query] ?? [];
     case "preview_file": {
       const h = Object.values(results).flat().find((x) => x.path === a.path)!;
-      return { ...h, size: 48211, query: a.query, content: previews[h.name] ?? h.snippet.replace(/⟦|⟧/g, "") };
+      return { ...h, size: 48211, query: a.query, content: previews[h.name] ?? h.snippet.replace(/⟦|⟧/g, ""), image: images[h.name] ?? null };
     }
     case "semantic_status": {
       if (ai !== "animate") return semantic[ai];

@@ -88,6 +88,8 @@ pub struct FilePreview {
     pub location: String,
     pub content: String,
     pub query: String,
+    /// A small JPEG of the picture as a data: URL, for image files.
+    pub image: Option<String>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -1317,7 +1319,7 @@ pub fn file_preview(
     slide_number: Option<i64>,
     query: &str,
 ) -> Result<FilePreview, String> {
-    let (name, file_type, size) = conn
+    let (name, file_type, size): (String, String, i64) = conn
         .query_row(
             "SELECT name, COALESCE(type, ''), COALESCE(size, 0) FROM documents WHERE path = ?1",
             [path],
@@ -1343,6 +1345,7 @@ pub fn file_preview(
     } else {
         hit_location(page_number, slide_number, line_start, line_end)
     };
+    let image = image_preview(path, &file_type);
     Ok(FilePreview {
         path: path.to_string(),
         name,
@@ -1355,7 +1358,44 @@ pub fn file_preview(
         location,
         content,
         query: query.to_string(),
+        image,
     })
+}
+
+/// Downscale a picture to at most 900 px a side and return it as a JPEG data: URL,
+/// so the preview can show the photo itself. None when it is not a picture or
+/// cannot be read.
+fn image_preview(path: &str, file_type: &str) -> Option<String> {
+    if !matches!(
+        file_type.to_ascii_lowercase().as_str(),
+        "jpg" | "jpeg" | "png" | "webp" | "bmp" | "gif" | "tif" | "tiff"
+    ) {
+        return None;
+    }
+    let picture = image::open(path).ok()?.thumbnail(900, 900).into_rgb8();
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 82)
+        .encode_image(&picture)
+        .ok()?;
+    Some(format!("data:image/jpeg;base64,{}", base64(&jpeg)))
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n = (chunk[0] as u32) << 16
+            | (*chunk.get(1).unwrap_or(&0) as u32) << 8
+            | *chunk.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 {
+            out.push(if i <= chunk.len() {
+                TABLE[(n >> (18 - 6 * i) & 63) as usize] as char
+            } else {
+                '='
+            });
+        }
+    }
+    out
 }
 
 /// Open a file; for PDFs try to jump near the page when the OS viewer supports it.
@@ -1668,5 +1708,17 @@ mod tests {
         assert!(forget_skipped(&conn, &none).unwrap() >= 1);
         assert!(search(&conn, "plumber", 5).unwrap().is_empty());
         std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod preview_tests {
+    #[test]
+    fn base64_matches_the_standard_alphabet() {
+        assert_eq!(super::base64(b""), "");
+        assert_eq!(super::base64(b"f"), "Zg==");
+        assert_eq!(super::base64(b"fo"), "Zm8=");
+        assert_eq!(super::base64(b"foo"), "Zm9v");
+        assert_eq!(super::base64(b"foobar"), "Zm9vYmFy");
     }
 }

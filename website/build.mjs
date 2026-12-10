@@ -15,6 +15,7 @@
 //   GITHUB_TOKEN              Raises the GitHub API rate limit for frequent builds.
 //   CHANGELOG_FILE            Read the changelog from a local file instead (for previews).
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { extname, join } from "node:path";
 import { marked } from "marked";
 
@@ -53,9 +54,12 @@ const latest = releases[0];
 // The offline installer is the Microsoft Store build; the website offers the small one.
 const installer = latest?.assets.find((a) => /_x64-setup\.exe$/.test(a.name) && !/offline/.test(a.name));
 const version = latest?.tag_name.replace(/^v/, "");
+// The copy on main wins; the one in this checkout is the fallback, so the page is
+// never empty when main has no CHANGELOG.md or GitHub is unreachable.
 const changelogSource = env.CHANGELOG_FILE
   ? await readFile(env.CHANGELOG_FILE, "utf8")
-  : await fetchGitHub(`https://raw.githubusercontent.com/${REPO}/main/CHANGELOG.md`, "text");
+  : (await fetchGitHub(`https://raw.githubusercontent.com/${REPO}/main/CHANGELOG.md`, "text")) ??
+    (await readFile("../CHANGELOG.md", "utf8").catch(() => null));
 
 const sections = (changelogSource ?? "")
   .split(/^## \[/m)
@@ -174,6 +178,28 @@ async function walk(dir) {
 }
 await walk("dist");
 
+// Version every /assets/ link with a hash of the file, so a changed file gets a
+// new URL. Without it a browser can keep an hour-old site.css next to new HTML.
+const hashes = new Map();
+async function assetHash(path) {
+  if (!hashes.has(path)) {
+    const bytes = await readFile(join("dist", path)).catch(() => null);
+    hashes.set(path, bytes && createHash("sha256").update(bytes).digest("hex").slice(0, 10));
+  }
+  return hashes.get(path);
+}
+async function versionAssets(file) {
+  const text = await readFile(file, "utf8");
+  const found = [...text.matchAll(/(?<=["'\s,(])\/assets\/(?!fonts\/)([^"'\s?#)]+)(?:\?v=[\w-]+)?/g)];
+  let out = text;
+  for (const m of found.reverse()) {
+    const hash = await assetHash(join("assets", m[1]));
+    if (hash) out = out.slice(0, m.index) + `/assets/${m[1]}?v=${hash}` + out.slice(m.index + m[0].length);
+  }
+  if (out !== text) await writeFile(file, out);
+}
+for (const page of [...pages, "dist/404.html"]) await versionAssets(page);
+
 // Each page's lastmod comes from the dateModified in its JSON-LD, when it has one.
 const entries = await Promise.all(
   pages.map(async (p) => {
@@ -191,7 +217,7 @@ const VIDEO = `
       <video:title>Hunch in 80 seconds: AI file search for Windows</video:title>
       <video:description>Searching by meaning and by keyword, reading text in photos and scans, finding recordings, and turning on AI search with one click.</video:description>
       <video:content_loc>${SITE_URL}/assets/video/hunch-demo.mp4</video:content_loc>
-      <video:duration>82</video:duration>
+      <video:duration>85</video:duration>
       <video:publication_date>2026-12-10</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
     </video:video>`;
