@@ -25,6 +25,7 @@ It also quietly keeps track of which app and window you’re using, so you can g
 ### Remember
 - Index the folders you choose. It starts with **Documents**, **Desktop**, **Downloads**, **OneDrive**, **Pictures**, **Music** and **Videos**; add any folder or drive (such as `D:\`) and skip folders by name (`node_modules`) or path (`D:\Games`) in **Settings**
 - Remember everyday file types such as text, PDFs, Word docs, PowerPoint decks, common code files, photos, recordings and videos
+- Search sheet names and saved cell values in visible Excel (`.xlsx`, `.xls`) and OpenDocument (`.ods`) worksheets. Results show the sheet and row range. Hunch reads saved formula results without recalculating them.
 - Read the words in screenshots, photos of documents and scanned PDFs with the OCR built into Windows
 - Stay up to date on its own: after the first index, Hunch watches your folders and indexes new, changed, renamed and deleted files within seconds. It also catches up on changes made while it was closed
 

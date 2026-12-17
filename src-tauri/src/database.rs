@@ -30,6 +30,7 @@ pub fn migrate(conn: &Connection) -> Result<()> {
             slide_number INTEGER,
             line_start INTEGER,
             line_end INTEGER,
+            sheet_name TEXT,
             FOREIGN KEY (document_id) REFERENCES documents(id)
         );
 
@@ -49,6 +50,11 @@ pub fn migrate(conn: &Connection) -> Result<()> {
         );
         ",
     )?;
+
+    // Existing passages keep their original page, slide or line locations.
+    if !conn.column_exists(None, "chunks", "sheet_name")? {
+        conn.execute_batch("ALTER TABLE chunks ADD COLUMN sheet_name TEXT")?;
+    }
 
     conn.execute_batch(
         "CREATE INDEX IF NOT EXISTS chunks_document ON chunks(document_id);

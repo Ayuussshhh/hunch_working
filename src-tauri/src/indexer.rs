@@ -9,7 +9,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use crate::settings::{self, Filter, Settings};
 
+mod spreadsheet;
+
 const LINES_PER_CHUNK: usize = 40;
+const PASSAGE_CHARS: usize = 4000;
 /// Office docs / PDFs can be large; still avoid multi-hundred-MB binaries.
 const MAX_FILE_BYTES: u64 = 80_000_000;
 
@@ -39,6 +42,7 @@ const INDEXABLE_EXTENSIONS: &[&str] = &[
     "txt", "md", "markdown", "rs", "ts", "tsx", "js", "jsx", "py", "css", "html", "htm", "json",
     "toml", "yaml", "yml", "csv", "log", "ini", "cfg", "conf", "xml", "sql", "sh", "bat", "ps1",
     "c", "cpp", "h", "hpp", "java", "go", "rb", "php", "r", "tex", "pdf", "docx", "pptx",
+    "xlsx", "xls", "ods",
 ];
 
 #[derive(Debug, Serialize, Clone)]
@@ -52,9 +56,10 @@ pub struct DocumentsType {
     pub hash: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct TextChunk {
     pub content: String,
+    pub sheet_name: Option<String>,
     pub line_start: Option<i64>,
     pub line_end: Option<i64>,
     pub page_number: Option<i64>,
@@ -192,7 +197,8 @@ fn wanted_file(path: &Path) -> bool {
     }
     if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
         // Office keeps "~$name.docx" lock files next to open documents.
-        if name.eq_ignore_ascii_case("__init__.py") || name.eq_ignore_ascii_case(".DS_Store") || name.starts_with("~$") {
+        if name.eq_ignore_ascii_case("__init__.py") || name.eq_ignore_ascii_case(".DS_Store")
+            || name.starts_with("~$") || name.starts_with(".~lock.") {
             return false;
         }
     }
@@ -311,8 +317,7 @@ fn chunk_plain_text(text: &str) -> Vec<TextChunk> {
             content: text.to_string(),
             line_start: Some(1),
             line_end: Some(1),
-            page_number: None,
-            slide_number: None,
+            ..TextChunk::default()
         }];
     }
     let mut chunks = Vec::new();
@@ -325,8 +330,7 @@ fn chunk_plain_text(text: &str) -> Vec<TextChunk> {
                 content,
                 line_start: Some((start + 1) as i64),
                 line_end: Some(end as i64),
-                page_number: None,
-                slide_number: None,
+                ..TextChunk::default()
             });
         }
         start = end;
@@ -339,7 +343,7 @@ fn ocr_enabled() -> bool {
 }
 
 fn page_chunk(page: i64, content: String) -> TextChunk {
-    TextChunk { content, line_start: None, line_end: None, page_number: Some(page), slide_number: None }
+    TextChunk { content, page_number: Some(page), ..TextChunk::default() }
 }
 
 /// Text of a PDF: its own text layer, and for scanned pages, what Windows OCR reads.
@@ -379,13 +383,7 @@ fn extract_pdf_text(path: &str) -> Result<Vec<TextChunk>, String> {
             if content.is_empty() {
                 continue;
             }
-            out.push(TextChunk {
-                content,
-                line_start: None,
-                line_end: None,
-                page_number: Some((i + 1) as i64),
-                slide_number: None,
-            });
+            out.push(page_chunk((i + 1) as i64, content));
         }
         if !out.is_empty() {
             return Ok(out);
@@ -411,13 +409,7 @@ fn extract_pdf_text(path: &str) -> Result<Vec<TextChunk>, String> {
     }
     let mut out = Vec::new();
     for (i, page) in pages.iter().enumerate() {
-        out.push(TextChunk {
-            content: (*page).to_string(),
-            line_start: None,
-            line_end: None,
-            page_number: Some((i + 1) as i64),
-            slide_number: None,
-        });
+        out.push(page_chunk((i + 1) as i64, (*page).to_string()));
     }
     Ok(out)
 }
@@ -529,8 +521,7 @@ fn extract_docx_chunks(path: &str) -> Result<Vec<TextChunk>, String> {
             content: format!("{name} (Word file appears image-only — open the file to view)"),
             line_start: Some(1),
             line_end: Some(1),
-            page_number: None,
-            slide_number: None,
+            ..TextChunk::default()
         }]);
     }
     Ok(chunk_plain_text(&combined))
@@ -568,10 +559,8 @@ fn extract_pptx_chunks(path: &str) -> Result<Vec<TextChunk>, String> {
         }
         out.push(TextChunk {
             content: text,
-            line_start: None,
-            line_end: None,
-            page_number: None,
             slide_number: Some((i + 1) as i64),
+            ..TextChunk::default()
         });
     }
     if out.is_empty() {
@@ -581,10 +570,8 @@ fn extract_pptx_chunks(path: &str) -> Result<Vec<TextChunk>, String> {
             .unwrap_or(path);
         out.push(TextChunk {
             content: format!("{name} (presentation has little extractable text — open to view)"),
-            line_start: None,
-            line_end: None,
-            page_number: None,
             slide_number: Some(1),
+            ..TextChunk::default()
         });
     }
     Ok(out)
@@ -601,6 +588,7 @@ pub fn extract_chunks(path: &str) -> Result<Vec<TextChunk>, String> {
         "pdf" => extract_pdf_chunks(path),
         "docx" => extract_docx_chunks(path),
         "pptx" => extract_pptx_chunks(path),
+        "xlsx" | "xls" | "ods" => spreadsheet::extract(path),
         "ppt" => Err("Legacy .ppt is not supported — save as .pptx".into()),
         _ => {
             let bytes = fs::read(path).map_err(|e| format!("read {path}: {e}"))?;
@@ -912,13 +900,13 @@ fn index_document_content(
         } else {
             None
         };
-        let chunk = TextChunk { content: format!("{} ({kind})", doc.name), page_number: None, slide_number: None, line_start: None, line_end: None };
+        let chunk = TextChunk { content: format!("{} ({kind})", doc.name), ..TextChunk::default() };
         passages.push((chunk.clone(), chunk.content, bytes));
         // Words in screenshots, scans and photos of documents.
         if kind == "image" && ocr_enabled() {
             if let Ok(text) = embeddings::decode_image(Path::new(&doc.path)).and_then(|image| crate::winmedia::ocr_image(&image)) {
                 if text.split_whitespace().count() >= 3 {
-                    text_chunks.push(TextChunk { content: text, page_number: None, slide_number: None, line_start: None, line_end: None });
+                    text_chunks.push(TextChunk { content: text, ..TextChunk::default() });
                 }
             }
         }
@@ -929,7 +917,7 @@ fn index_document_content(
         // Bound individual inputs even for single-line code and very long PDF pages.
         let mut chars = chunk.content.chars().peekable();
         while chars.peek().is_some() {
-            let content: String = chars.by_ref().take(4000).collect();
+            let content: String = chars.by_ref().take(PASSAGE_CHARS).collect();
             let bytes = if semantic {
                 Some(to_bytes(embeddings::encode_document(&doc.name, &content)?))
             } else {
@@ -945,9 +933,9 @@ fn index_document_content(
         let id = upsert_document(&tx, doc)?;
         tx.execute("DELETE FROM chunks WHERE document_id = ?1", [id])?;
         for (chunk, content, bytes) in passages {
-            tx.execute("INSERT INTO chunks(document_id, content, page_number, slide_number, line_start, line_end)
-                        VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                params![id, content, chunk.page_number, chunk.slide_number, chunk.line_start, chunk.line_end])?;
+            tx.execute("INSERT INTO chunks(document_id, content, page_number, slide_number, line_start, line_end, sheet_name)
+                        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                params![id, content, chunk.page_number, chunk.slide_number, chunk.line_start, chunk.line_end, chunk.sheet_name])?;
             if let Some(bytes) = bytes {
                 tx.execute(
                     "INSERT INTO gemma2_vectors(chunk_id, embedding) VALUES (?1, ?2)",
@@ -1046,7 +1034,15 @@ fn hit_location(
     slide: Option<i64>,
     start: Option<i64>,
     end: Option<i64>,
+    sheet: Option<&str>,
 ) -> String {
+    if let (Some(name), Some(a), Some(b)) = (sheet, start, end) {
+        return if a == b {
+            format!("{name} · Row {a}")
+        } else {
+            format!("{name} · Rows {a}–{b}")
+        };
+    }
     if let Some(p) = page {
         return format!("Page {p}");
     }
@@ -1195,7 +1191,7 @@ fn ranked_hits(
     order.truncate(remaining);
 
     let mut select = tx.prepare(
-        "SELECT d.path, d.name, d.type, substr(c.content,1,200), c.line_start, c.line_end, c.page_number, c.slide_number
+        "SELECT d.path, d.name, d.type, substr(c.content,1,200), c.line_start, c.line_end, c.page_number, c.slide_number, c.sheet_name
          FROM chunks c JOIN documents d ON d.id = c.document_id WHERE c.id = ?1")?;
     for (id, _) in order {
         let hit = select
@@ -1211,7 +1207,7 @@ fn ranked_hits(
                     line_end: end,
                     page_number: page,
                     slide_number: slide,
-                    location: hit_location(page, slide, start, end),
+                    location: hit_location(page, slide, start, end, r.get::<_, Option<String>>(8)?.as_deref()),
                 })
             })
             .optional()?;
@@ -1246,21 +1242,21 @@ pub fn file_preview(
     let filename_hit = [line_start, line_end, page_number, slide_number]
         .iter()
         .all(Option::is_none);
-    let content: Option<String> = conn.query_row(
-        "SELECT c.content FROM chunks c JOIN documents d ON d.id = c.document_id
+    let passage: Option<(String, Option<String>)> = conn.query_row(
+        "SELECT c.content, c.sheet_name FROM chunks c JOIN documents d ON d.id = c.document_id
          WHERE d.path = ?1 AND (?7 IS NULL OR c.id = ?7) AND (?2 OR
             (c.line_start IS ?3 AND c.line_end IS ?4 AND c.page_number IS ?5 AND c.slide_number IS ?6))
          ORDER BY c.id LIMIT 1",
         params![path, filename_hit, line_start, line_end, page_number, slide_number, chunk_id],
-        |row| row.get(0),
+        |row| Ok((row.get(0)?, row.get(1)?)),
     ).optional().map_err(|e| e.to_string())?;
-    let content = content.unwrap_or_else(|| {
-        "This passage is no longer indexed. Search again or open the file.".into()
+    let (content, sheet) = passage.unwrap_or_else(|| {
+        ("This passage is no longer indexed. Search again or open the file.".into(), None)
     });
     let location = if filename_hit {
         "File".into()
     } else {
-        hit_location(page_number, slide_number, line_start, line_end)
+        hit_location(page_number, slide_number, line_start, line_end, sheet.as_deref())
     };
     Ok(FilePreview {
         path: path.to_string(),
