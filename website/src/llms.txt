@@ -5,6 +5,7 @@
 Website: {{SITE_URL}}/
 Source code: {{GITHUB}}
 Download: {{DOWNLOAD_URL}}
+Availability: {{HUNCH_AVAILABILITY_TEXT}}
 Demo video: {{SITE_URL}}/assets/video/hunch-demo.mp4
 Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 
@@ -26,10 +27,14 @@ Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 - The whole index is one local database file in the app data folder.
 - Difference from Windows Search: Windows Search matches the words typed; Hunch also understands meaning, reads text in images, looks inside recordings, and ranks both kinds of match together.
 - Difference from Everything (voidtools): Everything finds files by name instantly; Hunch finds files by their contents and meaning. Many people use both.
+- Limits: no HEIC or RAW photos yet, no email search, no face recognition, files over 80 MB are skipped, audio is matched on its first 30 seconds and video on up to eight frames.
+- Not related to other products called Hunch. It was previously called Atlas.
 
 ## Pages
 
 - [Home]({{SITE_URL}}/): what Hunch does, demo video, features, privacy and FAQ
+- [What is Hunch?]({{SITE_URL}}/what-is-hunch): key facts, file types, limits, requirements and privacy
+- [The best local AI file search apps for Windows]({{SITE_URL}}/best-local-ai-file-search-windows): Hunch, Kensaku, Remex, Soma Search, File Brain, PFS and BeaconFind compared
 - [Semantic search vs keyword search]({{SITE_URL}}/semantic-vs-keyword-search): how each method works, where each wins, and why hybrid search beats both
 - [Windows Search not finding files]({{SITE_URL}}/windows-search-not-finding-files): eight fixes for Windows 10 and 11
 - [How to search inside Excel files on Windows]({{SITE_URL}}/search-inside-excel-files-windows): one workbook, a folder of workbooks, or every workbook on the PC

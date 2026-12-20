@@ -3,7 +3,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { FileIcon, fileKind, folderTrail, formatBytes } from "./fileKind";
-import { Icon } from "./icons";
 import type { SearchHit } from "./useFileSearch";
 
 interface FilePreview {
@@ -126,14 +125,14 @@ export function PreviewPane({ hit, query, onOpen }: Props) {
       </div>
       <footer className="preview-foot">
         <span className="preview-facts">
-          {[data?.location ?? hit.location, hit.file_type.toUpperCase(), data && data.size > 0 ? formatBytes(data.size) : ""].filter(Boolean).join(" · ")}
+          {[data?.location ?? hit.location, hit.file_type.toUpperCase(), data && data.size > 0 ? formatBytes(data.size) : ""].filter(Boolean).join(", ")}
         </span>
         {revealError ? <span className="preview-error" role="alert">{revealError}</span> : null}
         <button type="button" className="btn-ghost" onClick={() => {
           revealItemInDir(hit.path).catch(() => setRevealError("The file was moved or deleted."));
         }}>Show in folder</button>
         <button type="button" className="btn-primary" onClick={() => onOpen(hit)}>
-          {hit.page_number ? `Open page ${hit.page_number}` : "Open"}<Icon name="open" />
+          {hit.page_number ? `Open page ${hit.page_number}` : "Open"}
         </button>
       </footer>
     </aside>
@@ -162,10 +161,10 @@ export function ResultRow({ hit, active, onSelect, onOpen, onHover }: {
         <span className="hit-main">
           <span className="hit-top">
             <strong title={hit.name}>{hit.name}</strong>
+            <span className="hit-path" title={hit.path}>{folderTrail(hit.path)}</span>
             <span className="hit-where">{hit.location}</span>
           </span>
           <span className="hit-snippet">{highlightSnippet(hit.snippet)}</span>
-          <span className="hit-path" title={hit.path}>{folderTrail(hit.path)}</span>
         </span>
       </button>
     </li>

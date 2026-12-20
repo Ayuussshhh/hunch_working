@@ -23,15 +23,14 @@
       {
         "label": "spotlight",
         "title": "Hunch Spotlight",
-        "width": 1000,
-        "height": 620,
-        "resizable": true,
+        "width": 640,
+        "height": 56,
+        "resizable": false,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
         "visible": false,
         "skipTaskbar": true,
-        "center": true,
         "focus": false,
         "shadow": true
       }

@@ -34,7 +34,7 @@ interface Props {
   onClose: () => void;
 }
 
-const STEPS = ["Welcome", "Your files", "AI search", "Shortcut"];
+const STEP_COUNT = 4;
 
 export default function Onboarding(props: Props) {
   const { settings, documents, indexing, indexMessage, indexFraction, onIndex, status, setup, info, setAutostart, onClose } = props;
@@ -59,13 +59,7 @@ export default function Onboarding(props: Props) {
     <div className="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
       <div className="onboarding-card">
         <div className="onboarding-top">
-          <ol className="onboarding-steps" aria-label="Setup steps">
-            {STEPS.map((name, i) => (
-              <li key={name} className={i === step ? "is-current" : i < step ? "is-done" : undefined}>
-                {name}
-              </li>
-            ))}
-          </ol>
+          <span className="onboarding-step">Step {step + 1} of {STEP_COUNT}</span>
           {step < 3 ? (
             <button type="button" className="onboarding-skip" onClick={onClose}>Skip setup</button>
           ) : null}
@@ -73,16 +67,15 @@ export default function Onboarding(props: Props) {
 
         {step === 0 ? (
           <section className="onboarding-body is-welcome">
-            <img src="/hunch.svg" alt="" width={72} height={72} className="onboarding-mark" />
-            <h2 id="onboarding-title">Find the file you half remember.</h2>
+            <img src="/hunch.svg" alt="" width={44} height={44} className="onboarding-mark" />
+            <h2 id="onboarding-title">Welcome to Hunch</h2>
             <p className="onboarding-lead">
-              Describe what was in it, the way you would to a friend. Hunch searches inside your
-              documents, photos and recordings, and everything stays on this PC.
+              Hunch finds files by what is in them, so you do not need to remember the name.
             </p>
             <ul className="onboarding-points">
-              <li><strong>Search by meaning.</strong> "how do I fix a leaking sink" finds the note about a dripping tap.</li>
-              <li><strong>Or by exact words.</strong> Invoice numbers, error codes and names match character for character.</li>
-              <li><strong>Private.</strong> No account and no cloud. Nothing leaves your computer.</li>
+              <li><strong>Describe it</strong> "how do I fix a leaking sink" finds the note about a dripping tap.</li>
+              <li><strong>Or type exact words</strong> Invoice numbers, error codes and names match character for character.</li>
+              <li><strong>It stays on this PC</strong> There is no account, and your files are never uploaded.</li>
             </ul>
             <div className="onboarding-actions">
               <button type="button" className="btn-primary btn-large" onClick={() => setStep(1)}>Get started</button>

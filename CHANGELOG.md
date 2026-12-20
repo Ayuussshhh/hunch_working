@@ -7,7 +7,8 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 ## [Unreleased]
 
 ### Added
-- **A new look, with light and dark themes.** Search is now the home screen, with Library, Activity and System beside it. Hunch follows the theme Windows is set to.
+- **A new look, with light and dark themes.** Search is now the home screen, with Library, Activity and System beside it. Hunch uses Windows' own font and follows the theme Windows is set to.
+- **A small search bar.** Spotlight is now just a search box that grows to fit its results. It opens near the top of the screen you are using, and closes when you click away or press the shortcut again. Ctrl+Enter shows a result in its folder.
 - **Search inside spreadsheets.** Sheet names and cell values in Excel (.xlsx, .xls) and OpenDocument (.ods) files are searchable. Results show the sheet and rows, and the preview shows them as a table.
 - **Preview results in the main window**, not only in the search shortcut. Pictures show the picture itself. Use the arrow keys to move and Enter to open.
 - **Filter results by type:** documents, spreadsheets, images, audio and video, or code.
@@ -20,11 +21,11 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 - **Pause indexing** from the tray or Settings, and resume when it suits you.
 - **First-run setup** that walks through which folders Hunch reads, turning on AI search and trying the search shortcut. Open it again from **Getting started**.
 - **Start Hunch when you sign in.** It starts quietly in the tray, so search is ready when you need it.
-- A home screen with how many files Hunch remembers, whether AI search is on, and example searches to try.
+- The home screen lists the files Hunch indexed most recently.
 
 ### Changed
 - Photos, recordings and videos now say why they matched, instead of "Match".
-- Fonts are part of the app. Hunch used to load them from Google Fonts each time it started; it no longer contacts anyone to draw its window.
+- Hunch no longer loads fonts from Google each time it starts, or contacts anyone to draw its window.
 - CPU, memory and processes are only measured while you are looking at the System page.
 - The AI model loads in about 3 seconds instead of about 45, and no longer needs Python. Files indexed by 0.1.4 keep their AI search; nothing is re-indexed.
 - Documents are indexed before photos, recordings and videos, so they are searchable sooner.

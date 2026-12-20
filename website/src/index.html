@@ -29,7 +29,6 @@
   <meta name="twitter:title" content="Hunch: find the file you half remember">
   <meta name="twitter:description" content="Free AI file search for Windows. Private, offline, open source.">
   <meta name="twitter:image" content="{{SITE_URL}}/assets/og.png">
-  <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <link rel="preload" as="image" href="/assets/screens/try-meaning.webp" imagesrcset="/assets/screens/try-meaning-1000.webp 1000w, /assets/screens/try-meaning.webp 2000w" imagesizes="(max-width: 600px) 160vw, (min-width: 1180px) 1080px, 94vw" fetchpriority="high">
   <script src="/assets/analytics.js" defer></script>
@@ -58,6 +57,8 @@
         "@id": "{{SITE_URL}}/#app",
         "name": "Hunch",
         "alternateName": ["Hunch file search", "Hunch for Windows", "Hunch desktop search"],
+        "disambiguatingDescription": "The Windows file search app by Keystones Lab, formerly called Atlas. Not related to other products called Hunch.",
+        "sameAs": "{{GITHUB}}",
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Desktop search",
         "operatingSystem": "Windows 10, Windows 11",
@@ -91,8 +92,8 @@
         "thumbnailUrl": "{{SITE_URL}}/assets/video/hunch-demo-poster.jpg",
         "contentUrl": "{{SITE_URL}}/assets/video/hunch-demo.mp4",
         "embedUrl": "{{SITE_URL}}/#demo",
-        "uploadDate": "2026-12-20",
-        "duration": "PT1M28S",
+        "uploadDate": "2026-12-21",
+        "duration": "PT1M20S",
         "publisher": { "@id": "{{SITE_URL}}/#org" }
       },
       {
@@ -124,9 +125,9 @@
     <section class="hero">
       <div class="container">
         <div class="hero-copy">
-          <h1>Find the file you half&nbsp;remember.</h1>
+          <h1>Find files on your PC by describing&nbsp;them</h1>
           <div>
-            <p class="sub"><strong>Hunch</strong> is free AI file search for Windows 10 and 11. Describe what was in a document, spreadsheet, photo or recording, and it finds the file. It runs offline, so nothing leaves your PC.</p>
+            <p class="sub">Hunch is free AI file search for Windows 10 and 11. Type what you remember about a document, spreadsheet, photo or recording, and it finds the file. It works offline, and your files stay on your PC.</p>
             <div class="cta">
               <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
               {{STORE_BUTTON}}
@@ -137,7 +138,7 @@
         </div>
 
         <div class="try" id="try">
-          <p id="try-label">What do you remember?</p>
+          <p id="try-label">Try a search</p>
           <div class="try-tabs" role="tablist" aria-labelledby="try-label">
             <button type="button" role="tab" id="t-meaning" aria-controls="try-panel" aria-selected="true" data-shot="meaning" data-small="/assets/screens/try-meaning-1000.webp" data-large="/assets/screens/try-meaning.webp">how do I fix a leaking sink</button>
             <button type="button" role="tab" id="t-sheet" aria-controls="try-panel" aria-selected="false" tabindex="-1" data-shot="sheet" data-small="/assets/screens/try-sheet-1000.webp" data-large="/assets/screens/try-sheet.webp">unpaid invoices from brightline</button>
@@ -148,7 +149,7 @@
             <img src="/assets/screens/try-meaning.webp" srcset="/assets/screens/try-meaning-1000.webp 1000w, /assets/screens/try-meaning.webp 2000w" sizes="(max-width: 600px) 160vw, (min-width: 1180px) 1080px, 94vw" width="2000" height="1240" fetchpriority="high"
               alt="Hunch searching Windows files for “how do I fix a leaking sink”. The first result is page 2 of Home repairs.docx, about replacing a worn washer.">
           </div>
-          <p class="try-note" aria-live="polite">No file says “leaking sink”. The first result says “replace the worn washer”, so it matched on meaning. <span>Shown with sample files.</span></p>
+          <p class="try-note" aria-live="polite">No file says “leaking sink”. The first result says “replace the worn washer”. <span>Shown with sample files.</span></p>
         </div>
       </div>
     </section>
@@ -156,8 +157,8 @@
     <section class="section" id="features">
       <div class="container">
         <div class="head">
-          <h2>You remember the gist. That’s&nbsp;enough.</h2>
-          <p class="body">Every search runs two ways at once: by meaning, with an AI model on your own PC, and by the exact words. The best of both comes first.</p>
+          <h2>What you can type</h2>
+          <p class="body">Every search looks for the exact words and for the same meaning in other words, then ranks both together.</p>
         </div>
         <div class="table-scroll">
           <table class="gist">
@@ -174,15 +175,14 @@
       </div>
     </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="head">
-          <h2>See the answer before you open the&nbsp;file.</h2>
-          <p class="body">Results show the page, slide, or sheet and rows that matched. The preview shows the passage, the table or the picture itself. Filter by file type, then open it or show it in its folder.</p>
+    <section class="section" id="shortcut">
+      <div class="container feature">
+        <div>
+          <h2>Search from any app</h2>
+          <p class="body">Press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and a small search bar opens over whatever you are doing. Type, pick a result with the arrow keys, and press Enter. Click anywhere else and it goes away.</p>
         </div>
-        <div class="window window-app">
-          <img src="/assets/screens/app-search.webp" srcset="/assets/screens/app-search-1280.webp 1280w, /assets/screens/app-search.webp 2560w" sizes="(max-width: 600px) 160vw, (min-width: 1180px) 1108px, 94vw" width="2560" height="1600" loading="lazy"
-            alt="The Hunch app with results for “unpaid invoices from brightline”. An Excel workbook is selected and its rows are previewed as a table with the matching cells highlighted.">
+        <div class="window">
+          <img src="/assets/screens/spotlight.webp" width="1280" height="682" loading="lazy" alt="The Hunch search bar with five results for “how do I fix a leaking sink”, each with its folder, page and matching text.">
         </div>
       </div>
     </section>
@@ -190,8 +190,8 @@
     <section class="section" id="demo">
       <div class="container">
         <div class="head">
-          <h2>Watch it&nbsp;work.</h2>
-          <p class="body">Meaning, exact words, spreadsheets, pictures and recordings, in about a minute and a half. There’s no sound.</p>
+          <h2>Demo</h2>
+          <p class="body">80 seconds, no sound.</p>
         </div>
         <div class="video">
           <video playsinline preload="none" poster="/assets/video/hunch-demo-poster.jpg" width="1920" height="1080" data-video="demo"
@@ -222,7 +222,7 @@
     <section class="section">
       <div class="container">
         <div class="head">
-          <h2>It reads what you actually&nbsp;keep.</h2>
+          <h2>File types</h2>
         </div>
         <dl class="reads">
           <div><dt>Documents and PDFs</dt><dd>Word, PowerPoint, PDF, text and Markdown, page by page and slide by slide. Scanned PDFs are read with the OCR built into Windows. <a href="/search-inside-pdf-files-windows">Search inside PDFs</a></dd></div>
@@ -230,22 +230,8 @@
           <div><dt>Photos and screenshots</dt><dd>JPG, PNG, WEBP and BMP, found by what they show and by the words in them. <a href="/find-photos-by-description-windows">Search photos by description</a></dd></div>
           <div><dt>Recordings and videos</dt><dd>MP3, WAV, FLAC, OGG and M4A by their first 30 seconds. MP4, MOV, WEBM and MKV by frames across the video.</dd></div>
           <div><dt>Code and logs</dt><dd>Source files, JSON, SQL, config files and logs. Function names and error codes match exactly.</dd></div>
-          <div><dt>Whatever changed today</dt><dd>Hunch watches the folders you choose. New, changed and renamed files are searchable within seconds.</dd></div>
+          <div><dt>New and changed files</dt><dd>Hunch watches the folders you choose. New, changed and renamed files are searchable within seconds.</dd></div>
         </dl>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="band">
-          <div>
-            <h2>One shortcut, from any&nbsp;app.</h2>
-            <p>Press the keys, type what you remember, hit Enter. Hunch waits in the tray, even with its window closed.</p>
-          </div>
-          <div class="keys" role="img" aria-label="Control plus Windows plus Space">
-            <kbd>Ctrl</kbd><span>+</span><kbd>Win</kbd><span>+</span><kbd>Space</kbd>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -274,8 +260,8 @@
     <section class="section" id="privacy">
       <div class="container feature">
         <div>
-          <h2>Your files stay on your&nbsp;PC.</h2>
-          <p class="body">Google’s EmbeddingGemma model runs inside the app, on your own computer. It needs no special hardware and no connection after the first download.</p>
+          <h2>Privacy</h2>
+          <p class="body">Google’s EmbeddingGemma model runs inside the app, on your own computer. After the model has downloaded once, it needs no connection.</p>
         </div>
         <ul class="checks">
           <li><strong>No account, no cloud, no telemetry.</strong> Hunch never uploads your files.</li>
@@ -291,7 +277,7 @@
         <div class="faq">
           <div>
             <h3>What is Hunch?</h3>
-            <p>A free, open-source file search app for Windows 10 and 11. Describe a file in your own words, or type an exact word or number, and Hunch finds it inside your documents, PDFs, spreadsheets, screenshots, photos and recordings.</p>
+            <p>A free, open-source file search app for Windows 10 and 11. Describe a file in your own words, or type an exact word or number, and Hunch finds it inside your documents, PDFs, spreadsheets, screenshots, photos and recordings. <a href="/what-is-hunch">Formats, limits and requirements</a></p>
           </div>
           <div>
             <h3>Is it really free?</h3>
@@ -342,6 +328,7 @@
             <h3>Choose a tool</h3>
             <ul>
               <li><a href="/best-file-search-software-windows">The best file search software for Windows</a></li>
+              <li><a href="/best-local-ai-file-search-windows">The best local AI file search apps</a></li>
               <li><a href="/semantic-search-windows-without-copilot-pc">Semantic search without a Copilot+ PC</a></li>
               <li><a href="/semantic-vs-keyword-search">Semantic vs keyword search</a></li>
             </ul>
@@ -359,9 +346,9 @@
 
     <section class="closing">
       <div class="container">
-        <h2>Stop digging through folders.</h2>
+        <h2>Get Hunch</h2>
         <div class="cta">
-          <a class="button button-light" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+          <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
           {{STORE_BUTTON}}
         </div>
         <p>{{VERSION_NOTE}}</p>
@@ -371,10 +358,10 @@
 
   {{FOOTER}}
   <script>
-    // "What do you remember?": swap the screenshot for the chosen search.
+    // "Try a search": swap the screenshot for the chosen search.
     const SHOTS = {
-      meaning: ["Hunch searching Windows files for “how do I fix a leaking sink”. The first result is page 2 of Home repairs.docx, about replacing a worn washer.", "No file says “leaking sink”. The first result says “replace the worn washer”, so it matched on meaning."],
-      sheet: ["Hunch results for “unpaid invoices from brightline”, with the matching rows of an Excel workbook previewed as a table.", "The answer is in a spreadsheet. Hunch names the sheet and the rows, and shows them."],
+      meaning: ["Hunch searching Windows files for “how do I fix a leaking sink”. The first result is page 2 of Home repairs.docx, about replacing a worn washer.", "No file says “leaking sink”. The first result says “replace the worn washer”."],
+      sheet: ["Hunch results for “unpaid invoices from brightline”, with the matching rows of an Excel workbook previewed as a table.", "Hunch names the sheet and the rows that matched, and previews them."],
       photo: ["Hunch results for “photo of a receipt”, with a photographed receipt in the preview and the words read from it.", "The photo is called IMG_20261102_1841.jpg. Windows OCR read the words on the receipt, on this PC."],
       exact: ["Hunch results for INV-2291: the invoice PDF, a row in a workbook, line 41 of an export and an email.", "Numbers and codes match character for character, across every kind of file."],
     };
