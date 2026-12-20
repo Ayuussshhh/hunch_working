@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {{GOOGLE_TAG}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Find a Screenshot by the Text in It (Windows 10, 11)</title>
+  <meta name="description" content="Remember the words but not the file? Where Windows saves screenshots, and how to search hundreds of them by the text they show, on Windows 10 and 11.">
+  <link rel="canonical" href="{{SITE_URL}}/find-screenshot-by-text-windows">
+  <meta name="theme-color" content="#ffffff">
+  {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hunch">
+  <meta property="og:title" content="How to find a screenshot by the text in it on Windows">
+  <meta property="og:description" content="Remember the words but not the file? Where Windows saves screenshots, and how to search hundreds of them by the text they show, on Windows 10 and 11.">
+  <meta property="og:url" content="{{SITE_URL}}/find-screenshot-by-text-windows">
+  <meta property="og:image" content="{{SITE_URL}}/assets/og-photos.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to find a screenshot by the text in it on Windows",
+      "description": "Remember the words but not the file? Where Windows saves screenshots, and how to search hundreds of them by the text they show, on Windows 10 and 11.",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "author": {
+        "@type": "Organization",
+        "name": "Hunch contributors",
+        "url": "{{SITE_URL}}/"
+      },
+      "publisher": {
+        "@id": "{{SITE_URL}}/#org"
+      },
+      "image": "{{SITE_URL}}/assets/og-photos.png",
+      "mainEntityOfPage": "{{SITE_URL}}/find-screenshot-by-text-windows",
+      "about": {
+        "@id": "{{SITE_URL}}/#app"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can Windows search for text inside screenshots?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sometimes. File Explorer finds text in images on some Windows 11 PCs. For a way that works on both Windows 10 and 11, use an app with OCR, such as Hunch."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where do screenshots go on Windows 11?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Win + PrtScn saves to the Screenshots folder inside Pictures, and so does Snipping Tool when automatic saving is on. With OneDrive backup, that folder is inside OneDrive. Game Bar saves to the Captures folder inside Videos."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I have to upload my screenshots to search the text in them?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Hunch uses the OCR built into Windows, so the text is read on your own PC. That matters, because screenshots often show private messages, addresses and account numbers."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Hunch",
+          "item": "{{SITE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Photo search",
+          "item": "{{SITE_URL}}/find-photos-by-description-windows"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to find a screenshot by the text in it on Windows",
+          "item": "{{SITE_URL}}/find-screenshot-by-text-windows"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  {{NAV}}
+
+  <main class="page">
+    <article class="narrow prose">
+      <p class="crumbs"><a href="/">Hunch</a> / <a href="/find-photos-by-description-windows">Photo search</a></p>
+      <h1>How to find a screenshot by the text in it on Windows</h1>
+      <p class="date">Updated December 19, 2026</p>
+      <p class="lead">Windows names screenshots by date or number, not by what they show. To find one by its words, you need a search tool that reads text in images, which is called OCR. Start with where screenshots are saved, then search them all at once.</p>
+
+      <h2>First, where are your screenshots?</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>How you took it</th><th>Where it goes</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Win</kbd> + <kbd>PrtScn</kbd></td><td>Pictures &gt; Screenshots</td></tr>
+            <tr><td><kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> (Snipping Tool)</td><td>The clipboard. Windows 11 also saves a copy in Pictures &gt; Screenshots unless you turned that off</td></tr>
+            <tr><td><kbd>Win</kbd> + <kbd>Alt</kbd> + <kbd>PrtScn</kbd> (Game Bar)</td><td>Videos &gt; Captures</td></tr>
+            <tr><td><kbd>PrtScn</kbd> on its own</td><td>The clipboard or Snipping Tool, depending on your settings</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>If OneDrive backs up your Pictures folder, look in <strong>OneDrive &gt; Pictures &gt; Screenshots</strong> instead. If you only copied the screenshot and never saved it, press <kbd>Win</kbd> + <kbd>V</kbd>. It may still be in your clipboard history, if that was turned on.</p>
+
+      <h2>Option 1: Try File Explorer first</h2>
+      <p>Open your Screenshots folder and type a word you remember into the search box. On some Windows 11 PCs, File Explorer now finds text inside images. In <a href="https://learn.microsoft.com/answers/a/12833550" rel="noopener">a Microsoft Q&amp;A thread</a>, an advisor links this to the <strong>Enhanced</strong> setting for <strong>Find My Files</strong>, under <strong>Settings &gt; Privacy &amp; security &gt; Search</strong>. Don't count on it: test it with a screenshot whose text you know.</p>
+
+      <h2>Option 2: Search every screenshot with Hunch</h2>
+      <p>Hunch is a free, open-source app for Windows 10 and 11. It reads the text in your screenshots with the OCR built into Windows, then lets you search all of them from one box. Nothing is uploaded.</p>
+      <ol>
+        <li><a href="{{DOWNLOAD_URL}}" data-track="download_click">Get Hunch</a>. It looks in your Pictures, Desktop, Downloads and OneDrive folders from the start.</li>
+        <li>Let it index. After that, new screenshots are added within seconds.</li>
+        <li>Press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type any words from the screenshot: an error code, an order number or a name.</li>
+      </ol>
+      <figure class="shot">
+        <img src="/assets/screens/search-screenshot.webp" srcset="/assets/screens/search-screenshot-760.webp 760w, /assets/screens/search-screenshot.webp 1260w" sizes="(max-width: 760px) 100vw, 720px" width="1260" height="768" alt="Hunch on Windows with a screenshot of an order confirmation selected, showing the text it read from the picture">
+        <figcaption>Hunch shows the screenshot and the text it read from it. Shown with sample files.</figcaption>
+      </figure>
+      <p>Searching for exact words works right after install. If you also <strong>turn on AI search</strong>, you can describe a screenshot that has little text in it, such as <em>map with a blue route</em>. That's the same way you can <a href="/find-photos-by-description-windows">search photos by description</a>.</p>
+      <p><strong>What to expect:</strong> OCR is good with clear, printed text, and can miss tiny, blurry or handwritten words. It uses the languages set up in Windows, so add a language there if your screenshots are in another one. Hunch can read PNG, JPG, WEBP and BMP files.</p>
+
+      <h2>Option 3: You have the screenshot and only need its text</h2>
+      <p>These tools copy text out of one picture at a time. They don't search your folders.</p>
+      <ul>
+        <li><strong>Snipping Tool</strong> (Windows 11): open the image, click <strong>Text actions</strong>, then copy what you need.</li>
+        <li><strong>PowerToys Text Extractor</strong> (Windows 10 and 11): press <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> and draw a box around the text.</li>
+      </ul>
+
+      <h2>Make the next one easier to find</h2>
+      <ul>
+        <li>Keep all your screenshots in one folder. To move the default one, right-click <strong>Screenshots</strong>, then choose <strong>Properties &gt; Location</strong>.</li>
+        <li>Include the window title or web address in the shot. Those are often the words you'll remember later.</li>
+        <li>Scanned documents have the same problem. Here's <a href="/search-inside-pdf-files-windows">how to search inside PDFs, including scanned ones</a>.</li>
+      </ul>
+      <h2>Questions</h2>
+      <h3>Can Windows search for text inside screenshots?</h3>
+      <p>Sometimes. File Explorer finds text in images on some Windows 11 PCs. For a way that works on both Windows 10 and 11, use an app with OCR, such as Hunch.</p>
+      <h3>Where do screenshots go on Windows 11?</h3>
+      <p>Win + PrtScn saves to the Screenshots folder inside Pictures, and so does Snipping Tool when automatic saving is on. With OneDrive backup, that folder is inside OneDrive. Game Bar saves to the Captures folder inside Videos.</p>
+      <h3>Do I have to upload my screenshots to search the text in them?</h3>
+      <p>No. Hunch uses the OCR built into Windows, so the text is read on your own PC. That matters, because screenshots often show private messages, addresses and account numbers.</p>
+
+      <h2>Try Hunch</h2>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember. <a href="/#demo">Watch the demo</a>.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+        {{STORE_BUTTON}}
+        <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
+      </div>
+
+      <h2>Keep reading</h2>
+      <ul>
+        <li><a href="/find-photos-by-description-windows">How to search photos by description on Windows</a></li>
+        <li><a href="/best-photo-search-software-windows">The best AI photo search software for Windows</a></li>
+        <li><a href="/semantic-search-windows-without-copilot-pc">Semantic search on Windows without a Copilot+ PC</a></li>
+        <li><a href="/find-file-without-knowing-name">Find a file when you don't remember its name</a></li>
+      </ul>
+    </article>
+  </main>
+
+  {{FOOTER}}
+</body>
+</html>

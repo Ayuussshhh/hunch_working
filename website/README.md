@@ -58,14 +58,12 @@ To rebuild automatically when a release is published:
 
 Create `src/<name>.html`. It is served at `/<name>` and added to the sitemap automatically. Give it its own `<title>`, `<meta name="description">`, `<link rel="canonical" href="{{SITE_URL}}/<name>">` and Open Graph tags, copied from `src/semantic-vs-keyword-search.html`. Link to it from at least one existing page.
 
+The header and footer are shared: use `{{NAV}}` and `{{FOOTER}}`, and edit them in `build.mjs`. The comparison, photo and Excel pages are generated: edit `scripts/*-pages.mjs`, then run `node scripts/compare-pages.mjs`.
+
 These pages are worth writing next, aimed at what people search for:
 
-- "Windows Search not finding files" (fixes, then Hunch as the alternative)
-- "How to search inside PDF files on Windows"
-- "Everything vs Windows Search vs Hunch"
-- "Search photos by description on Windows"
 - "EmbeddingGemma tutorial: local semantic search in Rust and Python"
 
 ### Available tokens
 
-`{{SITE_URL}}`, `{{GITHUB}}`, `{{DOWNLOAD_URL}}`, `{{DOWNLOAD_TEXT}}`, `{{VERSION_NOTE}}`, `{{STORE_BUTTON}}`, `{{SOFTWARE_VERSION_LD}}`, `{{SITE_VERIFICATION}}`, `{{GA_MEASUREMENT_ID}}`, `{{CHANGELOG}}`, `{{LATEST_CHANGES}}`, `{{BUILD_DATE}}`. If a page uses an unknown token, the build fails.
+`{{NAV}}`, `{{FOOTER}}`, `{{SITE_URL}}`, `{{GITHUB}}`, `{{DOWNLOAD_URL}}`, `{{DOWNLOAD_TEXT}}`, `{{VERSION_NOTE}}`, `{{STORE_BUTTON}}`, `{{SOFTWARE_VERSION_LD}}`, `{{SITE_VERIFICATION}}`, `{{GA_MEASUREMENT_ID}}`, `{{CHANGELOG}}`, `{{LATEST_CHANGES}}`, `{{BUILD_DATE}}`. If a page uses an unknown token, the build fails.
