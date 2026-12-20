@@ -133,9 +133,42 @@ pub(crate) fn show_spotlight(app: &tauri::AppHandle) {
     show_spotlight_only(app);
 }
 
+/// Logical width of the search bar. Its height follows its content.
+const SPOTLIGHT_WIDTH: f64 = 640.0;
+
+/// Centres the search bar near the top of the screen the pointer is on.
+fn place_spotlight(app: &tauri::AppHandle, win: &tauri::WebviewWindow) {
+    let monitor = app
+        .cursor_position()
+        .ok()
+        .and_then(|p| app.monitor_from_point(p.x, p.y).ok().flatten())
+        .or_else(|| win.primary_monitor().ok().flatten());
+    if let Some(monitor) = monitor {
+        let (origin, size) = (monitor.position(), monitor.size());
+        let width = SPOTLIGHT_WIDTH * monitor.scale_factor();
+        let _ = win.set_position(tauri::PhysicalPosition::new(
+            origin.x + ((size.width as f64 - width) / 2.0) as i32,
+            origin.y + (size.height as f64 * 0.2) as i32,
+        ));
+    }
+}
+
+/// The shortcut opens the search bar, and closes it when it is already open.
+fn toggle_spotlight(app: &tauri::AppHandle) {
+    let open = app
+        .get_webview_window("spotlight")
+        .is_some_and(|win| win.is_visible().unwrap_or(false));
+    if open {
+        hide_spotlight_window(app);
+    } else {
+        show_spotlight_only(app);
+    }
+}
+
 fn show_spotlight_only(app: &tauri::AppHandle) {
     // Wispr-style: only the overlay window — do NOT raise the main dashboard.
     if let Some(win) = app.get_webview_window("spotlight") {
+        place_spotlight(app, &win);
         let _ = win.show();
         let _ = win.set_focus();
         let _ = win.emit("spotlight-shown", ());
@@ -429,6 +462,14 @@ fn open_spotlight_window(app: tauri::AppHandle) {
     show_spotlight_only(&app);
 }
 
+/// Fits the search bar's window to its content.
+#[tauri::command]
+fn resize_spotlight(app: tauri::AppHandle, height: f64) {
+    if let Some(win) = app.get_webview_window("spotlight") {
+        let _ = win.set_size(tauri::LogicalSize::new(SPOTLIGHT_WIDTH, height.clamp(48.0, 520.0)));
+    }
+}
+
 #[tauri::command]
 fn hide_spotlight(app: tauri::AppHandle) {
     hide_spotlight_window(&app);
@@ -694,7 +735,7 @@ pub fn run() {
                     Builder::new()
                         .with_handler(|app, _shortcut, event| {
                             if event.state == ShortcutState::Pressed {
-                                show_spotlight_only(app);
+                                toggle_spotlight(app);
                             }
                         })
                         .build(),
@@ -739,6 +780,10 @@ pub fn run() {
                     api.prevent_close();
                 }
             }
+            // Clicking anywhere else puts the search bar away.
+            if matches!(event, tauri::WindowEvent::Focused(false)) && window.label() == "spotlight" {
+                let _ = window.hide();
+            }
         })
         .invoke_handler(tauri::generate_handler![
             get_system_info,
@@ -754,6 +799,7 @@ pub fn run() {
             open_path,
             open_spotlight_window,
             hide_spotlight,
+            resize_spotlight,
             semantic_status,
             start_semantic,
             setup_ai,

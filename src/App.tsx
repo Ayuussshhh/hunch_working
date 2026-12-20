@@ -10,25 +10,10 @@ import { Icon, type IconName } from "./icons";
 import { PreviewPane, ResultRow, SkeletonRows } from "./Preview";
 import { useSemanticStatus } from "./useSemanticStatus";
 import { onboarding, useAiSetup, useAppInfo } from "./useAppInfo";
-import Onboarding, { Keys } from "./Onboarding";
+import Onboarding from "./Onboarding";
 import AiSearchCard from "./AiSearchCard";
 import SettingsPanel from "./Settings";
 import { useSettings } from "./useSettings";
-
-const EXAMPLES = [
-  { text: "meeting notes about the budget", type: "docx" },
-  { text: "spreadsheet with unpaid invoices", type: "xlsx" },
-  { text: "photo of a receipt", type: "jpg" },
-  { text: "slides from the kickoff", type: "pptx" },
-];
-
-function greeting(date: Date) {
-  const hour = date.getHours();
-  if (hour < 5) return "Working late";
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-}
 
 interface SystemInfo {
   cpu_percent: number;
@@ -143,8 +128,8 @@ function percent(used: number, total: number): number {
 }
 
 function loadTone(value: number): "ok" | "warn" | "crit" {
-  if (value >= 85) return "crit";
-  if (value >= 60) return "warn";
+  if (value >= 90) return "crit";
+  if (value >= 80) return "warn";
   return "ok";
 }
 
@@ -171,6 +156,26 @@ function Meter({
         />
       </div>
     </div>
+  );
+}
+
+function FileTable({ rows, empty, onOpen }: { rows: DocumentRow[]; empty: string; onOpen: (path: string) => void }) {
+  return (
+    <table>
+      <thead><tr><th>Name</th><th className="col-folder">Folder</th><th className="col-size">Size</th><th className="col-date">Indexed</th></tr></thead>
+      <tbody>
+        {rows.length === 0 ? (
+          <tr><td colSpan={4} className="table-empty">{empty}</td></tr>
+        ) : rows.map(doc => (
+          <tr key={doc.path} className="is-clickable" onClick={() => onOpen(doc.path)}>
+            <td><button type="button" className="cell-file" title={doc.path}><FileIcon type={doc.file_type} size="sm" /><span>{doc.name}</span></button></td>
+            <td className="col-folder" title={doc.path}>{folderTrail(doc.path)}</td>
+            <td className="col-size">{formatBytes(doc.size)}</td>
+            <td className="col-date">{formatWhen(doc.indexed_at)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -425,7 +430,7 @@ function App() {
   const indexStatus = paused
     ? "Paused"
     : indexing
-      ? indexFraction != null ? `Reading files · ${Math.round(indexFraction * 100)}%` : "Reading files…"
+      ? indexFraction != null ? `Reading files, ${Math.round(indexFraction * 100)}%` : "Reading files…"
       : settingsApi.state.watching ? "Up to date" : "Ready";
   const libraryRows = documents.filter(doc =>
     doc.path.toLowerCase().includes(libraryFilter.trim().toLowerCase()));
@@ -434,7 +439,7 @@ function App() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <img src="/hunch.svg" alt="" width={30} height={30} />
+          <img src="/hunch.svg" alt="" width={22} height={22} />
           <h1>Hunch</h1>
         </div>
         <nav className="nav" aria-label="Main">
@@ -446,17 +451,25 @@ function App() {
           ))}
         </nav>
 
-        <section className="index-card" aria-label="Index">
-          <div className="index-card-top">
-            <span className={paused ? "status-dot is-paused" : indexing ? "status-dot is-busy" : "status-dot"} aria-hidden />
+        <div className="sidebar-foot">
+          {semantic.state !== "ready" ? <SemanticPill status={semantic} onClick={() => setShowSettings(true)} /> : null}
+          <button type="button" className="nav-item" onClick={() => setOnboardingStep(0)}><Icon name="help" />Getting started</button>
+          <button type="button" className="nav-item" onClick={() => setShowSettings(true)}><Icon name="settings" />Settings</button>
+        </div>
+
+        <section className="index-status" aria-label="Index">
+          <div className="index-status-text">
             <strong>{indexStatus}</strong>
-            <button type="button" className="icon-button"
-              title={paused ? "Resume indexing" : indexing ? "Pause indexing" : "Check for new and changed files"}
-              aria-label={paused ? "Resume indexing" : indexing ? "Pause indexing" : "Update index"}
-              onClick={() => { if (paused || indexing) void settingsApi.setPaused(!paused); else void handleIndex(); }}>
-              <Icon name={paused ? "play" : indexing ? "pause" : "refresh"} />
-            </button>
+            <span title={progress?.current_path || indexMessage || undefined}>
+              {indexMessage ?? `${documentTotal.toLocaleString()} ${documentTotal === 1 ? "file" : "files"}, ${indexRoots.length} ${indexRoots.length === 1 ? "folder" : "folders"}`}
+            </span>
           </div>
+          <button type="button" className="icon-button"
+            title={paused ? "Resume indexing" : indexing ? "Pause indexing" : "Check for new and changed files"}
+            aria-label={paused ? "Resume indexing" : indexing ? "Pause indexing" : "Update index"}
+            onClick={() => { if (paused || indexing) void settingsApi.setPaused(!paused); else void handleIndex(); }}>
+            <Icon name={paused ? "play" : indexing ? "pause" : "refresh"} />
+          </button>
           {indexing ? (
             <div className={indexFraction != null ? "progress" : "progress is-indeterminate"} role="progressbar"
               aria-label="Indexing" aria-valuemin={0} aria-valuemax={100}
@@ -464,16 +477,7 @@ function App() {
               <span style={indexFraction != null ? { width: `${indexFraction * 100}%` } : undefined} />
             </div>
           ) : null}
-          <p>{documentTotal.toLocaleString()} {documentTotal === 1 ? "file" : "files"} in {indexRoots.length} {indexRoots.length === 1 ? "folder" : "folders"}</p>
-          {indexMessage ? <p className="index-message" title={progress?.current_path || indexMessage}>{indexMessage}</p> : null}
-          <button type="button" className="link-button" onClick={() => setShowSettings(true)}>Choose folders</button>
         </section>
-
-        <div className="sidebar-foot">
-          <SemanticPill status={semantic} onClick={() => setShowSettings(true)} />
-          <button type="button" className="nav-item" onClick={() => setOnboardingStep(0)}><Icon name="help" />Getting started</button>
-          <button type="button" className="nav-item" onClick={() => setShowSettings(true)}><Icon name="settings" />Settings</button>
-        </div>
       </aside>
 
       <main className="main">
@@ -485,25 +489,15 @@ function App() {
         ) : null}
 
         {view === "search" ? (
-          <section className={query.trim() ? "find has-query" : "find"} aria-label="Search">
-            {query.trim() ? null : (
-              <header className="hero">
-                <h2>{greeting(new Date())}. What are you looking for?</h2>
-                <p>
-                  {documentTotal > 0
-                    ? "Describe it in your own words, or type an exact name or number."
-                    : "Index your files once, then describe what you are looking for."}
-                </p>
-              </header>
-            )}
+          <section className={"find"} aria-label="Search">
             <div className="search-box" key="search-box">
               <Icon name="search" />
               <input ref={searchInput} type="search" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={onSearchKey}
-                placeholder="Search inside your files" aria-label="Search inside your files" autoComplete="off" spellCheck={false} autoFocus />
+                placeholder="Describe a file, or type words that are in it" aria-label="Search inside your files" autoComplete="off" spellCheck={false} autoFocus />
               {searching ? <span className="spinner" role="status" aria-label="Searching" /> : null}
               {query ? (
                 <button type="button" className="icon-button" aria-label="Clear search" onClick={() => { setQuery(""); searchInput.current?.focus(); }}><Icon name="close" /></button>
-              ) : shortcut ? <span title="Search from any app"><Keys keys={shortcut} /></span> : null}
+              ) : shortcut ? <span className="search-shortcut" title="Opens search from any app">{shortcut.join("+")}</span> : null}
             </div>
 
             {query.trim() ? (
@@ -512,8 +506,8 @@ function App() {
                   {GROUPS.map(({ id, label }) => {
                     const count = hits.filter(hit => inGroup(hit.file_type, id)).length;
                     return id === "all" || count > 0 || group === id ? (
-                      <button key={id} type="button" aria-pressed={group === id} className={group === id ? "chip is-active" : "chip"} onClick={() => setGroup(id)}>
-                        {label} <span>{count}</span>
+                      <button key={id} type="button" aria-pressed={group === id} className={group === id ? "tab is-active" : "tab"} onClick={() => setGroup(id)}>
+                        {label} <span>{count || null}</span>
                       </button>
                     ) : null;
                   })}
@@ -556,61 +550,24 @@ function App() {
                   </div>
                 ) : null}
                 {semantic.state !== "ready" ? <AiSearchCard status={semantic} setup={setup} /> : null}
-                {documentTotal > 0 ? (
-                  <div className="examples">
-                    {EXAMPLES.map(({ text, type }) => (
-                      <button key={text} type="button" onClick={() => { setQuery(text); searchInput.current?.focus(); }}>
-                        <FileIcon type={type} size="sm" />{text}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
                 {documents.length > 0 ? (
-                  <div className="recent">
-                    <div className="recent-head">
-                      <h3>Recently indexed</h3>
-                      <button type="button" className="link-button" onClick={() => setView("library")}>See all</button>
-                    </div>
-                    <ul>
-                      {documents.slice(0, 5).map(doc => (
-                        <li key={doc.path}>
-                          <button type="button" onClick={() => void handleOpen(doc.path)}>
-                            <FileIcon type={doc.file_type} size="sm" />
-                            <strong>{doc.name}</strong>
-                            <span title={doc.path}>{folderTrail(doc.path)}</span>
-                            <time>{formatWhen(doc.indexed_at)}</time>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <>
+                    <h2 className="list-title">Recently indexed</h2>
+                    <FileTable rows={documents.slice(0, 20)} empty="" onOpen={path => void handleOpen(path)} />
+                  </>
                 ) : null}
-                <p className="private-note"><Icon name="shield" />Everything stays on this PC.</p>
               </div>
             )}
           </section>
         ) : view === "library" ? (
           <section className="page">
             <header className="page-head">
-              <div><h2>Library</h2><p>{documentTotal.toLocaleString()} files Hunch can search. Click one to open it.</p></div>
-              <input type="text" className="field" value={libraryFilter} onChange={e => setLibraryFilter(e.target.value)} placeholder="Filter this list by name or folder" aria-label="Filter the library" />
+              <div><h2>Library</h2><p>{documentTotal.toLocaleString()} files</p></div>
+              <input type="text" className="field" value={libraryFilter} onChange={e => setLibraryFilter(e.target.value)} placeholder="Filter by name or folder" aria-label="Filter the library" />
             </header>
             <div className="table-wrap">
-              <table>
-                <thead><tr><th>Name</th><th className="col-folder">Folder</th><th className="col-size">Size</th><th className="col-date">Indexed</th></tr></thead>
-                <tbody>
-                  {libraryRows.length === 0 ? (
-                    <tr><td colSpan={4} className="table-empty">{documents.length ? "No file in this list matches." : "Nothing here yet. Update the index to fill the library."}</td></tr>
-                  ) : libraryRows.map(doc => (
-                    <tr key={doc.path} className="is-clickable" onClick={() => void handleOpen(doc.path)}>
-                      <td><button type="button" className="cell-file" title={doc.path}><FileIcon type={doc.file_type} size="sm" /><span>{doc.name}</span></button></td>
-                      <td className="col-folder" title={doc.path}>{folderTrail(doc.path)}</td>
-                      <td className="col-size">{formatBytes(doc.size)}</td>
-                      <td className="col-date">{formatWhen(doc.indexed_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <FileTable rows={libraryRows} onOpen={path => void handleOpen(path)}
+                empty={documents.length ? "No file in this list matches." : "Nothing here yet. Update the index to fill the library."} />
               {hasMore ? (
                 <button type="button" className="btn-ghost show-more" onClick={() => {
                   documentLimit.current += 400;
@@ -621,28 +578,29 @@ function App() {
           </section>
         ) : view === "activity" ? (
           <section className="page">
-            <header className="page-head"><div><h2>Activity</h2><p>The apps and windows you used recently. Kept on this PC only.</p></div></header>
-            <div className="page-scroll">
-              <ol className="timeline">
-                {history.length === 0 ? <li className="timeline-empty">Switch to another app and it shows up here.</li> : history.map((item, index) => {
-                  const current = index === 0 && activity?.started_at === item.started_at;
-                  return (
-                    <li key={`${item.started_at}-${index}`} className={current ? "is-current" : undefined}>
-                      <time dateTime={item.started_at} title={new Date(item.started_at).toLocaleString()}>{formatWhen(item.started_at)}</time>
-                      <span className="app-badge" aria-hidden>{appName(item.application).charAt(0)}</span>
-                      <div>
-                        <strong title={item.path || item.application}>{appName(item.application)}{current ? <em>Now</em> : null}</strong>
-                        <span title={item.window_title}>{item.window_title || "Untitled window"}</span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+            <header className="page-head"><div><h2>Activity</h2><p>Windows you used recently. Kept on this PC.</p></div></header>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th className="col-app">App</th><th>Window</th><th className="col-date">Opened</th></tr></thead>
+                <tbody>
+                  {history.length === 0 ? (
+                    <tr><td colSpan={3} className="table-empty">Switch to another app and it shows up here.</td></tr>
+                  ) : history.map((item, index) => (
+                    <tr key={`${item.started_at}-${index}`}>
+                      <td className="cell-name" title={item.path || item.application}>{appName(item.application)}</td>
+                      <td title={item.window_title}>{item.window_title || "Untitled window"}</td>
+                      <td className="col-date" title={new Date(item.started_at).toLocaleString()}>
+                        {index === 0 && activity?.started_at === item.started_at ? "Now" : formatWhen(item.started_at)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         ) : (
           <section className="page">
-            <header className="page-head"><div><h2>System</h2><p>How busy this PC is, updated every two seconds.</p></div></header>
+            <header className="page-head"><div><h2>System</h2><p>Updated every two seconds</p></div></header>
             <div className="meters">
               <Meter label="CPU" valueLabel={systemInfo ? `${cpu.toFixed(0)}%` : "—"} value={cpu} />
               <Meter label="Memory" valueLabel={systemInfo ? `${formatGiB(systemInfo.used_memory)} of ${formatGiB(systemInfo.total_memory)}` : "—"} value={ramPct} />

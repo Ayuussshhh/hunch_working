@@ -36,7 +36,7 @@ It also quietly keeps track of which app and window you’re using, so you can g
 
 ### Navigate
 - Call up **Spotlight** from anywhere on your PC with a keyboard shortcut
-- Preview a match before you open it
+- Preview a match in the main window before you open it
 - Browse your indexed files in a simple **Library**
 
 ### Stay aware of your machine
@@ -96,7 +96,7 @@ Try one of these (Hunch uses the first one that works on your PC):
 - **Ctrl + Shift + Space**
 - **Alt + Space**
 
-Press **Esc** to close Spotlight. If no shortcut registers, choose **Search** in the tray menu.
+Press **Enter** to open a result or **Ctrl+Enter** to show it in its folder. **Esc**, or clicking anywhere else, closes Spotlight. If no shortcut registers, choose **Search** in the tray menu.
 
 ---
 

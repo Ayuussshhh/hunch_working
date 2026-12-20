@@ -12,10 +12,9 @@ const SHOTS = "/scripts/screenshots/shots.html";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function setCaption(eyebrow: string, title: string, sub: string) {
+async function setCaption(title: string, sub: string) {
   caption.classList.add("is-hidden");
   await wait(350);
-  caption.querySelector(".eyebrow")!.textContent = eyebrow;
   caption.querySelector("h1")!.textContent = title;
   caption.querySelector(".sub")!.textContent = sub;
   caption.classList.remove("is-hidden");
@@ -36,7 +35,7 @@ async function showCard(html: string, ms: number) {
   await wait(600);
 }
 
-type Caption = [eyebrow: string, title: string, sub: string];
+type Caption = [title: string, sub: string];
 
 /**
  * Load a harness page at its window size, scaled into the stage, then bring in
@@ -49,18 +48,29 @@ async function loadApp(params: string, width: number, height: number, scale: num
   frame.width = String(width);
   frame.height = String(height);
   frameWrap.style.width = `${width}px`;
-  frameWrap.style.height = `${height}px`;
   frameWrap.style.top = `${top}px`;
   frameWrap.style.transform = `translateX(-50%) scale(${scale})`;
   await new Promise<void>((resolve) => {
     frame.onload = () => resolve();
     frame.src = `${SHOTS}?${params}`;
   });
-  await wait(1000);
+  // Only now: until the page changes, followSpotlight still sizes the frame to the old one.
+  await wait(100);
+  frameWrap.style.height = `${height}px`;
+  await wait(900);
+  if (params.startsWith("view=spotlight")) followSpotlight();
   await setCaption(...text);
   brand.classList.remove("is-hidden");
   frameWrap.classList.remove("is-hidden");
   await wait(700);
+}
+
+/** Spotlight's window is as tall as its content, so the stage frame is too. */
+function followSpotlight() {
+  const panel = frame.contentDocument?.querySelector(".spotlight");
+  if (!panel) return;
+  frameWrap.style.height = `${Math.ceil(panel.getBoundingClientRect().height)}px`;
+  requestAnimationFrame(followSpotlight);
 }
 
 /** Change the caption and start a new search from an empty box. */
@@ -96,7 +106,7 @@ async function clear() {
 
 async function press(key: string, times = 1, gap = 700) {
   for (let i = 0; i < times; i++) {
-    app().dispatchEvent(new (app().KeyboardEvent)("keydown", { key, bubbles: true }));
+    appDoc().querySelector("input[type=search]")!.dispatchEvent(new (app().KeyboardEvent)("keydown", { key, bubbles: true }));
     await wait(gap);
   }
 }
@@ -137,86 +147,66 @@ async function play() {
   hideCaption();
   await wait(200);
 
-  await showCard(`<div><img class="mark" src="/hunch.svg" alt="" /><h2>Hunch</h2><p>Find the file you half remember.</p></div>`, 3200);
-  await showCard(`<div><h2>You remember what was in it.</h2><p>Not the file name. Not the folder. Just a hunch.</p></div>`, 3400);
+  await showCard(`<div><img class="mark" src="/hunch.svg" alt="" /><h2>Hunch</h2><p>File search for Windows that understands descriptions</p></div>`, 3400);
 
-  // Meaning search in the Spotlight window.
-  await loadApp("view=spotlight", 1000, 620, 1.3, 235, [
-    "Search by meaning",
-    "Describe it in your own words",
-    "“leaking sink” finds the note that says “replace the worn washer”",
+  // The search bar.
+  await loadApp("view=spotlight", 640, 430, 1.9, 250, [
+    "Describe the file",
+    "No file says “leaking sink”. The first result says “replace the worn washer”.",
   ]);
   await type("how do I fix a leaking sink");
-  await wait(2400);
-  await press("ArrowDown", 2, 1100);
+  await wait(2800);
+  await press("ArrowDown", 2, 1000);
   await press("ArrowUp", 2, 450);
-  await wait(400);
+  await wait(600);
 
-  // Exact keywords.
-  await nextSearch(
-    ["Search by keyword", "Exact when it needs to be", "Invoice numbers, error codes and names match character for character."],
-    "INV-2291",
-    90,
-  );
+  await nextSearch(["Or type exact words", "Invoice numbers, error codes and names match character for character."], "INV-2291", 90);
   await wait(3400);
 
-  // Rows in a workbook.
-  await nextSearch(
-    ["Spreadsheets", "Straight to the rows that match", "Excel and OpenDocument sheets, with the sheet name, the rows and a table preview."],
-    "unpaid invoices from brightline",
-  );
-  await wait(3600);
-
-  // Words in pictures and scans.
-  await nextSearch(
-    ["Photos, screenshots and scans", "It reads the words in your pictures", "Receipts, screenshots and scanned PDFs are read with the OCR built into Windows."],
-    "photo of a receipt",
-  );
-  await wait(3600);
-  await press("ArrowDown", 1, 1600);
-
-  // Recordings and video.
-  await nextSearch(
-    ["Recordings and videos", "Not just documents", "Voice notes, recordings and videos are matched by what is in them, not only their names."],
-    "voice note about the deposit",
-  );
+  // The main window, with its preview.
+  await loadApp("view=dashboard&progress=0", 1100, 700, 1.16, 220, [
+    "Spreadsheets",
+    "Results name the sheet and rows, and the preview shows them.",
+  ]);
+  await type("unpaid invoices from brightline");
   await wait(3800);
+
+  await nextSearch(["Photos, screenshots and scans", "The words in them are read with the OCR built into Windows."], "photo of a receipt");
+  await wait(3800);
+  await press("ArrowDown", 1, 1800);
+
+  await nextSearch(["Recordings and videos", "Matched by what is in them, not only their names."], "voice note about the deposit");
+  await wait(3600);
 
   frameWrap.classList.add("is-hidden");
   hideCaption();
   brand.classList.add("is-hidden");
-  card.innerHTML = `<div><h2>One shortcut, from any app.</h2><div class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Win</kbd><span class="plus">+</span><kbd>Space</kbd></div><p>Hunch waits in the tray. Press the keys, type, press Enter.</p></div>`;
+  card.innerHTML = `<div><h2>Open it from any app</h2><div class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Win</kbd><span class="plus">+</span><kbd>Space</kbd></div></div>`;
   card.classList.remove("is-hidden");
-  await pressKeys(2400);
+  await pressKeys(2000);
   card.classList.add("is-hidden");
   await wait(600);
 
   // Folders and the watcher.
-  await loadApp("view=dashboard&settings=1&progress=0&ai=ready", 1100, 700, 1.16, 236, [
-    "Your folders",
-    "Choose what it reads. It keeps up on its own.",
-    "Add a drive, skip folders like node_modules. New and changed files are searchable within seconds.",
+  await loadApp("view=dashboard&settings=1&progress=0&ai=ready", 1100, 700, 1.16, 220, [
+    "Choose the folders it reads",
+    "New and changed files are searchable within seconds.",
   ]);
-  await wait(2600);
+  await wait(2400);
   await scrollIn(".settings-card", 700, 2800);
-  await wait(3000);
+  await wait(2400);
 
   // Turning on AI search.
-  await loadApp("view=dashboard&ai=animate&progress=0", 1100, 700, 1.16, 236, [
-    "AI search",
-    "One click. Then it runs offline.",
-    "The model downloads once, about 1 GB. Keyword search works from the start.",
+  await loadApp("view=dashboard&ai=animate&progress=0", 1100, 700, 1.16, 220, [
+    "Turn on AI search once",
+    "The model is a single download of about 1 GB. After that it works offline.",
   ]);
   await wait(2000);
   click("Turn on AI search", ".ai-card");
   await wait(8200);
 
   await showCard(
-    `<div><h2>Your files stay on your PC.</h2><div class="points"><span>No account</span><span>No cloud</span><span>No telemetry</span><span>Open source</span></div></div>`,
-    4200,
-  );
-  await showCard(
-    `<div><img class="mark" src="/hunch.svg" alt="" /><h2>Hunch</h2><p>Free for Windows 10 and 11.</p><span class="url">hunch.ayushhh.me</span></div>`,
+    `<div><img class="mark" src="/hunch.svg" alt="" /><h2>Hunch</h2><p>Free and open source, for Windows 10 and 11.<br />Your files stay on your PC.</p><p class="url">hunch.ayushhh.me</p></div>`,
     5000,
   );
   (window as unknown as { __videoDone: boolean }).__videoDone = true;
