@@ -148,9 +148,9 @@ async function play() {
   ]);
   await type("how do I fix a leaking sink");
   await wait(2400);
-  await press("ArrowDown", 2, 1300);
-  await press("ArrowUp", 2, 500);
-  await wait(800);
+  await press("ArrowDown", 2, 1100);
+  await press("ArrowUp", 2, 450);
+  await wait(400);
 
   // Exact keywords.
   await nextSearch(
@@ -159,6 +159,13 @@ async function play() {
     90,
   );
   await wait(3400);
+
+  // Rows in a workbook.
+  await nextSearch(
+    ["Spreadsheets", "Straight to the rows that match", "Excel and OpenDocument sheets, with the sheet name, the rows and a table preview."],
+    "unpaid invoices from brightline",
+  );
+  await wait(3600);
 
   // Words in pictures and scans.
   await nextSearch(

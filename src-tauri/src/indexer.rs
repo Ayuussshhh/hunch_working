@@ -1118,6 +1118,21 @@ fn hit_location(
     }
 }
 
+/// Photos, recordings and videos have no page or line. Say what kind of match it
+/// was instead, and replace the "name (image)" placeholder that stands in for
+/// their content. Returns (location, snippet), or None for other files.
+fn media_labels(file_type: &str, name: &str, content: &str) -> Option<(&'static str, Option<&'static str>)> {
+    let kind = media_kind(file_type)?;
+    if content != format!("{name} ({kind})") {
+        return Some(("Text in image", None));
+    }
+    Some(match kind {
+        "image" => ("Photo", Some("Matched by what is in the picture")),
+        "audio" => ("Recording", Some("Matched by what is in the recording")),
+        _ => ("Video", Some("Matched by what is in the video")),
+    })
+}
+
 /// Hybrid search: exact filename matches first, then passages ranked by fusing
 /// BM25 keyword ranks with EmbeddingGemma cosine ranks. Without a loaded model
 /// it still answers from the keyword index, so search never waits for the model.
@@ -1259,17 +1274,24 @@ fn ranked_hits(
         let hit = select
             .query_row([id], |r| {
                 let (start, end, page, slide) = (r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?);
+                let name: String = r.get(1)?;
+                let file_type: String = r.get(2)?;
+                let content: String = r.get(3)?;
+                let media = media_labels(&file_type, &name, &content);
                 Ok(SearchHit {
                     chunk_id: Some(id),
                     path: r.get(0)?,
-                    name: r.get(1)?,
-                    file_type: r.get(2)?,
-                    snippet: r.get(3)?,
+                    snippet: media.and_then(|(_, text)| text).map_or(content, str::to_string),
+                    name,
+                    file_type,
                     line_start: start,
                     line_end: end,
                     page_number: page,
                     slide_number: slide,
-                    location: hit_location(page, slide, start, end, r.get::<_, Option<String>>(8)?.as_deref()),
+                    location: match media {
+                        Some((location, _)) => location.into(),
+                        None => hit_location(page, slide, start, end, r.get::<_, Option<String>>(8)?.as_deref()),
+                    },
                 })
             })
             .optional()?;
@@ -1315,7 +1337,11 @@ pub fn file_preview(
     let (content, sheet) = passage.unwrap_or_else(|| {
         ("This passage is no longer indexed. Search again or open the file.".into(), None)
     });
-    let location = if filename_hit {
+    let media = media_labels(&file_type, &name, &content);
+    let content = media.and_then(|(_, text)| text).map_or(content, str::to_string);
+    let location = if let Some((location, _)) = media {
+        location.into()
+    } else if filename_hit {
         "File".into()
     } else {
         hit_location(page_number, slide_number, line_start, line_end, sheet.as_deref())
@@ -1688,6 +1714,17 @@ mod tests {
 
 #[cfg(test)]
 mod preview_tests {
+    #[test]
+    fn media_matches_say_what_matched() {
+        assert_eq!(
+            super::media_labels("jpg", "IMG_1.jpg", "IMG_1.jpg (image)"),
+            Some(("Photo", Some("Matched by what is in the picture")))
+        );
+        assert_eq!(super::media_labels("png", "a.png", "TOTAL 17.82"), Some(("Text in image", None)));
+        assert_eq!(super::media_labels("mp3", "a.mp3", "a.mp3 (audio)").unwrap().0, "Recording");
+        assert_eq!(super::media_labels("pdf", "a.pdf", "text"), None);
+    }
+
     #[test]
     fn base64_matches_the_standard_alphabet() {
         assert_eq!(super::base64(b""), "");

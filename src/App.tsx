@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { SemanticPill } from "./SemanticChip";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import "./App.css";
 import "./Onboarding.css";
-import { useFileSearch } from "./useFileSearch";
-import { isDownloading, useSemanticStatus } from "./useSemanticStatus";
+import { useFileSearch, type SearchHit } from "./useFileSearch";
+import { FileIcon, folderTrail, formatBytes, GROUPS, inGroup, type Group } from "./fileKind";
+import { Icon, type IconName } from "./icons";
+import { PreviewPane, ResultRow, SkeletonRows } from "./Preview";
+import { useSemanticStatus } from "./useSemanticStatus";
 import { onboarding, useAiSetup, useAppInfo } from "./useAppInfo";
 import Onboarding, { Keys } from "./Onboarding";
 import AiSearchCard from "./AiSearchCard";
@@ -13,10 +16,10 @@ import SettingsPanel from "./Settings";
 import { useSettings } from "./useSettings";
 
 const EXAMPLES = [
-  "meeting notes about the budget",
-  "how to set up the printer",
-  "photo of a receipt",
-  "voice note about the deposit",
+  { text: "meeting notes about the budget", type: "docx" },
+  { text: "spreadsheet with unpaid invoices", type: "xlsx" },
+  { text: "photo of a receipt", type: "jpg" },
+  { text: "slides from the kickoff", type: "pptx" },
 ];
 
 function greeting(date: Date) {
@@ -73,10 +76,9 @@ interface IndexDoneEvent {
 function progressMessage(p: IndexProgress) {
   if (p.phase === "scanning") return "Looking through your folders…";
   if (p.phase === "loading_model") return "Starting the AI model…";
-  if (p.phase === "paused") return "Paused. Resume to keep reading your files.";
+  if (p.phase === "paused") return "Resume to keep reading your files.";
   if (p.phase === "cleaning") return "Forgetting files that were moved or deleted…";
-  const done = p.total ? ` · ${p.scanned.toLocaleString()} of ${p.total.toLocaleString()}` : "";
-  return `Reading files${done} · ${p.indexed.toLocaleString()} new · ${p.skipped.toLocaleString()} unchanged`;
+  return p.total ? `${p.scanned.toLocaleString()} of ${p.total.toLocaleString()} checked` : `${p.scanned.toLocaleString()} checked`;
 }
 
 interface IndexProgress {
@@ -88,7 +90,14 @@ interface IndexProgress {
   current_path: string;
 }
 
-type MainTab = "processes" | "library" | "search";
+type View = "search" | "library" | "activity" | "system";
+
+const VIEWS: { id: View; label: string; icon: IconName }[] = [
+  { id: "search", label: "Search", icon: "search" },
+  { id: "library", label: "Library", icon: "library" },
+  { id: "activity", label: "Activity", icon: "activity" },
+  { id: "system", label: "System", icon: "system" },
+];
 
 function formatGiB(bytes: number): string {
   const gib = bytes / (1024 * 1024 * 1024);
@@ -96,50 +105,41 @@ function formatGiB(bytes: number): string {
   return gib.toFixed(2) + " GB";
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 function formatTime(iso: string): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleTimeString([], {
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
   });
+}
+
+/** Today: the time. Earlier: the date. */
+function formatWhen(iso: string): string {
+  const d = new Date(iso);
+  if (!iso || Number.isNaN(d.getTime())) return iso || "—";
+  if (d.toDateString() === new Date().toDateString()) return formatTime(iso);
+  return d.toLocaleDateString([], {
+    day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+  });
+}
+
+const APP_NAMES: Record<string, string> = {
+  winword: "Word", powerpnt: "PowerPoint", msedge: "Edge", explorer: "File Explorer", code: "VS Code", acrord32: "Acrobat Reader",
+};
+
+/** "WINWORD.EXE" → "Word", "chrome.exe" → "Chrome" */
+function appName(exe: string) {
+  const name = exe.replace(/\.exe$/i, "");
+  const known = APP_NAMES[name.toLowerCase()];
+  if (known) return known;
+  return name === name.toUpperCase() ? name.charAt(0) + name.slice(1).toLowerCase() : name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 function percent(used: number, total: number): number {
   if (!total) return 0;
   return Math.min(100, (used / total) * 100);
-}
-
-function highlightSnippet(snippet: string) {
-  const parts = snippet.split(/(⟦|⟧)/);
-  let marked = false;
-  return parts.map((part, i) => {
-    if (part === "⟦") {
-      marked = true;
-      return null;
-    }
-    if (part === "⟧") {
-      marked = false;
-      return null;
-    }
-    if (marked) {
-      return (
-        <mark key={i} className="hit-mark">
-          {part}
-        </mark>
-      );
-    }
-    return <span key={i}>{part}</span>;
-  });
 }
 
 function loadTone(value: number): "ok" | "warn" | "crit" {
@@ -184,9 +184,15 @@ function App() {
   const [query, setQuery] = useState("");
   const { hits, searching, stale, error: searchError } = useFileSearch(query, revision);
   const [progress, setProgress] = useState<IndexProgress | null>(null);
-  const [clock, setClock] = useState(() => new Date());
-  const [selectedPid, setSelectedPid] = useState<number | null>(null);
-  const [mainTab, setMainTab] = useState<MainTab>("search");
+  const [view, setView] = useState<View>("search");
+  const [group, setGroup] = useState<Group>("all");
+  const [active, setActive] = useState(0);
+  const [openError, setOpenError] = useState<string | null>(null);
+  const [libraryFilter, setLibraryFilter] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  const resultList = useRef<HTMLUListElement>(null);
+  const shownHits = hits.filter(hit => inGroup(hit.file_type, group));
+  const selected: SearchHit | undefined = shownHits[Math.min(active, shownHits.length - 1)];
   const [indexing, setIndexing] = useState(false);
   const [indexMessage, setIndexMessage] = useState<string | null>(null);
   const [documentTotal, setDocumentTotal] = useState(0);
@@ -229,7 +235,7 @@ function App() {
     setIndexMessage(
       documents.length > 0
         ? "Checking for new or changed files…"
-        : "Indexing in background… app stays usable",
+        : "You can keep using Hunch while it reads.",
     );
     try {
       await invoke("index_files");
@@ -241,6 +247,7 @@ function App() {
   }
 
   async function handleOpen(path: string, pageNumber?: number | null) {
+    setOpenError(null);
     try {
       await invoke("open_path", {
         path,
@@ -248,6 +255,7 @@ function App() {
       });
     } catch (error) {
       console.error("Open failed", error);
+      setOpenError(`Could not open ${path.split(/[\\/]/).pop()}. It may have been moved or deleted.`);
     }
   }
 
@@ -257,26 +265,6 @@ function App() {
 
   useEffect(() => {
     let cancelled = false;
-
-    let sampling = false;
-    async function refreshMetrics() {
-      if (sampling || document.hidden) return;
-      sampling = true;
-      try {
-        const [sys, procs] = await Promise.all([
-          invoke<SystemInfo>("get_system_info"),
-          invoke<ProcessInfo[]>("get_processes_info"),
-        ]);
-        if (!cancelled) {
-          setSystemInfo(sys);
-          setProcessInfo(procs);
-        }
-      } catch (error) {
-        console.error("Failed to refresh metrics", error);
-      } finally {
-        sampling = false;
-      }
-    }
 
     async function loadHistory() {
       try {
@@ -292,11 +280,6 @@ function App() {
         console.error("Failed to load activity", error);
       }
     }
-
-    refreshMetrics();
-
-    const metricsTimer = window.setInterval(refreshMetrics, 2000);
-    const clockTimer = window.setInterval(() => setClock(new Date()), 1000);
 
     const unlistenPromise = listen<ActivityEvent>("activity-changed", (event) => {
       if (cancelled) return;
@@ -326,11 +309,11 @@ function App() {
           setIndexMessage(`${indexed} indexed. ${event.payload.error}`);
         } else if (indexed === 0 && skipped > 0) {
           setIndexMessage(
-            `Up to date — ${skipped} unchanged file${skipped === 1 ? "" : "s"} (scanned ${scanned})`,
+            `Nothing new in ${scanned.toLocaleString()} files.`,
           );
         } else {
           setIndexMessage(
-            `${indexed} new/changed · ${skipped} unchanged · ${scanned} scanned`,
+            `${indexed.toLocaleString()} new or changed, ${skipped.toLocaleString()} unchanged.`,
           );
         }
       } else {
@@ -355,8 +338,6 @@ function App() {
     return () => {
       ++documentRequest.current;
       cancelled = true;
-      window.clearInterval(metricsTimer);
-      window.clearInterval(clockTimer);
       unlistenPromise.then((unlisten) => unlisten());
       unlistenProgress.then((unlisten) => unlisten());
       unlistenDone.then((unlisten) => unlisten());
@@ -364,6 +345,58 @@ function App() {
       unlistenSettings.then((unlisten) => unlisten());
     };
   }, []);
+
+  // Sample the machine only while someone is looking at it.
+  useEffect(() => {
+    if (view !== "system") return;
+    let cancelled = false;
+    let sampling = false;
+    async function refreshMetrics() {
+      if (sampling || document.hidden) return;
+      sampling = true;
+      try {
+        const [sys, procs] = await Promise.all([
+          invoke<SystemInfo>("get_system_info"),
+          invoke<ProcessInfo[]>("get_processes_info"),
+        ]);
+        if (!cancelled) {
+          setSystemInfo(sys);
+          setProcessInfo(procs);
+        }
+      } catch (error) {
+        console.error("Failed to refresh metrics", error);
+      } finally {
+        sampling = false;
+      }
+    }
+
+    void refreshMetrics();
+    const timer = window.setInterval(refreshMetrics, 2000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [view]);
+
+  useEffect(() => setActive(0), [query, group]);
+  // A filter chosen for one search should not hide the results of the next.
+  useEffect(() => { if (!query.trim()) setGroup("all"); }, [query]);
+  useEffect(() => { if (view === "search") searchInput.current?.focus(); }, [view]);
+  useEffect(() => {
+    resultList.current?.querySelector(".hit.is-active")?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  function onSearchKey(event: ReactKeyboardEvent) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      setActive(i => Math.max(0, Math.min(shownHits.length - 1, i + step)));
+    } else if (event.key === "Enter" && selected && !stale) {
+      event.preventDefault();
+      void handleOpen(selected.path, selected.page_number);
+    } else if (event.key === "Escape" && query) {
+      event.preventDefault();
+      setQuery("");
+    }
+  }
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -388,431 +421,255 @@ function App() {
     ? percent(systemInfo.used_disk, systemInfo.total_disk)
     : 0;
 
+  const paused = settingsApi.state.paused;
+  const indexStatus = paused
+    ? "Paused"
+    : indexing
+      ? indexFraction != null ? `Reading files · ${Math.round(indexFraction * 100)}%` : "Reading files…"
+      : settingsApi.state.watching ? "Up to date" : "Ready";
+  const libraryRows = documents.filter(doc =>
+    doc.path.toLowerCase().includes(libraryFilter.trim().toLowerCase()));
+
   return (
     <div className="app">
-      <header className="chrome">
-        <div className="chrome-brand">
-          <img
-            className="brand-mark"
-            src="/hunch.svg"
-            alt=""
-            width={28}
-            height={28}
-          />
-          <div>
-            <h1>Hunch</h1>
-            <p className="chrome-tag">Search inside your files</p>
-          </div>
+      <aside className="sidebar">
+        <div className="brand">
+          <img src="/hunch.svg" alt="" width={30} height={30} />
+          <h1>Hunch</h1>
         </div>
-        <div className="chrome-meta">
-          {/* <button
-            type="button"
-            className="btn-ghost"
-            onClick={openSpotlightOverlay}
-          >
-            Spotlight
-            <kbd>Ctrl</kbd>
-            <kbd>Win</kbd>
-            <kbd>Space</kbd>
-          </button> */}
-          <button className="btn-ghost" onClick={() => setOnboardingStep(0)}>Getting started</button>
-          <button className="btn-ghost" onClick={() => setShowSettings(true)}>Settings</button>
-          <SemanticPill status={semantic} onClick={() => setShowSettings(true)} />
-          <span className="status">
-            <span className="status-dot" />
-            Live
-          </span>
-          <time dateTime={clock.toISOString()}>
-            {clock.toLocaleTimeString([], { hour12: false })}
-          </time>
-        </div>
-      </header>
+        <nav className="nav" aria-label="Main">
+          {VIEWS.map(({ id, label, icon }) => (
+            <button key={id} type="button" aria-current={view === id ? "page" : undefined}
+              className={view === id ? "nav-item is-active" : "nav-item"} onClick={() => setView(id)}>
+              <Icon name={icon} />{label}
+            </button>
+          ))}
+        </nav>
 
-      <div className="workspace">
-        <aside className="rail">
-          <section className="focus">
-            <div className="section-label">Active window</div>
-            {activity ? (
-              <div key={activity.started_at} className="focus-body">
-                <p className="focus-app">{activity.application}</p>
-                <p className="focus-title">
-                  {activity.window_title || "Untitled window"}
+        <section className="index-card" aria-label="Index">
+          <div className="index-card-top">
+            <span className={paused ? "status-dot is-paused" : indexing ? "status-dot is-busy" : "status-dot"} aria-hidden />
+            <strong>{indexStatus}</strong>
+            <button type="button" className="icon-button"
+              title={paused ? "Resume indexing" : indexing ? "Pause indexing" : "Check for new and changed files"}
+              aria-label={paused ? "Resume indexing" : indexing ? "Pause indexing" : "Update index"}
+              onClick={() => { if (paused || indexing) void settingsApi.setPaused(!paused); else void handleIndex(); }}>
+              <Icon name={paused ? "play" : indexing ? "pause" : "refresh"} />
+            </button>
+          </div>
+          {indexing ? (
+            <div className={indexFraction != null ? "progress" : "progress is-indeterminate"} role="progressbar"
+              aria-label="Indexing" aria-valuemin={0} aria-valuemax={100}
+              aria-valuenow={indexFraction != null ? Math.round(indexFraction * 100) : undefined}>
+              <span style={indexFraction != null ? { width: `${indexFraction * 100}%` } : undefined} />
+            </div>
+          ) : null}
+          <p>{documentTotal.toLocaleString()} {documentTotal === 1 ? "file" : "files"} in {indexRoots.length} {indexRoots.length === 1 ? "folder" : "folders"}</p>
+          {indexMessage ? <p className="index-message" title={progress?.current_path || indexMessage}>{indexMessage}</p> : null}
+          <button type="button" className="link-button" onClick={() => setShowSettings(true)}>Choose folders</button>
+        </section>
+
+        <div className="sidebar-foot">
+          <SemanticPill status={semantic} onClick={() => setShowSettings(true)} />
+          <button type="button" className="nav-item" onClick={() => setOnboardingStep(0)}><Icon name="help" />Getting started</button>
+          <button type="button" className="nav-item" onClick={() => setShowSettings(true)}><Icon name="settings" />Settings</button>
+        </div>
+      </aside>
+
+      <main className="main">
+        {openError ? (
+          <div className="toast" role="alert">
+            {openError}
+            <button type="button" className="icon-button" aria-label="Dismiss" onClick={() => setOpenError(null)}><Icon name="close" /></button>
+          </div>
+        ) : null}
+
+        {view === "search" ? (
+          <section className={query.trim() ? "find has-query" : "find"} aria-label="Search">
+            {query.trim() ? null : (
+              <header className="hero">
+                <h2>{greeting(new Date())}. What are you looking for?</h2>
+                <p>
+                  {documentTotal > 0
+                    ? "Describe it in your own words, or type an exact name or number."
+                    : "Index your files once, then describe what you are looking for."}
                 </p>
-                <dl className="focus-facts">
-                  <div>
-                    <dt>Started</dt>
-                    <dd>{formatTime(activity.started_at)}</dd>
+              </header>
+            )}
+            <div className="search-box" key="search-box">
+              <Icon name="search" />
+              <input ref={searchInput} type="search" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={onSearchKey}
+                placeholder="Search inside your files" aria-label="Search inside your files" autoComplete="off" spellCheck={false} autoFocus />
+              {searching ? <span className="spinner" role="status" aria-label="Searching" /> : null}
+              {query ? (
+                <button type="button" className="icon-button" aria-label="Clear search" onClick={() => { setQuery(""); searchInput.current?.focus(); }}><Icon name="close" /></button>
+              ) : shortcut ? <span title="Search from any app"><Keys keys={shortcut} /></span> : null}
+            </div>
+
+            {query.trim() ? (
+              <>
+                <div className="filters" role="group" aria-label="File type">
+                  {GROUPS.map(({ id, label }) => {
+                    const count = hits.filter(hit => inGroup(hit.file_type, id)).length;
+                    return id === "all" || count > 0 || group === id ? (
+                      <button key={id} type="button" aria-pressed={group === id} className={group === id ? "chip is-active" : "chip"} onClick={() => setGroup(id)}>
+                        {label} <span>{count}</span>
+                      </button>
+                    ) : null;
+                  })}
+                </div>
+                {hits.length === 0 && searching ? (
+                  <ul className="hit-list"><SkeletonRows /></ul>
+                ) : shownHits.length === 0 ? (
+                  <div className="empty">
+                    <h3>{searchError ? "Search is unavailable" : hits.length ? "None of this type" : "Nothing found"}</h3>
+                    <p>
+                      {searchError
+                        || (hits.length
+                          ? "Other kinds of file match. Choose All to see them."
+                          : semantic.state === "ready"
+                            ? "Try describing it another way, or check that its folder is indexed."
+                            : "Only exact words are searched while AI search is off. Try another word from the file.")}
+                    </p>
                   </div>
-                  <div>
-                    <dt>Path</dt>
-                    <dd title={activity.path}>{activity.path || "—"}</dd>
+                ) : (
+                  <div className="results">
+                    <ul ref={resultList} className={stale ? "hit-list is-stale" : "hit-list"} aria-busy={searching}>
+                      {shownHits.map((hit, index) => (
+                        <ResultRow key={`${hit.path}-${hit.chunk_id}-${index}`} hit={hit} active={hit === selected}
+                          onSelect={() => setActive(index)} onOpen={() => void handleOpen(hit.path, hit.page_number)} />
+                      ))}
+                    </ul>
+                    <PreviewPane hit={selected} query={query} onOpen={hit => void handleOpen(hit.path, hit.page_number)} />
                   </div>
-                </dl>
-              </div>
+                )}
+              </>
             ) : (
-              <div className="focus-body idle">
-                <p className="focus-app">Waiting for focus</p>
-                <p className="focus-title">
-                  Switch to another app and Hunch shows it here.
-                </p>
+              <div className="home">
+                {documentTotal === 0 && !indexing ? (
+                  <div className="home-cta">
+                    <div>
+                      <h3>Start with your own files</h3>
+                      <p>Hunch reads {indexRoots.length > 0 ? `${indexRoots.length} folders` : "your Documents, Desktop, Downloads and media folders"} to build a private index. Your files stay where they are.</p>
+                    </div>
+                    <button type="button" className="btn-primary btn-large" onClick={handleIndex}>Index this PC</button>
+                  </div>
+                ) : null}
+                {semantic.state !== "ready" ? <AiSearchCard status={semantic} setup={setup} /> : null}
+                {documentTotal > 0 ? (
+                  <div className="examples">
+                    {EXAMPLES.map(({ text, type }) => (
+                      <button key={text} type="button" onClick={() => { setQuery(text); searchInput.current?.focus(); }}>
+                        <FileIcon type={type} size="sm" />{text}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                {documents.length > 0 ? (
+                  <div className="recent">
+                    <div className="recent-head">
+                      <h3>Recently indexed</h3>
+                      <button type="button" className="link-button" onClick={() => setView("library")}>See all</button>
+                    </div>
+                    <ul>
+                      {documents.slice(0, 5).map(doc => (
+                        <li key={doc.path}>
+                          <button type="button" onClick={() => void handleOpen(doc.path)}>
+                            <FileIcon type={doc.file_type} size="sm" />
+                            <strong>{doc.name}</strong>
+                            <span title={doc.path}>{folderTrail(doc.path)}</span>
+                            <time>{formatWhen(doc.indexed_at)}</time>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                <p className="private-note"><Icon name="shield" />Everything stays on this PC.</p>
               </div>
             )}
           </section>
-
-          <section className="performance">
-            <div className="section-label">Machine</div>
-            <Meter label="CPU" valueLabel={`${cpu.toFixed(1)}%`} value={cpu} />
-            <Meter
-              label="Memory"
-              valueLabel={
-                systemInfo
-                  ? `${formatGiB(systemInfo.used_memory)} / ${formatGiB(systemInfo.total_memory)}`
-                  : "—"
-              }
-              value={ramPct}
-            />
-            <Meter
-              label="Disk C:"
-              valueLabel={
-                systemInfo
-                  ? `${formatGiB(systemInfo.used_disk)} / ${formatGiB(systemInfo.total_disk)}`
-                  : "—"
-              }
-              value={diskPct}
-            />
-          </section>
-
-          <section className="index-panel">
-            <div className="section-label">Remember</div>
-            <p className="index-copy">
-              {settingsApi.state.paused
-                ? "Indexing is paused. Search still works with what Hunch already read."
-                : settingsApi.state.watching
-                  ? "Watching your folders. New and changed files are searchable within seconds."
-                  : "Hunch reads your files once to build a private index on this PC. Updates only read new and changed files."}
-            </p>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleIndex}
-              disabled={indexing}
-            >
-              {indexing
-                ? "Updating in background…"
-                : documents.length > 0
-                  ? "Update index"
-                  : "Index this PC"}
-            </button>
-            {indexing && progress ? (
-              <div
-                className={progress.total && progress.phase === "indexing" ? "progress" : "progress is-indeterminate"}
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={progress.total || undefined}
-                aria-valuenow={progress.total ? progress.scanned : undefined}
-              >
-                <span style={progress.total ? { width: `${Math.round((100 * progress.scanned) / progress.total)}%` } : undefined} />
-              </div>
-            ) : null}
-            {indexMessage ? <p className="index-status">{indexMessage}</p> : null}
-            {indexing && progress?.current_path && progress.phase === "indexing" ? (
-              <p className="index-path" title={progress.current_path}>{progress.current_path}</p>
-            ) : null}
-            <div className="index-controls">
-              {indexing || settingsApi.state.paused ? (
-                <button type="button" className="btn-ghost" onClick={() => void settingsApi.setPaused(!settingsApi.state.paused)}>
-                  {settingsApi.state.paused ? "Resume" : "Pause"}
-                </button>
+        ) : view === "library" ? (
+          <section className="page">
+            <header className="page-head">
+              <div><h2>Library</h2><p>{documentTotal.toLocaleString()} files Hunch can search. Click one to open it.</p></div>
+              <input type="text" className="field" value={libraryFilter} onChange={e => setLibraryFilter(e.target.value)} placeholder="Filter this list by name or folder" aria-label="Filter the library" />
+            </header>
+            <div className="table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th className="col-folder">Folder</th><th className="col-size">Size</th><th className="col-date">Indexed</th></tr></thead>
+                <tbody>
+                  {libraryRows.length === 0 ? (
+                    <tr><td colSpan={4} className="table-empty">{documents.length ? "No file in this list matches." : "Nothing here yet. Update the index to fill the library."}</td></tr>
+                  ) : libraryRows.map(doc => (
+                    <tr key={doc.path} className="is-clickable" onClick={() => void handleOpen(doc.path)}>
+                      <td><button type="button" className="cell-file" title={doc.path}><FileIcon type={doc.file_type} size="sm" /><span>{doc.name}</span></button></td>
+                      <td className="col-folder" title={doc.path}>{folderTrail(doc.path)}</td>
+                      <td className="col-size">{formatBytes(doc.size)}</td>
+                      <td className="col-date">{formatWhen(doc.indexed_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {hasMore ? (
+                <button type="button" className="btn-ghost show-more" onClick={() => {
+                  documentLimit.current += 400;
+                  void loadDocuments();
+                }}>Show more files</button>
               ) : null}
-              <button type="button" className="btn-ghost" onClick={() => setShowSettings(true)}>Choose folders</button>
             </div>
-            <p className="index-meta">
-              {settingsApi.state.watching ? <span className="watch-dot" aria-hidden /> : null}
-              {documentTotal.toLocaleString()} files remembered
-            </p>
-            {indexRoots.length > 0 ? (
-              <ul className="root-list">
-                {indexRoots.map((root) => (
-                  <li key={root} title={root}>
-                    {root}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </section>
-
-          <section className="timeline">
-            <div className="section-label">Focus history</div>
-            <ol className="timeline-list">
-              {history.length === 0 ? (
-                <li className="timeline-empty">No switches yet…</li>
-              ) : (
-                history.map((item, index) => {
-                  const isCurrent =
-                    index === 0 && activity?.started_at === item.started_at;
+        ) : view === "activity" ? (
+          <section className="page">
+            <header className="page-head"><div><h2>Activity</h2><p>The apps and windows you used recently. Kept on this PC only.</p></div></header>
+            <div className="page-scroll">
+              <ol className="timeline">
+                {history.length === 0 ? <li className="timeline-empty">Switch to another app and it shows up here.</li> : history.map((item, index) => {
+                  const current = index === 0 && activity?.started_at === item.started_at;
                   return (
-                    <li
-                      key={`${item.started_at}-${item.application}-${index}`}
-                      className={isCurrent ? "is-current" : undefined}
-                    >
-                      <time dateTime={item.started_at} title={new Date(item.started_at).toLocaleString()}>{formatTime(item.started_at)}</time>
+                    <li key={`${item.started_at}-${index}`} className={current ? "is-current" : undefined}>
+                      <time dateTime={item.started_at} title={new Date(item.started_at).toLocaleString()}>{formatWhen(item.started_at)}</time>
+                      <span className="app-badge" aria-hidden>{appName(item.application).charAt(0)}</span>
                       <div>
-                        <strong>{item.application}</strong>
-                        <span title={item.window_title}>{item.window_title || "Untitled"}</span>
+                        <strong title={item.path || item.application}>{appName(item.application)}{current ? <em>Now</em> : null}</strong>
+                        <span title={item.window_title}>{item.window_title || "Untitled window"}</span>
                       </div>
                     </li>
                   );
-                })
-              )}
-            </ol>
+                })}
+              </ol>
+            </div>
           </section>
-        </aside>
-
-        <main className="main">
-          <div className="table-toolbar">
-            <div>
-              <div className="tab-row" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mainTab === "search"}
-                  className={mainTab === "search" ? "tab is-active" : "tab"}
-                  onClick={() => setMainTab("search")}
-                >
-                  Find
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mainTab === "processes"}
-                  className={mainTab === "processes" ? "tab is-active" : "tab"}
-                  onClick={() => setMainTab("processes")}
-                >
-                  Processes
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mainTab === "library"}
-                  className={mainTab === "library" ? "tab is-active" : "tab"}
-                  onClick={() => setMainTab("library")}
-                >
-                  Library
-                </button>
-              </div>
-              <p>
-                {mainTab === "search"
-                  ? shortcut
-                    ? `Search from any app with ${shortcut.join("+")}, even when Hunch is closed to the tray`
-                    : "Search your files by meaning or by exact words"
-                  : mainTab === "processes"
-                    ? "Top CPU consumers · live sample"
-                    : "Indexed file catalog · click to open"}
-              </p>
+        ) : (
+          <section className="page">
+            <header className="page-head"><div><h2>System</h2><p>How busy this PC is, updated every two seconds.</p></div></header>
+            <div className="meters">
+              <Meter label="CPU" valueLabel={systemInfo ? `${cpu.toFixed(0)}%` : "—"} value={cpu} />
+              <Meter label="Memory" valueLabel={systemInfo ? `${formatGiB(systemInfo.used_memory)} of ${formatGiB(systemInfo.total_memory)}` : "—"} value={ramPct} />
+              <Meter label="Disk C:" valueLabel={systemInfo ? `${formatGiB(systemInfo.used_disk)} of ${formatGiB(systemInfo.total_disk)}` : "—"} value={diskPct} />
             </div>
-            <span className="count">
-              {mainTab === "search"
-                ? searching
-                  ? "Searching…"
-                  : `${hits.length} hits`
-                : mainTab === "processes"
-                  ? `${processInfo.length} shown`
-                  : `${documents.length} shown`}
-            </span>
-          </div>
-
-          {mainTab === "search" ? (
-            <div className="search-bar">
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search across indexed files on this PC…"
-              />
-            </div>
-          ) : null}
-
-          <div className="table-wrap">
-            {mainTab === "search" ? (
-              <ul className={stale ? "hit-list is-stale" : "hit-list"} aria-busy={searching}>
-                {query.trim() === "" ? (
-                  <li className="hit-empty">
-                    <div className="home">
-                      <h2 className="home-title">{greeting(clock)}.</h2>
-                      <p className="home-sub">
-                        {documentTotal > 0
-                          ? "What are you looking for? Describe it in your own words."
-                          : "Index your files once, then describe what you are looking for."}
-                      </p>
-                      <div className="home-stats">
-                        <div>
-                          <strong>{documentTotal.toLocaleString()}</strong>
-                          <span>files remembered</span>
-                        </div>
-                        <div>
-                          <strong>{semantic.state === "ready" ? "On" : isDownloading(semantic) ? `${Math.round((semantic.progress ?? 0) * 100)}%` : semantic.state === "loading" ? "Starting" : "Off"}</strong>
-                          <span>AI search</span>
-                        </div>
-                        <div>
-                          {shortcut ? <Keys keys={shortcut} /> : <strong>—</strong>}
-                          <span>search from any app</span>
-                        </div>
-                      </div>
-                      {documentTotal === 0 && !indexing ? (
-                        <div className="home-cta">
-                          <button type="button" className="btn-primary btn-large" onClick={handleIndex}>Index this PC</button>
-                          <span>
-                            Reads {indexRoots.length > 0 ? `${indexRoots.length} folders` : "your Documents, Desktop, Downloads and media folders"}.
-                            Your files stay where they are. <button type="button" className="link-button" onClick={() => setShowSettings(true)}>Choose folders</button>
-                          </span>
-                        </div>
-                      ) : null}
-                      {semantic.state !== "ready" ? <AiSearchCard status={semantic} setup={setup} /> : null}
-                      {documentTotal > 0 ? (
-                        <div className="home-examples">
-                          <span>Try</span>
-                          {EXAMPLES.map(example => (
-                            <button key={example} type="button" onClick={() => setQuery(example)}>{example}</button>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                  </li>
-                ) : hits.length === 0 && searching ? (
-                  Array.from({ length: 4 }, (_, i) => (
-                  <li key={`skeleton-${i}`} className="skeleton-row" aria-hidden>
-                    <span /><span /><span />
-                  </li>
-                ))
-                ) : hits.length === 0 ? (
-                  <li className="hit-empty">
-                    <div className="empty-state">
-                      <h3>{searchError ? "Search unavailable" : "No matches"}</h3>
-                      <p>{searchError || "Try another word, or update the index after adding files."}</p>
-                    </div>
-                  </li>
-                ) : (
-                  hits.map((hit, index) => (
-                    <li key={`${hit.path}-${hit.location}-${index}`}>
-                      <button
-                        type="button"
-                        className="hit"
-                        onClick={() => handleOpen(hit.path, hit.page_number)}
-                      >
-                        <div className="hit-top">
-                          <strong>{hit.name}</strong>
-                          <span className="hit-lines">{hit.location}</span>
-                        </div>
-                        <p className="hit-snippet">{highlightSnippet(hit.snippet)}</p>
-                        <p className="hit-path" title={hit.path}>
-                          {hit.path}
-                        </p>
-                      </button>
-                    </li>
-                  ))
-                )}
-              </ul>
-            ) : mainTab === "processes" ? (
+            <div className="table-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th className="col-name">Name</th>
-                    <th className="col-pid">PID</th>
-                    <th className="col-cpu">CPU</th>
-                    <th className="col-mem">Memory</th>
-                    <th className="col-bar" aria-label="CPU share" />
-                  </tr>
-                </thead>
+                <thead><tr><th>Process</th><th className="col-num">PID</th><th className="col-num">Memory</th><th className="col-num">CPU</th><th className="col-bar" aria-label="CPU share" /></tr></thead>
                 <tbody>
-                  {processInfo.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="table-empty">
-                        Collecting process samples…
-                      </td>
-                    </tr>
-                  ) : (
-                    processInfo.map((item) => {
-                      const share = Math.min(item.cpu_usage, 100);
-                      return (
-                        <tr
-                          key={item.process_id}
-                          className={
-                            selectedPid === item.process_id
-                              ? "is-selected"
-                              : undefined
-                          }
-                          onClick={() => setSelectedPid(item.process_id)}
-                        >
-                          <td className="col-name">{item.process_name}</td>
-                          <td className="col-pid">{item.process_id}</td>
-                          <td className={`col-cpu tone-${loadTone(share)}`}>
-                            {item.cpu_usage.toFixed(1)}%
-                          </td>
-                          <td className="col-mem">
-                            {formatGiB(item.memory_used)}
-                          </td>
-                          <td className="col-bar">
-                            <div className="spark">
-                              <div style={{ width: `${share}%` }} />
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            ) : (
-              <table>
-                <thead>
-                  <tr>
-                    <th className="col-doc-name">Name</th>
-                    <th className="col-doc-type">Type</th>
-                    <th className="col-doc-size">Size</th>
-                    <th className="col-doc-path">Path</th>
-                    <th className="col-doc-time">Indexed</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {documents.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="table-empty">
-                        No documents yet. Click Index this PC once.
-                      </td>
-                    </tr>
-                  ) : (
-                    documents.map((doc) => (
-                      <tr
-                        key={doc.path}
-                        className="is-clickable"
-                        onClick={() => handleOpen(doc.path)}
-                      >
-                        <td className="col-doc-name" title={doc.name}>
-                          {doc.name}
-                        </td>
-                        <td className="col-doc-type">{doc.file_type || "—"}</td>
-                        <td className="col-doc-size">{formatBytes(doc.size)}</td>
-                        <td className="col-doc-path" title={doc.path}>
-                          {doc.path}
-                        </td>
-                        <td className="col-doc-time">
-                          {formatTime(doc.indexed_at)}
-                        </td>
+                  {processInfo.length === 0 ? <tr><td colSpan={5} className="table-empty">Collecting samples…</td></tr> : processInfo.map(item => {
+                    const share = Math.min(item.cpu_usage, 100);
+                    return (
+                      <tr key={item.process_id}>
+                        <td className="cell-name" title={item.process_name}>{item.process_name}</td>
+                        <td className="col-num">{item.process_id}</td>
+                        <td className="col-num">{formatBytes(item.memory_used)}</td>
+                        <td className={`col-num tone-${loadTone(share)}`}>{item.cpu_usage.toFixed(1)}%</td>
+                        <td className="col-bar"><div className="meter-track"><div className={`meter-fill tone-${loadTone(share)}`} style={{ width: `${share}%` }} /></div></td>
                       </tr>
-                    ))
-                  )}
-                  {hasMore && <tr><td colSpan={5}>
-                    <button className="btn-ghost" onClick={() => {
-                      documentLimit.current += 400;
-                      void loadDocuments();
-                    }}>Show more files</button>
-                  </td></tr>}
+                    );
+                  })}
                 </tbody>
               </table>
-            )}
-          </div>
-        </main>
-      </div>
+            </div>
+          </section>
+        )}
+      </main>
       {showSettings ? (
         <SettingsPanel
           api={settingsApi}

@@ -84,9 +84,9 @@ Closing the dashboard keeps Hunch in the notification area, so Spotlight and the
 
 1. **Open Hunch**
 2. Click **Index this PC** and let it finish in the background — you can keep using the app while it works, and pause it from the tray. After that, Hunch keeps the index current on its own
-3. Search from the **Find** tab, or open **Spotlight** anytime
+3. Search from the **Search** page, or open **Spotlight** anytime
 4. Type a phrase you remember → pick a result → **Open** the file
-5. Optionally check **Active window**, **Focus history**, **Library**, or the machine / process views when you want more context
+5. Open **Library**, **Activity** or **System** in the sidebar when you want more context
 
 ### Spotlight shortcut
 

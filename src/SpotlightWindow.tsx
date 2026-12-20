@@ -5,90 +5,19 @@ import { listen } from "@tauri-apps/api/event";
 import "./App.css";
 
 import { useFileSearch, type SearchHit } from "./useFileSearch";
+import { Icon } from "./icons";
+import { PreviewPane, ResultRow, SkeletonRows } from "./Preview";
 
-interface FilePreview {
-  path: string;
-  name: string;
-  file_type: string;
-  size: number;
-  line_start: number | null;
-  line_end: number | null;
-  page_number: number | null;
-  slide_number: number | null;
-  location: string;
-  content: string;
-  query: string;
-  /** A small JPEG of the picture, for image files. */
-  image?: string | null;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function escapeRegExp(s: string) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function highlightSnippet(snippet: string) {
-  const parts = snippet.split(/(⟦|⟧)/);
-  let marked = false;
-  return parts.map((part, i) => {
-    if (part === "⟦") {
-      marked = true;
-      return null;
-    }
-    if (part === "⟧") {
-      marked = false;
-      return null;
-    }
-    if (marked) {
-      return (
-        <mark key={i} className="hit-mark">
-          {part}
-        </mark>
-      );
-    }
-    return <span key={i}>{part}</span>;
-  });
-}
-
-// Words too common to be worth marking in a preview.
-const STOP_WORDS = new Set(
-  "a about an and are as at be by do for from has have how i in is it its me my no not of on or our so that the this to was we what when where which who why with you your".split(" "),
-);
-
-function highlightPreview(content: string, query: string) {
-  if (!query.trim()) return content;
-  const tokens = query
-    .split(/[^a-zA-Z0-9_]+/)
-    .filter((t) => t.length >= 2 && !STOP_WORDS.has(t.toLowerCase()));
-  if (tokens.length === 0) return content;
-  const re = new RegExp(`(${tokens.map(escapeRegExp).join("|")})`, "gi");
-  const parts = content.split(re);
-  return parts.map((part, i) =>
-    tokens.some((t) => part.toLowerCase() === t.toLowerCase()) ? (
-      <mark key={i} className="hit-mark">
-        {part}
-      </mark>
-    ) : (
-      <span key={i}>{part}</span>
-    ),
-  );
-}
-
-/** Standalone Wispr-style overlay window — does not raise the main Hunch window. */
+/** Standalone overlay window — does not raise the main Hunch window. */
 export default function SpotlightWindow() {
   const [query, setQuery] = useState("");
   const [revision, setRevision] = useState(0);
   const { hits, searching, stale, error } = useFileSearch(query, revision);
   const [active, setActive] = useState(0);
-  const [loaded, setLoaded] = useState<{ hit: SearchHit; data?: FilePreview; error?: string } | null>(null);
   const activeHit = hits[active];
-  const preview = activeHit && loaded?.hit === activeHit ? loaded.data : null;
+  const [openError, setOpenError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultList = useRef<HTMLUListElement>(null);
   async function hide() {
     try {
       await invoke("hide_spotlight");
@@ -98,6 +27,7 @@ export default function SpotlightWindow() {
   }
 
   async function openHit(hit: SearchHit) {
+    setOpenError(null);
     try {
       await invoke("open_path", {
         path: hit.path,
@@ -106,6 +36,7 @@ export default function SpotlightWindow() {
       await hide();
     } catch (error) {
       console.error(error);
+      setOpenError(`Could not open ${hit.name}. It may have been moved or deleted.`);
     }
   }
 
@@ -128,21 +59,8 @@ export default function SpotlightWindow() {
   }, []);
 
   useEffect(() => {
-    if (!activeHit) return;
-    let current = true;
-    const timer = window.setTimeout(() => {
-      void invoke<FilePreview>("preview_file", {
-        path: activeHit.path, chunkId: activeHit.chunk_id,
-        lineStart: activeHit.line_start, lineEnd: activeHit.line_end,
-        pageNumber: activeHit.page_number, slideNumber: activeHit.slide_number, query,
-      }).then(data => {
-        if (current) setLoaded({ hit: activeHit, data });
-      }).catch(error => {
-        if (current) setLoaded({ hit: activeHit, error: String(error) });
-      });
-    }, 80);
-    return () => { current = false; window.clearTimeout(timer); };
-  }, [activeHit, query]);
+    resultList.current?.querySelector(".hit.is-active")?.scrollIntoView({ block: "nearest" });
+  }, [active]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -161,155 +79,67 @@ export default function SpotlightWindow() {
         setActive((i) => Math.max(i - 1, 0));
         return;
       }
-      if (event.key === "Enter" && hits[active]) {
+      // Enter on a focused button (Show in folder, Open) presses that button.
+      if (event.key === "Enter" && !event.isComposing && hits[active] && !stale && !(event.target instanceof HTMLButtonElement)) {
         event.preventDefault();
         void openHit(hits[active]);
       }
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [hits, active]);
-
-  const isDocumentPreview =
-    preview &&
-    /^(pdf|docx?|pptx?|txt|md|markdown)$/i.test(preview.file_type);
+  }, [hits, active, stale]);
 
   return (
-    <div className="spotlight-overlay-shell">
-      <div
-        className="spotlight-backdrop is-window"
-        onMouseDown={(e) => {
-          if (e.target === e.currentTarget) void hide();
-        }}
-      >
-        <div className="spotlight spotlight-mac" role="dialog" aria-modal="true">
-          <div className="spotlight-input-wrap">
-            <svg className="spotlight-search-icon" viewBox="0 0 24 24" aria-hidden>
-              <circle
-                cx="11"
-                cy="11"
-                r="7"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <path
-                d="M20 20l-3.5-3.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-            <input
-              ref={inputRef}
-              type="search"
-              value={query}
-              onChange={(e) => { setActive(0); setQuery(e.target.value); }}
-              placeholder="Search inside your files…"
-              autoComplete="off"
-              autoFocus
-            />
-            <span className="spotlight-status">
-              <SemanticChip />
-              {searching ? <span className="spinner" aria-label="Searching" /> : <span className="spotlight-hint">Esc</span>}
-            </span>
-          </div>
-
-          <div className="spotlight-body">
-            <ul className={stale ? "spotlight-results is-stale" : "spotlight-results"} aria-busy={searching}>
-              {query.trim() === "" ? (
-                <li className="spotlight-empty">
-                  Type a phrase you remember — content search, not just filenames.
-                </li>
-              ) : hits.length === 0 && searching ? (
-                Array.from({ length: 4 }, (_, i) => (
-                  <li key={`skeleton-${i}`} className="skeleton-row" aria-hidden>
-                    <span /><span /><span />
-                  </li>
-                ))
-              ) : hits.length === 0 ? (
-                <li className="spotlight-empty">
-                  {error || "No matches. Run Update index in Hunch first."}
-                </li>
-              ) : (
-                hits.map((hit, index) => (
-                  <li key={`${hit.path}-${hit.location}-${index}`}>
-                    <button
-                      type="button"
-                      className={
-                        index === active ? "spotlight-row is-active" : "spotlight-row"
-                      }
-                      onMouseEnter={() => setActive(index)}
-                      onClick={() => void openHit(hit)}
-                    >
-                      <span className="spotlight-row-name">{hit.name}</span>
-                      <span className="spotlight-row-meta">{hit.location}</span>
-                      <span className="spotlight-row-snippet">
-                        {highlightSnippet(hit.snippet)}
-                      </span>
-                      <span className="spotlight-row-path" title={hit.path}>
-                        {hit.path}
-                      </span>
-                    </button>
-                  </li>
-                ))
-              )}
-            </ul>
-
-            <aside className="spotlight-preview">
-              {activeHit && preview ? (
-                <div
-                  className={
-                    isDocumentPreview ? "file-sheet is-document" : "file-sheet"
-                  }
-                >
-                  <div className="file-sheet-bar">
-                    <span className="file-sheet-dot" />
-                    <span className="file-sheet-dot" />
-                    <span className="file-sheet-dot" />
-                    <strong>{preview.name}</strong>
-                  </div>
-                  <div className="file-sheet-meta">
-                    <span>{preview.location}</span>
-                    <span>{preview.file_type || "file"}</span>
-                    {preview.size > 0 ? (
-                      <span>{formatBytes(preview.size)}</span>
-                    ) : null}
-                  </div>
-                  <p className="file-sheet-path" title={preview.path}>
-                    {preview.path}
-                  </p>
-                  {preview.image ? (
-                    <div className="file-sheet-image">
-                      <img src={preview.image} alt={preview.name} />
-                    </div>
-                  ) : null}
-                  <pre className={preview.image ? "file-sheet-body is-caption" : "file-sheet-body"}>
-                    {highlightPreview(
-                      preview.content || activeHit.snippet.replace(/⟦|⟧/g, ""),
-                      preview.query || query,
-                    )}
-                  </pre>
-                  <button
-                    type="button"
-                    className="btn-primary preview-open"
-                    onClick={() => void openHit(activeHit)}
-                  >
-                    Open
-                    {preview.location && preview.location !== "Filename"
-                      ? ` · ${preview.location}`
-                      : ""}
-                  </button>
-                </div>
-              ) : (
-                <div className="preview-empty">
-                  <p>{activeHit ? (loaded?.hit === activeHit && loaded.error) || "Loading preview…" : "Select a result to preview"}</p>
-                </div>
-              )}
-            </aside>
-          </div>
-        </div>
+    <div className="spotlight" role="dialog" aria-modal="true" aria-label="Search your files">
+      <div className="spotlight-input-wrap">
+        <Icon name="search" />
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={e => { setActive(0); setOpenError(null); setQuery(e.target.value); }}
+          placeholder="Search inside your files"
+          aria-label="Search inside your files"
+          autoComplete="off"
+          spellCheck={false}
+          autoFocus
+        />
+        {searching ? <span className="spinner" role="status" aria-label="Searching" /> : null}
+        <SemanticChip />
       </div>
+
+      {query.trim() === "" ? (
+        <div className="empty">
+          <h3>What do you remember about it?</h3>
+          <p>Describe it in your own words, or type an exact name, number or phrase.</p>
+        </div>
+      ) : hits.length === 0 && searching ? (
+        <ul className="hit-list"><SkeletonRows /></ul>
+      ) : hits.length === 0 ? (
+        <div className="empty">
+          <h3>{error ? "Search is unavailable" : "Nothing found"}</h3>
+          <p>{error || "Try describing it another way, or open Hunch to check which folders it reads."}</p>
+        </div>
+      ) : (
+        <div className="results">
+          <ul ref={resultList} className={stale ? "hit-list is-stale" : "hit-list"} aria-busy={searching}>
+            {hits.map((hit, index) => (
+              <ResultRow key={`${hit.path}-${hit.chunk_id}-${index}`} hit={hit} active={index === active}
+                onHover={() => setActive(index)} onSelect={() => void openHit(hit)} />
+            ))}
+          </ul>
+          <PreviewPane hit={activeHit} query={query} onOpen={hit => void openHit(hit)} />
+        </div>
+      )}
+
+      <footer className="spotlight-foot">
+        {openError ? <span className="preview-error" role="alert">{openError}</span> : <span>Searches files on this PC only</span>}
+        <span className="spotlight-hints">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Move</span>
+          <span><kbd>Enter</kbd> Open</span>
+          <span><kbd>Esc</kbd> Close</span>
+        </span>
+      </footer>
     </div>
   );
 }

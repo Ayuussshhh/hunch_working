@@ -14,4 +14,6 @@ Renders the real `App` and `SpotlightWindow` components in a browser, with the T
    ```
 4. Crop, convert to WebP, and copy into the website's `src/assets/screens/`.
 
-The sample files, results and previews are in `shots.tsx`.
+More options: `q` can be any query in `shots.tsx`, `tab=Library|Activity|System` opens another page, `settings=1` opens Settings, `onboard=0..3` shows first-run setup, and `progress=0` hides the indexing progress. For the dark theme, emulate `prefers-color-scheme: dark`.
+
+The sample files, results and previews are in `shots.tsx`. Keep them to what the app can really return: for example, it does not transcribe recordings.

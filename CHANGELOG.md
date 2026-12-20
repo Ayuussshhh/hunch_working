@@ -7,6 +7,11 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 ## [Unreleased]
 
 ### Added
+- **A new look, with light and dark themes.** Search is now the home screen, with Library, Activity and System beside it. Hunch follows the theme Windows is set to.
+- **Search inside spreadsheets.** Sheet names and cell values in Excel (.xlsx, .xls) and OpenDocument (.ods) files are searchable. Results show the sheet and rows, and the preview shows them as a table.
+- **Preview results in the main window**, not only in the search shortcut. Pictures show the picture itself. Use the arrow keys to move and Enter to open.
+- **Filter results by type:** documents, spreadsheets, images, audio and video, or code.
+- **Show in folder** opens File Explorer at the file.
 - **Turn on AI search with one click, with nothing else to install.** The model now runs inside Hunch. It downloads once (about 990 MB, with progress), is checked before use, and picks up where it left off if the download stops.
 - **Hunch keeps itself up to date.** It watches your folders and makes new, changed and renamed files searchable within seconds, forgets deleted ones, and catches up on changes made while it was closed.
 - **Choose what Hunch reads.** In the new **Settings**, add any folder or drive (such as D:), remove folders, and skip folders by name (node_modules) or path (D:\Games).
@@ -18,10 +23,17 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 - A home screen with how many files Hunch remembers, whether AI search is on, and example searches to try.
 
 ### Changed
+- Photos, recordings and videos now say why they matched, instead of "Match".
+- Fonts are part of the app. Hunch used to load them from Google Fonts each time it started; it no longer contacts anyone to draw its window.
+- CPU, memory and processes are only measured while you are looking at the System page.
 - The AI model loads in about 3 seconds instead of about 45, and no longer needs Python. Files indexed by 0.1.4 keep their AI search; nothing is re-indexed.
 - Documents are indexed before photos, recordings and videos, so they are searchable sooner.
 - The search shortcut shown in the app is the one Windows actually registered, even when another app took Ctrl + Win + Space.
 - Starting Hunch again brings up the copy that is already running.
+
+### Fixed
+- A file that was moved or deleted now shows a message when you try to open it, instead of doing nothing.
+- The library shows the date a file was indexed, not only the time.
 
 ### Removed
 - The Python runtime for AI search, and the HUNCH_PYTHON setting.

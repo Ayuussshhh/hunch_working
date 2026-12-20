@@ -48,32 +48,42 @@ const results: Record<string, ReturnType<typeof hit>[]> = {
     hit("Home repairs.docx", "Documents/House", "docx", "Page 2", "Kitchen tap drips when closed. Turn off the isolation valve under the counter, take the handle off and replace the worn washer (13 mm, in the drawer by the boiler).", { page_number: 2 }),
     hit("plumber quote - March.pdf", "Downloads", "pdf", "Page 1", "Call-out fee £65 includes inspection of the kitchen mixer tap and replacement of the cartridge if required.", { page_number: 1 }),
     hit("Flat inventory 2025.pdf", "Documents/House", "pdf", "Page 6", "Kitchen: stainless ⟦sink⟧ with single-lever mixer, minor limescale, no visible leaks at check-in.", { page_number: 6 }),
-    hit("IMG_4471.jpg", "Pictures/2026/04", "jpg", "Image", "IMG_4471.jpg (image)"),
-    hit("call with landlord.mp3", "Music/Voice notes", "mp3", "Audio · 0:42", "“…so you'll get the full £1,400 back once the flat's checked, within ten days.”"),
+    hit("IMG_4471.jpg", "Pictures/2026/04", "jpg", "Photo", "Matched by what is in the picture"),
+    hit("call with landlord.mp3", "Music/Voice notes", "mp3", "Recording", "Matched by what is in the recording"),
   ],
   "photo of a receipt": [
     hit("IMG_20261102_1841.jpg", "Pictures/Camera Roll", "jpg", "Text in image", "HALDEN HARDWARE · 2 Nov 2026 · Tap washer set 13 mm £3.49 · Plumber's tape £1.99 · TOTAL £17.82 · Card ending 4417"),
     hit("Screenshot 2026-12-01 093112.png", "Pictures/Screenshots", "png", "Text in image", "Order confirmed. Thank you for your purchase. Order 40-2291 · Mixer tap cartridge · Total paid £24.00"),
     hit("scan_0042.pdf", "Documents/Scans", "pdf", "Page 1", "RECEIPT No. 0042 · Received from Sam Patel the sum of £1,400 as tenancy deposit for Flat 3, 18 Marine Road.", { page_number: 1 }),
-    hit("IMG_20261102_1840.jpg", "Pictures/Camera Roll", "jpg", "Image", "IMG_20261102_1840.jpg (image)"),
+    hit("IMG_20261102_1840.jpg", "Pictures/Camera Roll", "jpg", "Photo", "Matched by what is in the picture"),
   ],
   "voice note about the deposit": [
-    hit("call with landlord.mp3", "Music/Voice notes", "mp3", "Audio · 0:42", "“…the ⟦deposit⟧ is protected, so you'll get the full £1,400 back once the flat's checked, within ten days.”"),
+    hit("call with landlord.mp3", "Music/Voice notes", "mp3", "Recording", "Matched by what is in the recording"),
     hit("Tenancy agreement.pdf", "Documents/House", "pdf", "Page 4", "The ⟦deposit⟧ of £1,400 is protected by a government-approved scheme and returned within 10 days of the end of the tenancy.", { page_number: 4 }),
-    hit("flat viewing.mp4", "Videos", "mp4", "Video", "flat viewing.mp4 (video)"),
+    hit("flat viewing.mp4", "Videos", "mp4", "Video", "Matched by what is in the video"),
     hit("scan_0042.pdf", "Documents/Scans", "pdf", "Page 1", "RECEIPT No. 0042 · Received from Sam Patel the sum of £1,400 as tenancy ⟦deposit⟧ for Flat 3, 18 Marine Road.", { page_number: 1 }),
   ],
+  "unpaid invoices from brightline": [
+    hit("Freelance budget 2026.xlsx", "Documents/Freelance", "xlsx", "Invoices · Rows 1–7", "INV-2291 ⟦Brightline⟧ Studio Logo refresh 1200.00 ⟦unpaid⟧", { line_start: 1, line_end: 7 }),
+    hit("Re overdue payment.txt", "Documents/Freelance/mail", "txt", "Lines 1–12", "Hi Dana, just following up on INV-2291 ⟦from⟧ March. It was due on the 13th of April.", { line_start: 1, line_end: 12 }),
+    hit("INV-2291.pdf", "Documents/Freelance/Invoices", "pdf", "Page 1", "INVOICE INV-2291 · To: ⟦Brightline⟧ Studio · Due: 13 April 2026 · Logo refresh, 3 rounds £1,200.00", { page_number: 1 }),
+    hit("Client overview.pptx", "Documents/Freelance", "pptx", "Slide 4", "⟦Brightline⟧ Studio: two projects this year, icon set and logo refresh.", { slide_number: 4 }),
+  ],
   "INV-2291": [
+    hit("INV-2291.pdf", "Documents/Freelance/Invoices", "pdf", "Filename", "Matched by filename or path", { chunk_id: null }),
+    hit("Freelance budget 2026.xlsx", "Documents/Freelance", "xlsx", "Invoices · Rows 1–7", "⟦INV-2291⟧ Brightline Studio Logo refresh 1200.00 unpaid", { line_start: 1, line_end: 7 }),
     hit("Invoices 2026 export.txt", "Documents/Freelance", "txt", "Line 41", "⟦INV-2291⟧  2026-03-14  Brightline Studio  Logo refresh, 3 rounds  £1,200.00  unpaid", { line_start: 41, line_end: 41 }),
     hit("Re overdue payment.txt", "Documents/Freelance/mail", "txt", "Lines 1–12", "Hi Dana, just following up on ⟦INV-2291⟧ from March. It was due on the 13th of April.", { line_start: 1, line_end: 12 }),
-    hit("INV-2291.pdf", "Documents/Freelance/Invoices", "pdf", "Filename", "Matched by filename or path", { chunk_id: null }),
   ],
 };
 
 const previews: Record<string, string> = {
   "Home repairs.docx": "Kitchen\n\nTap drips when closed. Turn off the isolation valve under the counter, take the handle off and replace the worn washer (13 mm, in the drawer by the boiler). If it still drips, the cartridge needs replacing: take a photo of it to the shop.\n\nBathroom\n\nExtractor fan rattles. Clean the grille and check the screws.\n\nHall\n\nRadiator at the far end stays cold at the top. Bleed it with the key on the hook.",
-  "IMG_20261102_1841.jpg": "Text read from this photo with Windows OCR\n\nHALDEN HARDWARE\n14 Quay Street\n2 Nov 2026  18:41\n\nTap washer set 13 mm        £3.49\nPlumber's tape              £1.99\nAdjustable spanner         £12.34\n\nTOTAL                      £17.82\nCard ending 4417   APPROVED\n\nThank you for shopping local",
-  "call with landlord.mp3": "Transcript\n\n0:31  Landlord: Hi Sam, it's Martin about Flat 3.\n0:36  Landlord: Just so you know, the deposit is in the protection scheme.\n0:42  Landlord: So you'll get the full £1,400 back once the flat's checked, within ten days.\n0:49  Sam: Great. Shall I leave the keys with the agent?\n0:53  Landlord: Yes, Friday is fine.",
+  "IMG_20261102_1841.jpg": "HALDEN HARDWARE\n14 Quay Street\n2 Nov 2026  18:41\n\nTap washer set 13 mm        £3.49\nPlumber's tape              £1.99\nAdjustable spanner         £12.34\n\nTOTAL                      £17.82\nCard ending 4417   APPROVED\n\nThank you for shopping local",
+  "call with landlord.mp3": "Matched by what is in the recording",
+  "flat viewing.mp4": "Matched by what is in the video",
+  "Freelance budget 2026.xlsx": "Invoices\nInvoice\tClient\tProject\tAmount\tStatus\nINV-2288\tNorthwind Café\tMenu design\t480.00\tpaid\nINV-2289\tHalden & Co\tBrochure\t1650.00\tpaid\nINV-2290\tBrightline Studio\tIcon set\t720.00\tpaid\nINV-2291\tBrightline Studio\tLogo refresh\t1200.00\tunpaid\nINV-2292\tPell Physio\tWebsite copy\t300.00\tpaid\nINV-2293\tNorthwind Café\tSpring menu\t360.00\tunpaid",
+  "INV-2291.pdf": "INVOICE INV-2291\n\nTo: Brightline Studio\nIssued: 14 March 2026\nDue: 13 April 2026\n\nLogo refresh, 3 rounds   £1,200.00",
   "Tenancy agreement.pdf": "4. Deposit\n\nThe deposit of £1,400 is protected by a government-approved scheme and returned within 10 days of the end of the tenancy, less any agreed deductions.\n\n5. Repairs\n\nThe tenant reports repairs in writing. The landlord fixes leaks within 48 hours.",
   "Invoices 2026 export.txt": "INV-2288  2026-02-02  Northwind Café     Menu design          £480.00    paid\nINV-2289  2026-02-19  Halden & Co        Brochure, 12pp       £1,650.00  paid\nINV-2290  2026-03-03  Brightline Studio  Icon set             £720.00    paid\nINV-2291  2026-03-14  Brightline Studio  Logo refresh, 3 rds  £1,200.00  unpaid\nINV-2292  2026-04-01  Pell Physio        Website copy edit    £300.00    paid",
 };
@@ -88,9 +98,10 @@ const docs = ([
   ["Home repairs.docx", "Documents/House", "docx", 48211], ["Thesis draft v7.docx", "Documents/Uni", "docx", 912004],
   ["Q3 budget review.pptx", "Documents/Work", "pptx", 3301220], ["plumber quote - March.pdf", "Downloads", "pdf", 120554],
   ["Flat inventory 2025.pdf", "Documents/House", "pdf", 2210331], ["IMG_4471.jpg", "Pictures/2026/04", "jpg", 3920110],
-  ["notes.md", "Desktop", "md", 6120], ["Invoices 2026 export.txt", "Documents/Freelance", "txt", 18233],
-] as [string, string, string, number][]).map(([name, folder, type, size]) => ({
-  path: win(`${home}/${folder}/${name}`), name, file_type: type, size, modified_at: "2026-11-30T10:12:00", indexed_at: "2026-12-08T09:41:00", hash: "",
+  ["Freelance budget 2026.xlsx", "Documents/Freelance", "xlsx", 38120], ["notes.md", "Desktop", "md", 6120],
+  ["call with landlord.mp3", "Music/Voice notes", "mp3", 1402110], ["flat viewing.mp4", "Videos", "mp4", 61203110], ["scan_0042.pdf", "Documents/Scans", "pdf", 803221], ["budget.py", "Documents/Work/finance", "py", 9120], ["Invoices 2026 export.txt", "Documents/Freelance", "txt", 18233],
+] as [string, string, string, number][]).map(([name, folder, type, size], i) => ({
+  path: win(`${home}/${folder}/${name}`), name, file_type: type, size, modified_at: "2026-11-30T10:12:00", indexed_at: new Date(Date.now() - i * i * 7 * 60000).toISOString(), hash: "",
 }));
 
 const now = Date.now();
@@ -122,7 +133,7 @@ mockIPC((cmd, args) => {
     case "setup_ai": downloadStarted = Date.now(); return null;
     case "list_documents": return fresh ? [] : docs;
     case "document_count": return fresh ? 0 : 5812;
-    case "app_info": return { version: "0.1.4", shortcut: ["Ctrl", "Win", "Space"], autostart: true, ai_installed: ai !== "setup" };
+    case "app_info": return { version: "0.2.0", shortcut: ["Ctrl", "Win", "Space"], autostart: true, ai_installed: ai !== "setup" };
     case "set_autostart": return (args as { enabled: boolean }).enabled;
     case "get_index_roots": return settings.roots;
     case "get_settings": return settings;
@@ -130,7 +141,10 @@ mockIPC((cmd, args) => {
     case "index_state": return { running: !fresh && onboard === null && params.get("progress") !== "0", paused: false, watching: !fresh };
     case "set_paused": return { running: true, paused: (args as { paused: boolean }).paused, watching: true };
     case "get_system_info": return { cpu_percent: 23.4, used_memory: 9.1 * 2 ** 30, total_memory: 16 * 2 ** 30, used_disk: 301 * 2 ** 30, total_disk: 476 * 2 ** 30 };
-    case "get_processes_info": return [];
+    case "get_processes_info": return ([
+      ["chrome.exe", 11.2, 1.4], ["hunch.exe", 4.1, 0.9], ["Code.exe", 3.6, 1.1], ["WINWORD.EXE", 1.9, 0.4], ["Spotify.exe", 1.2, 0.3],
+      ["explorer.exe", 0.7, 0.2], ["SearchIndexer.exe", 0.4, 0.1], ["OneDrive.exe", 0.2, 0.1],
+    ] as [string, number, number][]).map(([process_name, cpu_usage, gb], i) => ({ process_name, cpu_usage, memory_used: gb * 2 ** 30, process_id: 4120 + i * 628 }));
     case "get_recent_activity": return activity;
     default: return null;
   }
@@ -148,6 +162,8 @@ async function start() {
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }
     if (showSettings) void emit("open-settings", null);
+    const tab = params.get("tab");
+    if (tab) [...document.querySelectorAll<HTMLButtonElement>(".nav-item")].find((b) => b.textContent === tab)?.click();
     // Walk the first-run setup forward to the requested step.
     const clickText = (labels: string) =>
       [...document.querySelectorAll("button")]
