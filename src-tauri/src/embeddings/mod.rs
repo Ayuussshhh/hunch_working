@@ -181,17 +181,21 @@ fn environment() -> Result<&'static ort::environment::Environment, String> {
 
 fn load_session(file: &str) -> Result<Session, String> {
     let path = dir()?.join(file);
-    // Leave half the cores to the rest of the PC while indexing runs.
+    // Leave most of the cores to the rest of the PC while indexing runs.
     let threads = std::thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(4);
-    let threads = (threads / 2).clamp(2, 8);
+    let threads = (threads / 3).clamp(2, 4);
     Session::builder(environment()?)
         .and_then(|b| {
             b.with_optimization_level(GraphOptimizationLevel::Level3)
                 .map_err(Into::into)
         })
         .and_then(|b| b.with_intra_threads(threads).map_err(Into::into))
+        // By default ONNX Runtime's threads busy-wait ("spin") between pieces
+        // of work, which shows as high CPU even while nothing is computed.
+        .and_then(|b| b.with_intra_op_spinning(false).map_err(Into::into))
+        .and_then(|b| b.with_inter_op_spinning(false).map_err(Into::into))
         .and_then(|mut b| b.commit_from_file(&path))
         .map_err(|e| format!("Could not load {file}: {e}"))
 }
