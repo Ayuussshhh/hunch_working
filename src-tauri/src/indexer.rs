@@ -15,6 +15,28 @@ const LINES_PER_CHUNK: usize = 40;
 const PASSAGE_CHARS: usize = 4000;
 /// Office docs / PDFs can be large; still avoid multi-hundred-MB binaries.
 const MAX_FILE_BYTES: u64 = 80_000_000;
+/// Plain text, code and data files (txt, json, xml, csv, logs…) above this are
+/// skipped. A file this big is almost always generated data, such as an API
+/// dump, a toolchain's XML docs or an export, not something written to be read.
+/// One 17 MB JSON file alone made 14,000 passages.
+const MAX_TEXT_BYTES: u64 = 2_000_000;
+/// Passages of one file that get an AI vector. Later passages of a very long
+/// file are still found by keyword. Each vector is one run of the AI model, so
+/// without a cap one long file could keep the CPU busy for hours.
+const MAX_AI_PASSAGES: usize = 64;
+
+/// Run the calling thread at background priority: Windows then gives its CPU
+/// time and disk reads to everything else first, so indexing never makes the PC
+/// feel slow. Call it at the start of a thread that only does background work.
+pub fn lower_thread_priority() {
+    #[cfg(windows)]
+    unsafe {
+        use windows::Win32::System::Threading::{
+            GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN,
+        };
+        let _ = SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
+    }
+}
 
 /// Pages read with OCR from one scanned PDF, at most.
 const MAX_OCR_PAGES: u32 = 40;
@@ -204,8 +226,24 @@ fn wanted_file(path: &Path) -> bool {
             return false;
         }
     }
+    let limit = if is_plain_text(path) {
+        MAX_TEXT_BYTES
+    } else {
+        MAX_FILE_BYTES
+    };
     path.metadata()
-        .is_ok_and(|meta| meta.is_file() && meta.len() >= 3 && meta.len() <= MAX_FILE_BYTES)
+        .is_ok_and(|meta| meta.is_file() && meta.len() >= 3 && meta.len() <= limit)
+}
+
+/// Text read line by line: not a PDF, an Office file or a picture, recording or video.
+fn is_plain_text(path: &Path) -> bool {
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    media_kind(&ext).is_none()
+        && !matches!(ext.as_str(), "pdf" | "docx" | "pptx" | "xlsx" | "xls" | "ods")
 }
 
 fn collect_files(
@@ -975,12 +1013,14 @@ fn index_document_content(
     } else {
         text_chunks = extract_chunks(&doc.path)?;
     }
+    let mut embedded = 0usize;
     for chunk in text_chunks {
         // Bound individual inputs even for single-line code and very long PDF pages.
         let mut chars = chunk.content.chars().peekable();
         while chars.peek().is_some() {
             let content: String = chars.by_ref().take(PASSAGE_CHARS).collect();
-            let bytes = if semantic {
+            let bytes = if semantic && embedded < MAX_AI_PASSAGES {
+                embedded += 1;
                 Some(to_bytes(embeddings::encode_document(&doc.name, &content)?))
             } else {
                 None
@@ -1732,5 +1772,29 @@ mod preview_tests {
         assert_eq!(super::base64(b"fo"), "Zm8=");
         assert_eq!(super::base64(b"foo"), "Zm9v");
         assert_eq!(super::base64(b"foobar"), "Zm9vYmFy");
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+
+    #[test]
+    fn big_text_and_data_files_are_skipped_but_documents_are_not() {
+        let dir = std::env::temp_dir().join(format!("hunch-size-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let big = vec![b'a'; (MAX_TEXT_BYTES + 1) as usize];
+        let small = b"some notes";
+        for (name, bytes) in [
+            ("dump.json", &big[..]),
+            ("notes.txt", &small[..]),
+            ("report.pdf", &big[..]),
+        ] {
+            fs::write(dir.join(name), bytes).unwrap();
+        }
+        assert!(!wanted_file(&dir.join("dump.json")));
+        assert!(wanted_file(&dir.join("notes.txt")));
+        assert!(wanted_file(&dir.join("report.pdf")));
+        let _ = fs::remove_dir_all(&dir);
     }
 }
