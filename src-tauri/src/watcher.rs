@@ -42,6 +42,7 @@ fn queue(database: PathBuf, on_update: OnUpdate) -> Sender<Batch> {
 }
 
 fn apply_changes(database: PathBuf, receive: Receiver<Batch>, on_update: OnUpdate) {
+    indexer::lower_thread_priority();
     while let Ok(first) = receive.recv() {
         // Gather everything queued meanwhile, so a big copy is one batch.
         let mut paths: BTreeMap<PathBuf, bool> = BTreeMap::new();
