@@ -1,13 +1,19 @@
 // Generates the comparison pages (best-file-search-software-windows and the
-// hunch-vs-* pages) into src/. Edit the data here, then run:
+// hunch-vs-* pages) the photo search pages (photo-pages.mjs) and guides (guide-pages.mjs) into
+// src/. Edit the data, then run:
 //   node scripts/compare-pages.mjs
 // and commit the HTML it writes.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { photoPages } from "./photo-pages.mjs";
+import { guidePages } from "./guide-pages.mjs";
 
 const out = process.argv[2] ?? "src";
 const DATE = "2026-12-10";
-const DATE_TEXT = "10 December 2026";
+const dateText = (iso) =>
+  new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const NOTE =
+  "Written by the people who make Hunch. We've tried to be fair: each tool is good at something, and we say where another tool is the better pick. Prices change, so check each vendor's site before you buy.";
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const strip = (s) => s.replace(/<[^>]+>/g, "");
@@ -23,8 +29,14 @@ ${rows.map((r) => `            <tr${/Hunch/.test(r[0]) ? ' class="hl"' : ""}>${r
       </div>`;
 }
 
-function page({ slug, title, h1, description, lead, body, faq }) {
+function page({
+  slug, title, h1, description, lead, body, faq, note,
+  section = "compare", published = DATE, modified = DATE, image = "og.png",
+}) {
   const url = `{{SITE_URL}}/${slug}`;
+  const { name: hubName, hub, heading, links } = SECTIONS[section];
+  const noteText = note ?? (section === "compare" ? NOTE : "");
+  const crumbs = [["Hunch", "/"], ...(slug === hub ? [] : [[hubName, `/${hub}`]])];
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -32,11 +44,11 @@ function page({ slug, title, h1, description, lead, body, faq }) {
         "@type": "TechArticle",
         headline: h1,
         description,
-        datePublished: DATE,
-        dateModified: DATE,
+        datePublished: published,
+        dateModified: modified,
         author: { "@type": "Organization", name: "Hunch contributors", url: "{{SITE_URL}}/" },
         publisher: { "@id": "{{SITE_URL}}/#org" },
-        image: "{{SITE_URL}}/assets/og.png",
+        image: `{{SITE_URL}}/assets/${image}`,
         mainEntityOfPage: url,
         about: { "@id": "{{SITE_URL}}/#app" },
       },
@@ -47,9 +59,8 @@ function page({ slug, title, h1, description, lead, body, faq }) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Hunch", item: "{{SITE_URL}}/" },
-          { "@type": "ListItem", position: 2, name: "Compare", item: "{{SITE_URL}}/best-file-search-software-windows" },
-          { "@type": "ListItem", position: 3, name: h1, item: url },
+          ...crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `{{SITE_URL}}${path}` })),
+          { "@type": "ListItem", position: crumbs.length + 1, name: h1, item: url },
         ],
       },
     ],
@@ -65,13 +76,14 @@ function page({ slug, title, h1, description, lead, body, faq }) {
   <link rel="canonical" href="${url}">
   <meta name="theme-color" content="#ffffff">
   {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
   <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Hunch">
   <meta property="og:title" content="${esc(h1)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+  <meta property="og:image" content="{{SITE_URL}}/assets/${image}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
@@ -81,61 +93,34 @@ ${JSON.stringify(ld, null, 2)}
   </script>
 </head>
 <body>
-  <header class="nav">
-    <div class="container">
-      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="28" height="28">Hunch</a>
-      <nav class="nav-links" aria-label="Main">
-        <a class="hide-sm" href="/#demo">Demo</a>
-        <a class="hide-sm" href="/best-file-search-software-windows">Compare</a>
-        <a class="hide-sm" href="/changelog">Changelog</a>
-        <a class="hide-sm" href="{{GITHUB}}" data-track="github_click">GitHub</a>
-        <a class="button button-primary button-small" href="{{DOWNLOAD_URL}}" data-track="download_click">Download</a>
-      </nav>
-    </div>
-  </header>
+  {{NAV}}
 
   <main class="page">
     <article class="narrow prose">
-      <p class="crumbs"><a href="/">Hunch</a> / <a href="/best-file-search-software-windows">Compare</a></p>
+      <p class="crumbs">${crumbs.map(([name, path]) => `<a href="${path}">${name}</a>`).join(" / ")}</p>
       <h1>${h1}</h1>
-      <p class="date">Updated ${DATE_TEXT}</p>
+      <p class="date">Updated ${dateText(modified)}</p>
       <p class="lead">${lead}</p>
-      <p class="note">Written by the people who make Hunch. We've tried to be fair: each tool is good at something, and we say where another tool is the better pick. Prices change, so check each vendor's site before you buy.</p>
-${body}
+${noteText ? `      <p class="note">${noteText}</p>\n` : ""}${body}
       <h2>Questions</h2>
 ${faq.map(([q, a]) => `      <h3>${q}</h3>\n      <p>${a}</p>`).join("\n")}
 
       <h2>Try Hunch</h2>
-      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember. <a href="/#demo">Watch the 80-second demo</a>.</p>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember. <a href="/#demo">Watch the demo</a>.</p>
       <div class="cta-row">
         <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
         {{STORE_BUTTON}}
         <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
       </div>
 
-      <h2>More comparisons</h2>
+      <h2>${heading}</h2>
       <ul>
-${COMPARISONS.filter(([s]) => s !== slug).map(([s, t]) => `        <li><a href="/${s}">${t}</a></li>`).join("\n")}
+${links.filter(([s]) => s !== slug).map(([s, t]) => `        <li><a href="/${s}">${t}</a></li>`).join("\n")}
       </ul>
     </article>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="24" height="24">Hunch</a>
-      <nav aria-label="Footer">
-        <a href="/changelog">Changelog</a>
-        <a href="/best-file-search-software-windows">Best file search tools</a>
-        <a href="/semantic-vs-keyword-search">How search works</a>
-        <a href="/windows-search-not-finding-files">Fix Windows Search</a>
-        <a href="/search-inside-pdf-files-windows">Search inside PDFs</a>
-        <a href="/hunch-vs-everything-vs-windows-search">Hunch vs Everything</a>
-        <a href="/privacy">Privacy</a>
-        <a href="{{GITHUB}}">GitHub</a>
-        <a href="{{GITHUB}}/issues">Report a bug</a>
-      </nav>
-    </div>
-  </footer>
+  {{FOOTER}}
 </body>
 </html>
 `;
@@ -150,16 +135,40 @@ const COMPARISONS = [
   ["semantic-search-windows-without-copilot-pc", "Semantic search on Windows without a Copilot+ PC"],
 ];
 
+const PHOTOS = [
+  ["find-photos-by-description-windows", "How to search photos by description on Windows"],
+  ["find-screenshot-by-text-windows", "How to find a screenshot by the text in it"],
+  ["best-photo-search-software-windows", "The best AI photo search software for Windows"],
+  ["semantic-search-windows-without-copilot-pc", "Semantic search on Windows without a Copilot+ PC"],
+  ["find-file-without-knowing-name", "Find a file when you don't remember its name"],
+];
+
+const GUIDES = [
+  ["search-inside-excel-files-windows", "How to search inside Excel files on Windows"],
+  ["search-inside-pdf-files-windows", "How to search inside PDF files on Windows"],
+  ["find-file-without-knowing-name", "Find a file when you don't remember its name"],
+  ["windows-search-not-finding-files", "Windows Search not finding files: eight fixes"],
+  ["best-file-search-software-windows", "The best file search software for Windows"],
+];
+
+// Each section has a hub page, used in the breadcrumbs, and links shown at the end.
+const SECTIONS = {
+  compare: { name: "Compare", hub: "best-file-search-software-windows", heading: "More comparisons", links: COMPARISONS },
+  guides: { name: "Guides", hub: "#guides", heading: "Keep reading", links: GUIDES },
+  photos: { name: "Photo search", hub: "find-photos-by-description-windows", heading: "Keep reading", links: PHOTOS },
+};
+
 const Y = "<strong>Yes</strong>";
 const pages = [];
 
 // ---------------------------------------------------------------- Roundup
 pages.push({
   slug: "best-file-search-software-windows",
-  title: "The Best File Search Software for Windows in 2026 (Compared) | Hunch",
+  modified: "2026-12-20",
+  title: "Best File Search Software for Windows in 2026, Compared",
   h1: "The best file search software for Windows in 2026",
   description:
-    "Everything, Windows Search, Listary, Fluent Search, AnyTXT, Copernic, DocFetcher, Recoll, Agent Ransack, X1 and Hunch compared: what each finds, price, OCR and AI search.",
+    "Eleven Windows file search tools compared, from Everything and AnyTXT to Agent Ransack and Hunch: names, contents, OCR, AI search, price and license.",
   lead: "Eleven Windows search tools, compared on what actually matters: can it find a file by its name, by the words inside it, or by what it is about? And does it cost money or send your files anywhere?",
   body: `
       <h2>The short answer</h2>
@@ -177,7 +186,7 @@ pages.push({
         [
           ["<strong>Hunch</strong>", "Finding a file you can only describe", Y, `${Y}, offline, any PC`, `${Y}, Windows OCR`, "Free", `${Y}, Apache 2.0`],
           ["Everything (voidtools)", "Instant file-name search", "1.5 adds content indexing", "No", "No", "Free", "No"],
-          ["Windows Search", "Apps, settings, indexed folders", "Yes, when indexed", "Copilot+ PCs only", "No", "Built in", "No"],
+          ["Windows Search", "Apps, settings, indexed folders", "Yes, when indexed", "Copilot+ PCs only", "On some Windows 11 PCs", "Built in", "No"],
           ["Listary", "Explorer and Open/Save dialogs", "No", "No", "No", "Free, paid Pro", "No"],
           ["Fluent Search", "Keyboard launcher for everything", "Limited", "No", "No", "Free", "No"],
           ["AnyTXT Searcher", "Free full-text search", Y, "No", Y, "Free", "No"],
@@ -192,7 +201,7 @@ pages.push({
       <p>"By meaning" means a search for <em>leaking sink</em> can find a note that says <em>replace the worn washer</em>, without sharing a word. See <a href="/semantic-vs-keyword-search">semantic vs keyword search</a>.</p>
 
       <h2>Hunch</h2>
-      <p>Hunch is built for the moment you remember what was <em>in</em> a file, or what it was about, but not its name. Every search runs two ways at once: exact keywords (so invoice numbers and error codes match character for character) and meaning, using Google's EmbeddingGemma model running on your PC. It reads documents, PDFs and slides, the text in screenshots, photos and scanned PDFs, and finds photos, voice notes and videos by what is in them. It keeps up with changes as you work, runs offline, and is free and open source.</p>
+      <p>Hunch is built for the moment you remember what was <em>in</em> a file, or what it was about, but not its name. Every search runs two ways at once: exact keywords (so invoice numbers and error codes match character for character) and meaning, using Google's EmbeddingGemma model running on your PC. It reads documents, PDFs, spreadsheets and slides, the text in screenshots, photos and scanned PDFs, and finds photos, voice notes and videos by what is in them. It keeps up with changes as you work, runs offline, and is free and open source.</p>
       <p><strong>Choose it if</strong> you often search for "that thing about…". <strong>Skip it if</strong> you only ever search by file name; Everything is lighter for that.</p>
 
       <h2>Everything</h2>
@@ -233,10 +242,11 @@ pages.push({
 // ---------------------------------------------------------------- AnyTXT
 pages.push({
   slug: "hunch-vs-anytxt-searcher",
-  title: "Hunch vs AnyTXT Searcher: Free Full-Text Search for Windows | Hunch",
+  modified: "2026-12-20",
+  title: "Hunch vs AnyTXT Searcher: Free Full-Text Search for Windows",
   h1: "Hunch vs AnyTXT Searcher",
   description:
-    "AnyTXT Searcher and Hunch both search inside your files on Windows for free, with OCR. The difference: Hunch also understands meaning and finds photos and recordings.",
+    "AnyTXT Searcher and Hunch both search inside files on Windows for free, with OCR. Hunch also searches by meaning and finds photos and recordings.",
   lead: "Both are free, both index the text inside your documents on your own PC, and both read text in images. The difference is what happens when you don't remember the exact words.",
   body: `
       <h2>The short answer</h2>
@@ -251,7 +261,7 @@ pages.push({
           ["Text in images and scanned PDFs (OCR)", Y, `${Y}, with Windows OCR`],
           ["Find photos by what is in them", "Only text in them", Y],
           ["Audio and video", "No", `${Y}, by what is in them`],
-          ["Office formats", "Word, Excel, PowerPoint and many more", "Word, PowerPoint, PDF, text, code (no Excel yet)"],
+          ["Office formats", "Word, Excel, PowerPoint and many more", "Word, Excel, PowerPoint, OpenDocument sheets, PDF, text, code"],
           ["Keeps up with changes", Y, `${Y}, within seconds`],
           ["Open from any app", "Hotkey", "<kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd>"],
           ["Price", "Free (some extras unlocked by sharing)", "Free, no paid tier"],
@@ -261,7 +271,7 @@ pages.push({
       )}
 
       <h2>When AnyTXT is the better pick</h2>
-      <p>If you mostly search spreadsheets, e-books or unusual document formats by exact words, AnyTXT covers more formats today, and it runs on Linux as well.</p>
+      <p>If you mostly search e-books or unusual document formats by exact words, AnyTXT covers more formats today, and it runs on Linux as well.</p>
 
       <h2>When Hunch is the better pick</h2>
       <p>When you remember the idea but not the wording: "the letter about the rent increase", "notes from the call about the roof". Keyword search can't find those unless you guess the right word; Hunch's meaning search can. It also finds photos, voice notes and videos by what is in them, and because it is open source you can check exactly what it does with your files.</p>`,
@@ -278,7 +288,7 @@ pages.push({
   title: "Hunch vs Copernic Desktop Search: A Free Alternative | Hunch",
   h1: "Hunch vs Copernic Desktop Search",
   description:
-    "Copernic Desktop Search is a paid subscription for searching documents and email. Hunch is a free, open-source alternative that also searches by meaning, photos and recordings.",
+    "Copernic Desktop Search is a paid subscription for documents and email. Hunch is a free, open-source alternative that also searches by meaning.",
   lead: "Copernic has indexed Windows desktops for years, and it's a solid choice for searching Outlook email at work. If you're looking for a free alternative for your own files, here's how Hunch compares.",
   body: `
       <h2>Comparison</h2>
@@ -372,7 +382,7 @@ pages.push({
         [
           ["Works on", "Copilot+ PCs", "Any 64-bit Windows 10 or 11 PC"],
           ["Describe documents", "Yes", "Yes"],
-          ["Describe photos", "Yes", "Yes"],
+          ['<a href="/find-photos-by-description-windows">Describe photos</a>', "Yes", "Yes"],
           ["Text in screenshots and scans", "Not documented", "Yes, Windows OCR"],
           ["Voice notes and videos", "No", "Yes"],
           ["Exact keywords ranked together with meaning", "Separate results", "Yes, one ranked list"],
@@ -386,6 +396,9 @@ pages.push({
     ["Will Hunch slow my PC down?", "Indexing happens in the background and can be paused from the tray. Searching is quick once files are indexed."],
   ],
 });
+
+pages.push(...photoPages({ table, Y }));
+pages.push(...guidePages({ table, Y }));
 
 for (const p of pages) writeFileSync(join(out, `${p.slug}.html`), page(p));
 console.log(`wrote ${pages.length} pages`);

@@ -32,7 +32,7 @@ const GTM_ID = /^GTM-[A-Z0-9]+$/.test(env.GTM_ID ?? "") ? env.GTM_ID : env.GTM_I
 const escape = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 async function fetchGitHub(url, as = "json") {
   const headers = { "User-Agent": "hunch-website-build", Accept: "application/vnd.github+json" };
@@ -59,6 +59,7 @@ const version = latest?.tag_name.replace(/^v/, "");
 const changelogSource = env.CHANGELOG_FILE
   ? await readFile(env.CHANGELOG_FILE, "utf8")
   : (await fetchGitHub(`https://raw.githubusercontent.com/${REPO}/main/CHANGELOG.md`, "text")) ??
+    (await readFile("CHANGELOG.md", "utf8").catch(() => null)) ??
     (await readFile("../CHANGELOG.md", "utf8").catch(() => null));
 
 const sections = (changelogSource ?? "")
@@ -106,6 +107,64 @@ function renderChangelog() {
     .join("\n");
 }
 
+// ---- Shared page parts ----
+const downloadUrl = installer?.browser_download_url ?? (releases.length ? `${GITHUB}/releases/latest` : GITHUB);
+const NAV = `<header class="nav">
+    <div class="container">
+      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="28" height="28">Hunch</a>
+      <nav class="nav-links" aria-label="Main">
+        <a class="hide-sm" href="/#features">Features</a>
+        <a class="hide-sm" href="/#demo">Demo</a>
+        <a class="hide-sm" href="/#guides">Guides</a>
+        <a class="hide-sm" href="/best-file-search-software-windows">Compare</a>
+        <a class="hide-sm" href="/changelog">Changelog</a>
+        <a class="hide-sm" href="${GITHUB}" data-track="github_click">GitHub</a>
+        <a class="button button-primary button-small" href="${downloadUrl}" data-track="download_click">${installer ? "Download" : "Get Hunch"}</a>
+      </nav>
+    </div>
+  </header>`;
+const FOOTER_LINKS = {
+  Guides: [
+    ["/find-file-without-knowing-name", "Find a file without its name"],
+    ["/windows-search-not-finding-files", "Fix Windows Search"],
+    ["/search-inside-excel-files-windows", "Search inside Excel files"],
+    ["/search-inside-pdf-files-windows", "Search inside PDFs"],
+    ["/find-photos-by-description-windows", "Search photos by description"],
+    ["/find-screenshot-by-text-windows", "Find a screenshot by its text"],
+  ],
+  Compare: [
+    ["/best-file-search-software-windows", "Best file search tools"],
+    ["/best-photo-search-software-windows", "Best photo search apps"],
+    ["/hunch-vs-everything-vs-windows-search", "Hunch vs Everything"],
+    ["/hunch-vs-anytxt-searcher", "Hunch vs AnyTXT"],
+    ["/hunch-vs-copernic-desktop-search", "Hunch vs Copernic"],
+    ["/hunch-vs-docfetcher-vs-recoll", "Hunch vs DocFetcher and Recoll"],
+  ],
+  "How it works": [
+    ["/semantic-vs-keyword-search", "Semantic vs keyword search"],
+    ["/semantic-search-windows-without-copilot-pc", "Semantic search without Copilot+"],
+    ["/privacy", "Privacy"],
+    ["/changelog", "Changelog"],
+  ],
+  Project: [
+    [GITHUB, "GitHub"],
+    [`${GITHUB}/blob/main/CONTRIBUTING.md`, "Contribute"],
+    [`${GITHUB}/issues`, "Report a bug"],
+  ],
+};
+const FOOTER = `<footer class="footer">
+    <div class="container">
+      <div>
+        <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="28" height="28">Hunch</a>
+        <p>Free, open-source file search for Windows, by Keystones Lab.</p>
+      </div>
+      ${Object.entries(FOOTER_LINKS).map(([title, links]) => `<nav aria-label="${title}">
+        <p>${title}</p>
+        ${links.map(([href, text]) => `<a href="${href}">${text}</a>`).join("\n        ")}
+      </nav>`).join("\n      ")}
+    </div>
+  </footer>`;
+
 // ---- Tokens ----
 const tokens = {
   SITE_URL,
@@ -137,15 +196,19 @@ const tokens = {
   </script>`
     : "",
   GA_MEASUREMENT_ID: /^G-[A-Z0-9]+$/.test(env.GA_MEASUREMENT_ID ?? "") ? env.GA_MEASUREMENT_ID : "",
-  SITE_VERIFICATION: env.GOOGLE_SITE_VERIFICATION
-    ? `<meta name="google-site-verification" content="${escape(env.GOOGLE_SITE_VERIFICATION)}">`
-    : "",
+  NAV,
+  FOOTER,
+  // Let results show a full-size image and a long snippet, plus Search Console's tag.
+  SITE_VERIFICATION: `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">` +
+    (env.GOOGLE_SITE_VERIFICATION
+      ? `\n  <meta name="google-site-verification" content="${escape(env.GOOGLE_SITE_VERIFICATION)}">`
+      : ""),
   // Before the first release, send people to the project page rather than an empty releases list.
-  DOWNLOAD_URL: installer?.browser_download_url ?? (releases.length ? `${GITHUB}/releases/latest` : GITHUB),
+  DOWNLOAD_URL: downloadUrl,
   DOWNLOAD_TEXT: installer ? "Download for Windows" : "Get it on GitHub",
   VERSION_NOTE: latest
     ? `Version ${escape(version)} · Windows 10 and 11 · Free and open source`
-    : `Windows 10 and 11 · Free and open source`,
+    : `Free and open source. The first installer is on its way; until then, build it from the source.`,
   SOFTWARE_VERSION_LD: version ? `"softwareVersion": "${escape(version)}",` : "",
   STORE_BUTTON: env.MS_STORE_ID
     ? `<a class="button button-secondary" href="https://apps.microsoft.com/detail/${encodeURIComponent(env.MS_STORE_ID)}" data-track="store_click">Get it from Microsoft</a>`
@@ -214,19 +277,28 @@ entries.sort((a, b) => a.url.localeCompare(b.url));
 const VIDEO = `
     <video:video>
       <video:thumbnail_loc>${SITE_URL}/assets/video/hunch-demo-poster.jpg</video:thumbnail_loc>
-      <video:title>Hunch in 80 seconds: AI file search for Windows</video:title>
-      <video:description>Searching by meaning and by keyword, reading text in photos and scans, finding recordings, and turning on AI search with one click.</video:description>
+      <video:title>Hunch demo: AI file search for Windows</video:title>
+      <video:description>Searching by meaning and by keyword, finding rows in spreadsheets, reading text in photos and scans, finding recordings, and turning on AI search with one click.</video:description>
       <video:content_loc>${SITE_URL}/assets/video/hunch-demo.mp4</video:content_loc>
-      <video:duration>85</video:duration>
-      <video:publication_date>2026-12-10</video:publication_date>
+      <video:duration>88</video:duration>
+      <video:publication_date>2026-12-20</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
     </video:video>`;
 
-await writeFile(
-  "dist/sitemap.xml",
-  `<?xml version="1.0" encoding="UTF-8"?>
+// One sitemap per kind of page, listed from sitemap.xml (a sitemap index), so
+// Search Console can report how much of each kind is indexed.
+const kindOf = (url) =>
+  ["/", "/changelog", "/privacy"].includes(url) ? "pages"
+    : /^\/(hunch-vs-|best-)/.test(url) ? "compare"
+    : "guides";
+const kinds = ["pages", "guides", "compare"];
+for (const kind of kinds) {
+  await writeFile(
+    `dist/sitemap-${kind}.xml`,
+    `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 ${entries
+  .filter(({ url }) => kindOf(url) === kind)
   .map(({ url, modified }) => {
     const lastmod = modified ? `<lastmod>${modified}</lastmod>` : "";
     const video = url === "/" ? VIDEO + "\n  " : "";
@@ -235,7 +307,64 @@ ${entries
   .join("\n")}
 </urlset>
 `,
+  );
+}
+await writeFile(
+  "dist/sitemap.xml",
+  `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${kinds
+  .map((kind) => {
+    const dates = entries.filter(({ url }) => kindOf(url) === kind).map((e) => e.modified).filter(Boolean).sort();
+    const lastmod = dates.length ? `<lastmod>${dates.at(-1)}</lastmod>` : "";
+    return `  <sitemap><loc>${SITE_URL}/sitemap-${kind}.xml</loc>${lastmod}</sitemap>`;
+  })
+  .join("\n")}
+</sitemapindex>
+`,
 );
+
+// llms-full.txt: every page's main content as plain Markdown, in one file, so an
+// AI assistant can read the whole site in one request. llms.txt is the index.
+const decode = (t) =>
+  t.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&rarr;|→/g, "→").replace(/&middot;/g, "·");
+function toMarkdown(html) {
+  const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+  return decode(
+    main
+      .replace(/<(script|style|svg|video|button)[\s\S]*?<\/\1>/g, "")
+      .replace(/<summary[^>]*>([\s\S]*?)<\/summary>/g, "\n**$1**\n")
+      .replace(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/g, (_, n, t) => `\n\n${"#".repeat(Number(n))} ${t}\n\n`)
+      .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (_, href, t) =>
+        `[${t.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()}](${
+          href.startsWith("/") ? SITE_URL + href : href.startsWith("#") ? `${SITE_URL}/${href}` : href})`)
+      .replace(/<li[^>]*>/g, "\n- ")
+      .replace(/<\/t[hd]>\s*<t[hd][^>]*>/g, " | ")
+      .replace(/<tr[^>]*>\s*<t[hd][^>]*>/g, "\n| ")
+      .replace(/<\/t[hd]>\s*<\/tr>/g, " |")
+      .replace(/<(strong|b)>([\s\S]*?)<\/\1>/g, "**$2**")
+      .replace(/<kbd>([\s\S]*?)<\/kbd>/g, "$1")
+      .replace(/<(p|div|section|ul|ol|table|tbody|thead|br)[^>]*>/g, "\n")
+      .replace(/<[^>]+>/g, ""),
+  )
+    .split("\n").map((l) => l.replace(/\s+/g, " ").trim()).join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    // Tables: rows on consecutive lines, with a separator under the header row.
+    .replace(/(^\|.*\|$)\n\n(?=\|)/gm, "$1\n")
+    .replace(/(^|\n\n)(\|.*\|)\n(?=\|)/g, (_, lead, head) =>
+      `${lead}${head}\n|${" --- |".repeat(head.split(" | ").length)}\n`)
+    .trim();
+}
+const full = [];
+for (const { url } of entries) {
+  const file = url === "/" ? "dist/index.html" : `dist${url}.html`;
+  const html = await readFile(file, "utf8");
+  const title = decode(html.match(/<title>([^<]+)<\/title>/)?.[1] ?? url);
+  full.push(`---\n\nURL: ${SITE_URL}${url}\nTitle: ${title}\n\n${toMarkdown(html)}`);
+}
+const index = await readFile("dist/llms.txt", "utf8");
+await writeFile("dist/llms-full.txt", `${index.split("\n## Pages")[0].trim()}\n\nThis file holds the full text of every page on ${SITE_URL}. The short index is ${SITE_URL}/llms.txt.\n\n${full.join("\n\n")}\n`);
 
 console.log(`Built ${pages.length} pages for ${SITE_URL}`);
 console.log(`Latest release: ${latest ? latest.tag_name : "none"} · changelog: ${changelogSource ? "loaded" : "unavailable"}`);

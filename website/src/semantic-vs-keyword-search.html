@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   {{GOOGLE_TAG}}
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Semantic Search vs Keyword Search (FTS): Which Finds Your Files? | Hunch</title>
-  <meta name="description" content="Keyword search (SQLite FTS5, BM25) matches words. Semantic search with EmbeddingGemma matches meaning. Here is where each one wins, and why the best desktop search uses both.">
+  <title>Semantic Search vs Keyword Search: Which Finds Your Files?</title>
+  <meta name="description" content="Keyword search matches words. Semantic search matches meaning. See where each one wins, with examples, and why good desktop search uses both.">
   <link rel="canonical" href="{{SITE_URL}}/semantic-vs-keyword-search">
   <meta name="theme-color" content="#ffffff">
   {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
   <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Semantic search vs keyword search: which finds your files?">
@@ -34,22 +35,12 @@
   </script>
 </head>
 <body>
-  <header class="nav">
-    <div class="container">
-      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="28" height="28">Hunch</a>
-      <nav class="nav-links" aria-label="Main">
-        <a class="hide-sm" href="/#features">Features</a>
-        <a href="/changelog">Changelog</a>
-        <a class="hide-sm" href="{{GITHUB}}" data-track="github_click">GitHub</a>
-        <a class="button button-primary button-small" href="{{DOWNLOAD_URL}}" data-track="download_click">Download</a>
-      </nav>
-    </div>
-  </header>
+  {{NAV}}
 
   <main class="page">
     <article class="narrow prose">
       <h1>Semantic search vs keyword search: which finds your files?</h1>
-      <p class="date">Updated 10 December 2026</p>
+      <p class="date">Updated December 10, 2026</p>
 
       <p>You remember <em>what</em> a document said but not what you named it. Whether your computer can find it depends on which kind of search it runs. There are two kinds: <strong>keyword search</strong>, which matches the words you type, and <strong>semantic search</strong>, which matches what you mean.</p>
 
@@ -98,22 +89,6 @@
     </article>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="24" height="24">Hunch</a>
-      <nav aria-label="Footer">
-        <a href="/changelog">Changelog</a>
-        <a href="/semantic-vs-keyword-search">How search works</a>
-        <a href="/windows-search-not-finding-files">Fix Windows Search</a>
-        <a href="/search-inside-pdf-files-windows">Search inside PDFs</a>
-        <a href="/find-file-without-knowing-name">Find a file without its name</a>
-        <a href="/find-photos-by-description-windows">Find photos by description</a>
-        <a href="/hunch-vs-everything-vs-windows-search">Hunch vs Everything</a>
-        <a href="/privacy">Privacy</a>
-        <a href="{{GITHUB}}">GitHub</a>
-        <a href="{{GITHUB}}/issues">Report a bug</a>
-      </nav>
-    </div>
-  </footer>
+  {{FOOTER}}
 </body>
 </html>

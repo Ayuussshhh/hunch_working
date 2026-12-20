@@ -9,6 +9,7 @@
   <link rel="canonical" href="{{SITE_URL}}/hunch-vs-docfetcher-vs-recoll">
   <meta name="theme-color" content="#ffffff">
   {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
   <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Hunch">
@@ -93,24 +94,13 @@
   </script>
 </head>
 <body>
-  <header class="nav">
-    <div class="container">
-      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="28" height="28">Hunch</a>
-      <nav class="nav-links" aria-label="Main">
-        <a class="hide-sm" href="/#demo">Demo</a>
-        <a class="hide-sm" href="/best-file-search-software-windows">Compare</a>
-        <a class="hide-sm" href="/changelog">Changelog</a>
-        <a class="hide-sm" href="{{GITHUB}}" data-track="github_click">GitHub</a>
-        <a class="button button-primary button-small" href="{{DOWNLOAD_URL}}" data-track="download_click">Download</a>
-      </nav>
-    </div>
-  </header>
+  {{NAV}}
 
   <main class="page">
     <article class="narrow prose">
       <p class="crumbs"><a href="/">Hunch</a> / <a href="/best-file-search-software-windows">Compare</a></p>
       <h1>Hunch vs DocFetcher vs Recoll</h1>
-      <p class="date">Updated 10 December 2026</p>
+      <p class="date">Updated December 10, 2026</p>
       <p class="lead">If you want desktop search you can inspect and trust, these are the three open-source options people compare. All three index on your own computer.</p>
       <p class="note">Written by the people who make Hunch. We've tried to be fair: each tool is good at something, and we say where another tool is the better pick. Prices change, so check each vendor's site before you buy.</p>
 
@@ -144,7 +134,7 @@
       <p>The free DocFetcher indexes text that is already in documents; it doesn't read text in images. Hunch reads images and scanned PDFs with the OCR built into Windows.</p>
 
       <h2>Try Hunch</h2>
-      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember. <a href="/#demo">Watch the 80-second demo</a>.</p>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember. <a href="/#demo">Watch the demo</a>.</p>
       <div class="cta-row">
         <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
         {{STORE_BUTTON}}
@@ -162,21 +152,6 @@
     </article>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="24" height="24">Hunch</a>
-      <nav aria-label="Footer">
-        <a href="/changelog">Changelog</a>
-        <a href="/best-file-search-software-windows">Best file search tools</a>
-        <a href="/semantic-vs-keyword-search">How search works</a>
-        <a href="/windows-search-not-finding-files">Fix Windows Search</a>
-        <a href="/search-inside-pdf-files-windows">Search inside PDFs</a>
-        <a href="/hunch-vs-everything-vs-windows-search">Hunch vs Everything</a>
-        <a href="/privacy">Privacy</a>
-        <a href="{{GITHUB}}">GitHub</a>
-        <a href="{{GITHUB}}/issues">Report a bug</a>
-      </nav>
-    </div>
-  </footer>
+  {{FOOTER}}
 </body>
 </html>

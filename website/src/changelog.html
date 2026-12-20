@@ -9,6 +9,7 @@
   <link rel="canonical" href="{{SITE_URL}}/changelog">
   <meta name="theme-color" content="#ffffff">
   {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
   <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="What's new in Hunch">
@@ -22,17 +23,7 @@
   <script src="/assets/analytics.js" defer></script>
 </head>
 <body>
-  <header class="nav">
-    <div class="container">
-      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="28" height="28">Hunch</a>
-      <nav class="nav-links" aria-label="Main">
-        <a class="hide-sm" href="/#features">Features</a>
-        <a href="/changelog">Changelog</a>
-        <a class="hide-sm" href="{{GITHUB}}" data-track="github_click">GitHub</a>
-        <a class="button button-primary button-small" href="{{DOWNLOAD_URL}}" data-track="download_click">Download</a>
-      </nav>
-    </div>
-  </header>
+  {{NAV}}
 
   <main class="page">
     <div class="narrow prose">
@@ -48,22 +39,6 @@
     </div>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="24" height="24">Hunch</a>
-      <nav aria-label="Footer">
-        <a href="/changelog">Changelog</a>
-        <a href="/semantic-vs-keyword-search">How search works</a>
-        <a href="/windows-search-not-finding-files">Fix Windows Search</a>
-        <a href="/search-inside-pdf-files-windows">Search inside PDFs</a>
-        <a href="/find-file-without-knowing-name">Find a file without its name</a>
-        <a href="/find-photos-by-description-windows">Find photos by description</a>
-        <a href="/hunch-vs-everything-vs-windows-search">Hunch vs Everything</a>
-        <a href="/privacy">Privacy</a>
-        <a href="{{GITHUB}}">GitHub</a>
-        <a href="{{GITHUB}}/issues">Report a bug</a>
-      </nav>
-    </div>
-  </footer>
+  {{FOOTER}}
 </body>
 </html>
