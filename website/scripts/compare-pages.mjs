@@ -1,10 +1,11 @@
 // Generates the comparison pages (best-file-search-software-windows and the
-// hunch-vs-* pages) the photo search pages (photo-pages.mjs) and guides (guide-pages.mjs) into
-// src/. Edit the data, then run:
+// hunch-vs-* pages), the photo search pages (photo-pages.mjs), the guides (guide-pages.mjs), and the
+// local AI roundup and facts page (answer-pages.mjs) into src/. Edit the data, then run:
 //   node scripts/compare-pages.mjs
 // and commit the HTML it writes.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { answerPages } from "./answer-pages.mjs";
 import { photoPages } from "./photo-pages.mjs";
 import { guidePages } from "./guide-pages.mjs";
 
@@ -85,7 +86,6 @@ function page({
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="{{SITE_URL}}/assets/${image}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/analytics.js" defer></script>
   <script type="application/ld+json">
@@ -127,6 +127,7 @@ ${links.filter(([s]) => s !== slug).map(([s, t]) => `        <li><a href="/${s}"
 }
 
 const COMPARISONS = [
+  ["best-local-ai-file-search-windows", "The best local AI file search apps for Windows"],
   ["best-file-search-software-windows", "The best file search software for Windows"],
   ["hunch-vs-everything-vs-windows-search", "Hunch vs Everything vs Windows Search"],
   ["hunch-vs-anytxt-searcher", "Hunch vs AnyTXT Searcher"],
@@ -155,6 +156,7 @@ const GUIDES = [
 const SECTIONS = {
   compare: { name: "Compare", hub: "best-file-search-software-windows", heading: "More comparisons", links: COMPARISONS },
   guides: { name: "Guides", hub: "#guides", heading: "Keep reading", links: GUIDES },
+  about: { name: "About", hub: "what-is-hunch", heading: "Guides", links: [["best-local-ai-file-search-windows", "The best local AI file search apps for Windows"], ...PHOTOS] },
   photos: { name: "Photo search", hub: "find-photos-by-description-windows", heading: "Keep reading", links: PHOTOS },
 };
 
@@ -176,7 +178,7 @@ pages.push({
         <li><strong>You know the file name:</strong> <a href="/hunch-vs-everything-vs-windows-search">Everything</a>. Nothing is faster.</li>
         <li><strong>You want a launcher for apps, files and settings:</strong> Listary or Fluent Search.</li>
         <li><strong>You remember exact words inside a document:</strong> <a href="/hunch-vs-anytxt-searcher">AnyTXT Searcher</a>, <a href="/hunch-vs-docfetcher-vs-recoll">DocFetcher or Recoll</a>, Agent Ransack, or Hunch.</li>
-        <li><strong>You remember what it was about, not the words:</strong> Hunch, or Windows Search on a <a href="/semantic-search-windows-without-copilot-pc">Copilot+ PC</a>.</li>
+        <li><strong>You remember what it was about, not the words:</strong> Hunch, another <a href="/best-local-ai-file-search-windows">local AI file search app</a>, or Windows Search on a <a href="/semantic-search-windows-without-copilot-pc">Copilot+ PC</a>.</li>
         <li><strong>You need Outlook email search at work:</strong> X1 Search or Copernic.</li>
       </ul>
 
@@ -399,6 +401,7 @@ pages.push({
 
 pages.push(...photoPages({ table, Y }));
 pages.push(...guidePages({ table, Y }));
+pages.push(...answerPages({ table, Y }));
 
 for (const p of pages) writeFileSync(join(out, `${p.slug}.html`), page(p));
 console.log(`wrote ${pages.length} pages`);

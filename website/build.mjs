@@ -134,6 +134,7 @@ const FOOTER_LINKS = {
   ],
   Compare: [
     ["/best-file-search-software-windows", "Best file search tools"],
+    ["/best-local-ai-file-search-windows", "Best local AI file search"],
     ["/best-photo-search-software-windows", "Best photo search apps"],
     ["/hunch-vs-everything-vs-windows-search", "Hunch vs Everything"],
     ["/hunch-vs-anytxt-searcher", "Hunch vs AnyTXT"],
@@ -141,6 +142,7 @@ const FOOTER_LINKS = {
     ["/hunch-vs-docfetcher-vs-recoll", "Hunch vs DocFetcher and Recoll"],
   ],
   "How it works": [
+    ["/what-is-hunch", "What is Hunch?"],
     ["/semantic-vs-keyword-search", "Semantic vs keyword search"],
     ["/semantic-search-windows-without-copilot-pc", "Semantic search without Copilot+"],
     ["/privacy", "Privacy"],
@@ -206,6 +208,12 @@ const tokens = {
   // Before the first release, send people to the project page rather than an empty releases list.
   DOWNLOAD_URL: downloadUrl,
   DOWNLOAD_TEXT: installer ? "Download for Windows" : "Get it on GitHub",
+  // Say plainly whether there is an installer yet; both change at the first release.
+  HUNCH_SETUP: installer ? "Installer" : "Source code; installer not released yet",
+  HUNCH_AVAILABILITY: installer
+    ? `Version ${escape(version)}, released ${formatDate(latest.published_at)}. <a href="${installer.browser_download_url}" data-track="download_click">Download the installer</a>`
+    : "The source code is public. The first Windows installer hasn't been released yet",
+  HUNCH_AVAILABILITY_TEXT: installer ? `Windows installer, version ${version}` : "source code is public; the first Windows installer has not been released yet",
   VERSION_NOTE: latest
     ? `Version ${escape(version)} · Windows 10 and 11 · Free and open source`
     : `Free and open source. The first installer is on its way; until then, build it from the source.`,
@@ -281,14 +289,14 @@ const VIDEO = `
       <video:description>Searching by meaning and by keyword, finding rows in spreadsheets, reading text in photos and scans, finding recordings, and turning on AI search with one click.</video:description>
       <video:content_loc>${SITE_URL}/assets/video/hunch-demo.mp4</video:content_loc>
       <video:duration>88</video:duration>
-      <video:publication_date>2026-12-20</video:publication_date>
+      <video:publication_date>2026-12-21</video:publication_date>
       <video:family_friendly>yes</video:family_friendly>
     </video:video>`;
 
 // One sitemap per kind of page, listed from sitemap.xml (a sitemap index), so
 // Search Console can report how much of each kind is indexed.
 const kindOf = (url) =>
-  ["/", "/changelog", "/privacy"].includes(url) ? "pages"
+  ["/", "/changelog", "/privacy", "/what-is-hunch"].includes(url) ? "pages"
     : /^\/(hunch-vs-|best-)/.test(url) ? "compare"
     : "guides";
 const kinds = ["pages", "guides", "compare"];
