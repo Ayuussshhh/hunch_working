@@ -18,6 +18,8 @@ interface FilePreview {
   location: string;
   content: string;
   query: string;
+  /** A small JPEG of the picture, for image files. */
+  image?: string | null;
 }
 
 function formatBytes(bytes: number): string {
@@ -53,11 +55,16 @@ function highlightSnippet(snippet: string) {
   });
 }
 
+// Words too common to be worth marking in a preview.
+const STOP_WORDS = new Set(
+  "a about an and are as at be by do for from has have how i in is it its me my no not of on or our so that the this to was we what when where which who why with you your".split(" "),
+);
+
 function highlightPreview(content: string, query: string) {
   if (!query.trim()) return content;
   const tokens = query
     .split(/[^a-zA-Z0-9_]+/)
-    .filter((t) => t.length >= 2);
+    .filter((t) => t.length >= 2 && !STOP_WORDS.has(t.toLowerCase()));
   if (tokens.length === 0) return content;
   const re = new RegExp(`(${tokens.map(escapeRegExp).join("|")})`, "gi");
   const parts = content.split(re);
@@ -272,7 +279,12 @@ export default function SpotlightWindow() {
                   <p className="file-sheet-path" title={preview.path}>
                     {preview.path}
                   </p>
-                  <pre className="file-sheet-body">
+                  {preview.image ? (
+                    <div className="file-sheet-image">
+                      <img src={preview.image} alt={preview.name} />
+                    </div>
+                  ) : null}
+                  <pre className={preview.image ? "file-sheet-body is-caption" : "file-sheet-body"}>
                     {highlightPreview(
                       preview.content || activeHit.snippet.replace(/⟦|⟧/g, ""),
                       preview.query || query,

@@ -1,4 +1,5 @@
 use crate::embeddings;
+use crate::settings::{self, Filter, Settings};
 use chrono::{DateTime, Local};
 use rusqlite::{params, Connection, OptionalExtension, Result as SqlResult};
 use serde::Serialize;
@@ -7,7 +8,6 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
-use crate::settings::{self, Filter, Settings};
 
 mod spreadsheet;
 
@@ -93,6 +93,8 @@ pub struct FilePreview {
     pub location: String,
     pub content: String,
     pub query: String,
+    /// A small JPEG of the picture as a data: URL, for image files.
+    pub image: Option<String>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -202,10 +204,16 @@ fn wanted_file(path: &Path) -> bool {
             return false;
         }
     }
-    path.metadata().is_ok_and(|meta| meta.is_file() && meta.len() >= 3 && meta.len() <= MAX_FILE_BYTES)
+    path.metadata()
+        .is_ok_and(|meta| meta.is_file() && meta.len() >= 3 && meta.len() <= MAX_FILE_BYTES)
 }
 
-fn collect_files(dir: &Path, filter: &Filter, out: &mut Vec<String>, depth: usize) -> Result<(), String> {
+fn collect_files(
+    dir: &Path,
+    filter: &Filter,
+    out: &mut Vec<String>,
+    depth: usize,
+) -> Result<(), String> {
     if depth > 40 {
         return Ok(());
     }
@@ -220,7 +228,9 @@ fn collect_files(dir: &Path, filter: &Filter, out: &mut Vec<String>, depth: usiz
         };
         let path = entry.path();
         // Do not follow links into other trees; they can loop.
-        let Ok(kind) = entry.file_type() else { continue };
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
         if kind.is_symlink() {
             continue;
         }
@@ -349,11 +359,23 @@ fn page_chunk(page: i64, content: String) -> TextChunk {
 /// Text of a PDF: its own text layer, and for scanned pages, what Windows OCR reads.
 fn extract_pdf_chunks(path: &str) -> Result<Vec<TextChunk>, String> {
     let chunks = extract_pdf_text(path)?;
-    let readable: usize = chunks.iter().map(|c| c.content.chars().filter(|ch| ch.is_alphanumeric()).count()).sum();
-    let pages = chunks.iter().filter_map(|c| c.page_number).max().unwrap_or(1).max(1) as usize;
+    let readable: usize = chunks
+        .iter()
+        .map(|c| c.content.chars().filter(|ch| ch.is_alphanumeric()).count())
+        .sum();
+    let pages = chunks
+        .iter()
+        .filter_map(|c| c.page_number)
+        .max()
+        .unwrap_or(1)
+        .max(1) as usize;
     let scanned = chunks.is_empty() || readable < SCANNED_PAGE_CHARS * pages;
     if !scanned || !ocr_enabled() {
-        return Ok(if chunks.is_empty() { vec![scanned_placeholder(path)] } else { chunks });
+        return Ok(if chunks.is_empty() {
+            vec![scanned_placeholder(path)]
+        } else {
+            chunks
+        });
     }
     match crate::winmedia::ocr_pdf(Path::new(path), MAX_OCR_PAGES) {
         Ok(pages) if !pages.is_empty() => Ok(pages
@@ -366,8 +388,14 @@ fn extract_pdf_chunks(path: &str) -> Result<Vec<TextChunk>, String> {
 }
 
 fn scanned_placeholder(path: &str) -> TextChunk {
-    let name = Path::new(path).file_name().and_then(|n| n.to_str()).unwrap_or(path);
-    page_chunk(1, format!("{name} (PDF has little extractable text — may be scanned or image-based)"))
+    let name = Path::new(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or(path);
+    page_chunk(
+        1,
+        format!("{name} (PDF has little extractable text — may be scanned or image-based)"),
+    )
 }
 
 fn extract_pdf_text(path: &str) -> Result<Vec<TextChunk>, String> {
@@ -599,7 +627,10 @@ pub fn extract_chunks(path: &str) -> Result<Vec<TextChunk>, String> {
 
 /// Media takes seconds a file, so read documents first: they are searchable sooner.
 fn read_order(path: &str) -> u8 {
-    let ext = Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("");
+    let ext = Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("");
     match media_kind(ext) {
         None => 0,
         Some("image") => 1,
@@ -653,7 +684,14 @@ where
     paths.sort_by_key(|p| read_order(p));
     let total = paths.len();
 
-    on_progress(IndexProgress { phase: "cleaning", indexed, skipped, scanned, total, current_path: String::new() });
+    on_progress(IndexProgress {
+        phase: "cleaning",
+        indexed,
+        skipped,
+        scanned,
+        total,
+        current_path: String::new(),
+    });
     let removed = remove_missing(conn, &settings, &filter, &seen).unwrap_or(0);
 
     // Report at most ~8 times a second, so a fast run of unchanged files does
@@ -720,7 +758,9 @@ where
         }
     }
     if removed > 0 && notice.is_none() {
-        notice = Some(format!("Forgot {removed} files that were moved, deleted or are no longer in your folders."));
+        notice = Some(format!(
+            "Forgot {removed} files that were moved, deleted or are no longer in your folders."
+        ));
     }
 
     Ok(IndexReport {
@@ -801,7 +841,10 @@ pub fn forget_skipped(conn: &Connection, settings: &Settings) -> SqlResult<usize
     };
     let gone: Vec<i64> = stored
         .into_iter()
-        .filter(|(_, path)| settings::root_of(settings, Path::new(path)).is_none() || filter.skips_path(Path::new(path)))
+        .filter(|(_, path)| {
+            settings::root_of(settings, Path::new(path)).is_none()
+                || filter.skips_path(Path::new(path))
+        })
         .map(|(id, _)| id)
         .collect();
     remove_documents(conn, &gone)?;
@@ -817,7 +860,13 @@ pub struct SyncResult {
 
 /// Bring the index in line with one changed path: index a new or changed file,
 /// read a folder that appeared, forget what was deleted or moved away.
-pub fn sync_path(conn: &Connection, settings: &Settings, filter: &Filter, path: &Path, new_folder: bool) -> Result<SyncResult, String> {
+pub fn sync_path(
+    conn: &Connection,
+    settings: &Settings,
+    filter: &Filter,
+    path: &Path,
+    new_folder: bool,
+) -> Result<SyncResult, String> {
     let mut result = SyncResult::default();
     let text = path.to_string_lossy().into_owned();
     if settings::root_of(settings, path).is_none() {
@@ -843,9 +892,15 @@ pub fn sync_path(conn: &Connection, settings: &Settings, filter: &Filter, path: 
     let semantic = embeddings::installed() && embeddings::ensure_ready().is_ok();
     for file in files {
         wait_if_paused(|| {});
-        let Ok(doc) = path_to_document(&file) else { continue };
+        let Ok(doc) = path_to_document(&file) else {
+            continue;
+        };
         let stored = stored_hash(conn, &doc.path).ok().flatten();
-        let current = if semantic { doc.hash.clone() } else { lexical_fingerprint(&doc.hash) };
+        let current = if semantic {
+            doc.hash.clone()
+        } else {
+            lexical_fingerprint(&doc.hash)
+        };
         if stored.as_deref() == Some(current.as_str()) {
             continue;
         }
@@ -886,7 +941,12 @@ fn index_document_content(
         };
         &stored_doc
     };
-    let to_bytes = |vector: Vec<f32>| vector.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+    let to_bytes = |vector: Vec<f32>| {
+        vector
+            .iter()
+            .flat_map(|x| x.to_le_bytes())
+            .collect::<Vec<u8>>()
+    };
     let mut passages: Vec<(TextChunk, String, Option<Vec<u8>>)> = Vec::new();
     let mut text_chunks = Vec::new();
     if let Some(kind) = media {
@@ -904,7 +964,9 @@ fn index_document_content(
         passages.push((chunk.clone(), chunk.content, bytes));
         // Words in screenshots, scans and photos of documents.
         if kind == "image" && ocr_enabled() {
-            if let Ok(text) = embeddings::decode_image(Path::new(&doc.path)).and_then(|image| crate::winmedia::ocr_image(&image)) {
+            if let Ok(text) = embeddings::decode_image(Path::new(&doc.path))
+                .and_then(|image| crate::winmedia::ocr_image(&image))
+            {
                 if text.split_whitespace().count() >= 3 {
                     text_chunks.push(TextChunk { content: text, ..TextChunk::default() });
                 }
@@ -1058,7 +1120,7 @@ fn hit_location(
 
 /// Hybrid search: exact filename matches first, then passages ranked by fusing
 /// BM25 keyword ranks with EmbeddingGemma cosine ranks. Without a loaded model
-/// it still answers from the keyword index, so search never blocks on Python.
+/// it still answers from the keyword index, so search never waits for the model.
 pub fn search(conn: &Connection, query: &str, limit: usize) -> Result<Vec<SearchHit>, String> {
     let query = query.trim();
     if query.is_empty() || limit == 0 {
@@ -1232,7 +1294,7 @@ pub fn file_preview(
     slide_number: Option<i64>,
     query: &str,
 ) -> Result<FilePreview, String> {
-    let (name, file_type, size) = conn
+    let (name, file_type, size): (String, String, i64) = conn
         .query_row(
             "SELECT name, COALESCE(type, ''), COALESCE(size, 0) FROM documents WHERE path = ?1",
             [path],
@@ -1258,6 +1320,7 @@ pub fn file_preview(
     } else {
         hit_location(page_number, slide_number, line_start, line_end, sheet.as_deref())
     };
+    let image = image_preview(path, &file_type);
     Ok(FilePreview {
         path: path.to_string(),
         name,
@@ -1270,7 +1333,44 @@ pub fn file_preview(
         location,
         content,
         query: query.to_string(),
+        image,
     })
+}
+
+/// Downscale a picture to at most 900 px a side and return it as a JPEG data: URL,
+/// so the preview can show the photo itself. None when it is not a picture or
+/// cannot be read.
+fn image_preview(path: &str, file_type: &str) -> Option<String> {
+    if !matches!(
+        file_type.to_ascii_lowercase().as_str(),
+        "jpg" | "jpeg" | "png" | "webp" | "bmp" | "gif" | "tif" | "tiff"
+    ) {
+        return None;
+    }
+    let picture = image::open(path).ok()?.thumbnail(900, 900).into_rgb8();
+    let mut jpeg = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 82)
+        .encode_image(&picture)
+        .ok()?;
+    Some(format!("data:image/jpeg;base64,{}", base64(&jpeg)))
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let n = (chunk[0] as u32) << 16
+            | (*chunk.get(1).unwrap_or(&0) as u32) << 8
+            | *chunk.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 {
+            out.push(if i <= chunk.len() {
+                TABLE[(n >> (18 - 6 * i) & 63) as usize] as char
+            } else {
+                '='
+            });
+        }
+    }
+    out
 }
 
 /// Open a file; for PDFs try to jump near the page when the OS viewer supports it.
@@ -1482,7 +1582,7 @@ mod tests {
     #[test]
     #[ignore = "requires the downloaded model: set HUNCH_MODEL_DIR"]
     fn local_model_indexes_and_retrieves_an_actual_file() {
-        embeddings::set_data_dir(&std::env::temp_dir());
+        embeddings::set_data_dir(&std::env::temp_dir(), &[]);
         let dir = std::env::temp_dir().join(format!("hunch-search-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let conn = fixture();
@@ -1541,24 +1641,59 @@ mod tests {
         let added = sync_path(&conn, &settings, &filter, &file, false).unwrap();
         assert_eq!(added.indexed, 1);
         // Unchanged files are not read again.
-        assert_eq!(sync_path(&conn, &settings, &filter, &file, false).unwrap().indexed, 0);
+        assert_eq!(
+            sync_path(&conn, &settings, &filter, &file, false)
+                .unwrap()
+                .indexed,
+            0
+        );
         // Skipped folders stay out, even when they appear as a new folder.
-        assert_eq!(sync_path(&conn, &settings, &filter, &skipped, true).unwrap().indexed, 0);
+        assert_eq!(
+            sync_path(&conn, &settings, &filter, &skipped, true)
+                .unwrap()
+                .indexed,
+            0
+        );
         assert_eq!(search(&conn, "budget", 5).unwrap().len(), 1);
 
         std::fs::remove_file(&file).unwrap();
-        assert_eq!(sync_path(&conn, &settings, &filter, &file, false).unwrap().removed, 1);
+        assert_eq!(
+            sync_path(&conn, &settings, &filter, &file, false)
+                .unwrap()
+                .removed,
+            1
+        );
         assert!(search(&conn, "budget", 5).unwrap().is_empty());
 
         // A folder moved in is read whole; removing it from the list forgets it.
         let moved = dir.join("moved");
         std::fs::create_dir_all(&moved).unwrap();
         std::fs::write(moved.join("a.md"), "invoice from the plumber").unwrap();
-        assert_eq!(sync_path(&conn, &settings, &filter, &moved, true).unwrap().indexed, 1);
-        let none = Settings { roots: vec![], ..settings.clone() };
+        assert_eq!(
+            sync_path(&conn, &settings, &filter, &moved, true)
+                .unwrap()
+                .indexed,
+            1
+        );
+        let none = Settings {
+            roots: vec![],
+            ..settings.clone()
+        };
         assert_eq!(search(&conn, "plumber", 5).unwrap().len(), 1);
         assert!(forget_skipped(&conn, &none).unwrap() >= 1);
         assert!(search(&conn, "plumber", 5).unwrap().is_empty());
         std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod preview_tests {
+    #[test]
+    fn base64_matches_the_standard_alphabet() {
+        assert_eq!(super::base64(b""), "");
+        assert_eq!(super::base64(b"f"), "Zg==");
+        assert_eq!(super::base64(b"fo"), "Zm8=");
+        assert_eq!(super::base64(b"foo"), "Zm9v");
+        assert_eq!(super::base64(b"foobar"), "Zm9vYmFy");
     }
 }

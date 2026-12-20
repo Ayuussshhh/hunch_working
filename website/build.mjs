@@ -15,6 +15,7 @@
 //   GITHUB_TOKEN              Raises the GitHub API rate limit for frequent builds.
 //   CHANGELOG_FILE            Read the changelog from a local file instead (for previews).
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { extname, join } from "node:path";
 import { marked } from "marked";
 
@@ -53,9 +54,12 @@ const latest = releases[0];
 // The offline installer is the Microsoft Store build; the website offers the small one.
 const installer = latest?.assets.find((a) => /_x64-setup\.exe$/.test(a.name) && !/offline/.test(a.name));
 const version = latest?.tag_name.replace(/^v/, "");
+// The copy on main wins; the one in this checkout is the fallback, so the page is
+// never empty when main has no CHANGELOG.md or GitHub is unreachable.
 const changelogSource = env.CHANGELOG_FILE
   ? await readFile(env.CHANGELOG_FILE, "utf8")
-  : await fetchGitHub(`https://raw.githubusercontent.com/${REPO}/main/CHANGELOG.md`, "text");
+  : (await fetchGitHub(`https://raw.githubusercontent.com/${REPO}/main/CHANGELOG.md`, "text")) ??
+    (await readFile("../CHANGELOG.md", "utf8").catch(() => null));
 
 const sections = (changelogSource ?? "")
   .split(/^## \[/m)
@@ -107,7 +111,7 @@ const tokens = {
   SITE_URL,
   GITHUB,
   // Goes right after <head>. Consent Mode v2 starts "denied" (or "granted" for a
-  // visitor who already accepted), then the GTM container loads.
+  // visitor who already accepted). The GTM container loads after the page.
   GOOGLE_TAG: GTM_ID
     ? `<script>
   window.hunchTagManager = true;
@@ -121,14 +125,23 @@ const tokens = {
     wait_for_update: 500
   });
   dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-  </script>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=${GTM_ID}"></script>`
+  // Load the container once the page has rendered, so it never delays it.
+  addEventListener("load", function () {
+    setTimeout(function () {
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtm.js?id=${GTM_ID}";
+      document.head.appendChild(s);
+    }, 1);
+  });
+  </script>`
     : "",
   GA_MEASUREMENT_ID: /^G-[A-Z0-9]+$/.test(env.GA_MEASUREMENT_ID ?? "") ? env.GA_MEASUREMENT_ID : "",
   SITE_VERIFICATION: env.GOOGLE_SITE_VERIFICATION
     ? `<meta name="google-site-verification" content="${escape(env.GOOGLE_SITE_VERIFICATION)}">`
     : "",
-  DOWNLOAD_URL: installer?.browser_download_url ?? `${GITHUB}/releases`,
+  // Before the first release, send people to the project page rather than an empty releases list.
+  DOWNLOAD_URL: installer?.browser_download_url ?? (releases.length ? `${GITHUB}/releases/latest` : GITHUB),
   DOWNLOAD_TEXT: installer ? "Download for Windows" : "Get it on GitHub",
   VERSION_NOTE: latest
     ? `Version ${escape(version)} · Windows 10 and 11 · Free and open source`
@@ -165,15 +178,61 @@ async function walk(dir) {
 }
 await walk("dist");
 
-const urls = pages
-  .map((p) => p.replace(/\\/g, "/").replace(/^dist\//, "/").replace(/index\.html$/, "").replace(/\.html$/, ""))
-  .sort();
-await mkdir("dist", { recursive: true });
+// Version every /assets/ link with a hash of the file, so a changed file gets a
+// new URL. Without it a browser can keep an hour-old site.css next to new HTML.
+const hashes = new Map();
+async function assetHash(path) {
+  if (!hashes.has(path)) {
+    const bytes = await readFile(join("dist", path)).catch(() => null);
+    hashes.set(path, bytes && createHash("sha256").update(bytes).digest("hex").slice(0, 10));
+  }
+  return hashes.get(path);
+}
+async function versionAssets(file) {
+  const text = await readFile(file, "utf8");
+  const found = [...text.matchAll(/(?<=["'\s,(])\/assets\/(?!fonts\/)([^"'\s?#)]+)(?:\?v=[\w-]+)?/g)];
+  let out = text;
+  for (const m of found.reverse()) {
+    const hash = await assetHash(join("assets", m[1]));
+    if (hash) out = out.slice(0, m.index) + `/assets/${m[1]}?v=${hash}` + out.slice(m.index + m[0].length);
+  }
+  if (out !== text) await writeFile(file, out);
+}
+for (const page of [...pages, "dist/404.html"]) await versionAssets(page);
+
+// Each page's lastmod comes from the dateModified in its JSON-LD, when it has one.
+const entries = await Promise.all(
+  pages.map(async (p) => {
+    const url = p.replace(/\\/g, "/").replace(/^dist\//, "/").replace(/index\.html$/, "").replace(/\.html$/, "");
+    const modified = (await readFile(p, "utf8")).match(/"dateModified":\s*"(\d{4}-\d{2}-\d{2})"/)?.[1];
+    return { url, modified };
+  }),
+);
+entries.sort((a, b) => a.url.localeCompare(b.url));
+
+// The demo video, listed on the home page so it can appear in video results.
+const VIDEO = `
+    <video:video>
+      <video:thumbnail_loc>${SITE_URL}/assets/video/hunch-demo-poster.jpg</video:thumbnail_loc>
+      <video:title>Hunch in 80 seconds: AI file search for Windows</video:title>
+      <video:description>Searching by meaning and by keyword, reading text in photos and scans, finding recordings, and turning on AI search with one click.</video:description>
+      <video:content_loc>${SITE_URL}/assets/video/hunch-demo.mp4</video:content_loc>
+      <video:duration>85</video:duration>
+      <video:publication_date>2026-12-10</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>`;
+
 await writeFile(
   "dist/sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${entries
+  .map(({ url, modified }) => {
+    const lastmod = modified ? `<lastmod>${modified}</lastmod>` : "";
+    const video = url === "/" ? VIDEO + "\n  " : "";
+    return `  <url><loc>${SITE_URL}${url}</loc>${lastmod}${video}</url>`;
+  })
+  .join("\n")}
 </urlset>
 `,
 );

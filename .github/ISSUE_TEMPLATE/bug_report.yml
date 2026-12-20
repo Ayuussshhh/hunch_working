@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Atlas is not working
+description: Something in Hunch is not working
 labels: [bug]
 body:
   - type: textarea
@@ -12,7 +12,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Atlas version
+      label: Hunch version
       placeholder: v0.2.0
   - type: input
     id: windows
@@ -22,8 +22,8 @@ body:
   - type: dropdown
     id: semantic
     attributes:
-      label: Is meaning search (EmbeddingGemma) set up?
-      options: ["Yes", "No", "Not sure"]
+      label: Is AI search turned on?
+      options: ["Yes", "No", "It is downloading or failed to start", "Not sure"]
   - type: textarea
     id: logs
     attributes:

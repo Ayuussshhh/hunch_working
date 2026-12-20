@@ -1311,3 +1311,35 @@ body.spotlight-root::before {
 @media (prefers-reduced-motion: reduce) {
   .spinner, .skeleton-row span, .semantic-chip.is-loading .semantic-dot, .progress.is-indeterminate > span { animation: none; }
 }
+
+/* Picture previews: the photo itself, with any text read from it below. */
+.file-sheet-bar,
+.file-sheet-meta,
+.file-sheet-path {
+  flex-shrink: 0;
+}
+
+.file-sheet-image {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 10px 12px 0;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-conic-gradient(#eef2f1 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+  border: 1px solid var(--line);
+}
+
+.file-sheet-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+}
+
+.file-sheet-body.is-caption {
+  flex: 0 1 auto;
+  min-height: 0;
+}
