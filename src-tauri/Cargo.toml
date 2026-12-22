@@ -1,6 +1,6 @@
 [package]
 name = "files"
-version = "0.1.4"
+version = "1.1.6"
 description = "Search inside your files by meaning, on Windows"
 authors = ["Keystones Lab"]
 repository = "https://github.com/Keystones-Lab/hunch"

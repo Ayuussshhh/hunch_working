@@ -6,7 +6,10 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-22
+
 ### Added
+- **Paste from your files into any app.** Press the search shortcut while you type in Claude, ChatGPT, Codex, an email or a document, describe what you need, and press **Enter**: the matching passage is pasted where you were typing. **Shift+Enter** pastes the whole file, so chat apps and email attach it. **Alt+Enter** opens the file. Your clipboard is put back afterwards if it held text.
 - **A new look, with light and dark themes.** Search is now the home screen, with Library, Activity and System beside it. Hunch uses Windows' own font and follows the theme Windows is set to.
 - **A small search bar.** Spotlight is now just a search box that grows to fit its results. It opens near the top of the screen you are using, and closes when you click away or press the shortcut again. Ctrl+Enter shows a result in its folder.
 - **Search inside spreadsheets.** Sheet names and cell values in Excel (.xlsx, .xls) and OpenDocument (.ods) files are searchable. Results show the sheet and rows, and the preview shows them as a table.
@@ -24,6 +27,10 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 - The home screen lists the files Hunch indexed most recently.
 
 ### Changed
+- **Hunch is much lighter on your PC.** Indexing runs at background priority, so other apps come first for the CPU and disk. The AI model no longer keeps the CPU busy between files, and uses fewer cores.
+- Text, code and data files over 2 MB (such as JSON exports, logs and generated XML) are skipped. They are almost never documents people search for, and one such file could make thousands of passages. Files Hunch already read are forgotten on the next update.
+- A very long file gets AI search for its first 64 passages. The rest is still found by keyword, so one file can no longer keep the PC busy for hours.
+- The System page reads only CPU, memory and processes each time it refreshes, instead of taking a full snapshot of the PC twice every 2 seconds.
 - Photos, recordings and videos now say why they matched, instead of "Match".
 - Hunch no longer loads fonts from Google each time it starts, or contacts anyone to draw its window.
 - CPU, memory and processes are only measured while you are looking at the System page.
