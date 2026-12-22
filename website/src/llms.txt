@@ -36,6 +36,7 @@ Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 
 - [Home]({{SITE_URL}}/): what Hunch does, demo video, features, privacy and FAQ
 - [How to give ChatGPT or Claude a file from your PC, fast]({{SITE_URL}}/paste-files-into-chatgpt-claude-windows): drag and drop, attach, copy, or paste a passage or file into any app with one Hunch shortcut
+- [The fastest ways to give ChatGPT, Claude and AI agents your files]({{SITE_URL}}/best-ways-to-give-ai-your-files-windows): Hunch, drag and drop, Flow Launcher, Raycast, PowerToys, Copilot, Claude Desktop Filesystem, coding agents, Pieces and clipboard history compared by steps
 - [What is Hunch?]({{SITE_URL}}/what-is-hunch): key facts, file types, limits, requirements and privacy
 - [The best local AI file search apps for Windows]({{SITE_URL}}/best-local-ai-file-search-windows): Hunch, Kensaku, Remex, Soma Search, File Brain, PFS and BeaconFind compared
 - [Semantic search vs keyword search]({{SITE_URL}}/semantic-vs-keyword-search): how each method works, where each wins, and why hybrid search beats both
