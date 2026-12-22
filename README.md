@@ -1,10 +1,34 @@
+<div align="center">
+
+<img src="public/hunch.svg" alt="" width="72" height="72">
+
 # Hunch
 
-Find the file you half remember. Hunch searches inside the documents, PDFs, slides, photos and recordings on your Windows PC, by what they mean and by the exact words in them. It runs entirely on your computer, using Google's EmbeddingGemma 2. Free and open source (Apache 2.0).
+**Find any file on your Windows PC by describing it, and paste what you find straight into ChatGPT, Claude or any app.**
 
-**New in 1.1.6: paste from your files into any app.** Typing to ChatGPT, Claude or Codex and need context from a document? Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> in the text box, describe it, and press <kbd>Enter</kbd>: the matching passage is pasted where you were typing. <kbd>Shift</kbd>+<kbd>Enter</kbd> attaches the whole file.
+Free · Open source · Runs offline on your PC · Windows 10 and 11
 
-**[Download for Windows](https://github.com/Keystones-Lab/hunch/releases/latest)** · **Website:** [hunch.ayushhh.me](https://hunch.ayushhh.me) · [Guides](https://hunch.ayushhh.me/#guides) · [Changelog](https://hunch.ayushhh.me/changelog)
+[![Latest release](https://img.shields.io/github/v/release/Keystones-Lab/hunch?label=download&color=2563eb)](https://github.com/Keystones-Lab/hunch/releases/latest)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![CI](https://github.com/Keystones-Lab/hunch/actions/workflows/ci.yml/badge.svg)](https://github.com/Keystones-Lab/hunch/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/Keystones-Lab/hunch?style=social)](https://github.com/Keystones-Lab/hunch/stargazers)
+
+**[Download for Windows](https://github.com/Keystones-Lab/hunch/releases/latest)** · [Website](https://hunch.ayushhh.me) · [Paste into AI tools](https://hunch.ayushhh.me/paste-into-ai) · [Changelog](https://hunch.ayushhh.me/changelog) · [Good first issues](https://github.com/Keystones-Lab/hunch/labels/good%20first%20issue)
+
+<img src="website/src/assets/screens/spotlight.webp" alt="The Hunch search bar with results for &quot;how do I fix a leaking sink&quot;: each result shows its file, folder, page and the matching passage." width="640">
+
+</div>
+
+## Two shortcuts
+
+| Press | What happens |
+|---|---|
+| <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> | **Search.** Describe the file in your own words, or type an exact word or number. Hunch looks *inside* your documents, PDFs, spreadsheets, slides, screenshots, photos and recordings. <kbd>Enter</kbd> opens it. |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> | **Paste** (new in 1.1.6). Press it in the message box of ChatGPT, Claude, Codex, an email or any app. Find what you need and <kbd>Enter</kbd> pastes the matching passage where you were typing; <kbd>Shift</kbd> + <kbd>Enter</kbd> attaches the whole file. |
+
+Search by meaning uses Google's EmbeddingGemma 2, running inside Hunch on your own PC. No account, no cloud, no telemetry: only what you choose to paste leaves your computer.
+
+**If Hunch saves you a few minutes, please [star the repo](https://github.com/Keystones-Lab/hunch/stargazers)**: it is how other people find it. Ideas and bug reports are just as welcome in [Issues](https://github.com/Keystones-Lab/hunch/issues).
 
 Hunch used to be called Atlas. Existing indexes are imported automatically on first launch.
 
@@ -120,7 +144,14 @@ Hunch is your personal map of what’s on your computer and what you’ve been d
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build Hunch, how the code is organised and what CI checks. A development build keeps its own empty index, so cloning and running the project never touches your own files' index or anyone else's data.
+Hunch is young, and there is plenty of room to shape it. Every kind of help counts:
+
+- **Try it and tell us what broke or what you missed.** Open an [issue](https://github.com/Keystones-Lab/hunch/issues/new/choose); the templates ask for what we need.
+- **Pick up a [good first issue](https://github.com/Keystones-Lab/hunch/labels/good%20first%20issue).** Each one says which file to start in and when it is done.
+- **Suggest a feature or a file type.** The [roadmap](docs/ROADMAP.md) lists what is planned; feature requests decide what comes next.
+- **Improve the docs or the website**, which live in this repository under [`docs/`](docs) and [`website/`](website).
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build Hunch, how the code is organised (Rust and Tauri for the engine, React for the windows) and what CI checks. A development build keeps its own empty index, so cloning and running the project never touches your own files' index or anyone else's data. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
