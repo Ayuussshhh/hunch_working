@@ -131,6 +131,7 @@ const FOOTER_LINKS = {
     ["/windows-search-not-finding-files", "Fix Windows Search"],
     ["/search-inside-excel-files-windows", "Search inside Excel files"],
     ["/search-inside-pdf-files-windows", "Search inside PDFs"],
+    ["/search-inside-word-documents-windows", "Search inside Word documents"],
     ["/find-photos-by-description-windows", "Search photos by description"],
     ["/find-screenshot-by-text-windows", "Find a screenshot by its text"],
   ],

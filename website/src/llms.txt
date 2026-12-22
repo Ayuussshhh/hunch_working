@@ -42,6 +42,7 @@ Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 - [The best local AI file search apps for Windows]({{SITE_URL}}/best-local-ai-file-search-windows): Hunch, Kensaku, Remex, Soma Search, File Brain, PFS and BeaconFind compared
 - [Semantic search vs keyword search]({{SITE_URL}}/semantic-vs-keyword-search): how each method works, where each wins, and why hybrid search beats both
 - [Windows Search not finding files]({{SITE_URL}}/windows-search-not-finding-files): eight fixes for Windows 10 and 11
+- [How to search inside many Word documents at once]({{SITE_URL}}/search-inside-word-documents-windows): one document, a folder of .docx files, or every document on the PC, by words or meaning
 - [How to search inside Excel files on Windows]({{SITE_URL}}/search-inside-excel-files-windows): one workbook, a folder of workbooks, or every workbook on the PC
 - [How to search inside PDF files on Windows]({{SITE_URL}}/search-inside-pdf-files-windows): one PDF, a folder of PDFs, every PDF on the PC, and scanned PDFs
 - [How to find a file when you don't remember its name]({{SITE_URL}}/find-file-without-knowing-name): recent files, dates, types, contents, or describing it

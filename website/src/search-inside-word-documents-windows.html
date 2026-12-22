@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {{GOOGLE_TAG}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search Text Inside Multiple Word Documents at Once (Windows)</title>
+  <meta name="description" content="Find a word or phrase in one Word file, a folder of .docx files, or every document on your PC (Windows 10 and 11), even one you can only describe.">
+  <link rel="canonical" href="{{SITE_URL}}/search-inside-word-documents-windows">
+  <meta name="theme-color" content="#ffffff">
+  {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hunch">
+  <meta property="og:title" content="How to search text inside many Word documents at once">
+  <meta property="og:description" content="One Word file, a folder of them, or every document on your PC: four ways on Windows 10 and 11.">
+  <meta property="og:url" content="{{SITE_URL}}/search-inside-word-documents-windows">
+  <meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to search text inside many Word documents at once",
+      "description": "Find a word or phrase inside one Word file, a folder of .docx files, or every document on your PC, on Windows 10 and 11.",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": { "@type": "Organization", "name": "Hunch contributors" },
+      "image": "{{SITE_URL}}/assets/og.png",
+      "mainEntityOfPage": "{{SITE_URL}}/search-inside-word-documents-windows"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I search for text in multiple Word documents at once?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Open the folder in File Explorer, click the search box and type content: followed by the phrase in quotes, such as content:\"late payment fee\". It searches inside .docx files when the folder is indexed with file contents, or when 'Always search file names and contents' is turned on in Folder Options. A desktop search app such as Hunch searches every Word file in your chosen folders at once, including by meaning." } },
+        { "@type": "Question", "name": "Why doesn't Windows search find words inside my Word documents?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Usually because the folder is not in the Windows index, or the index only stores file properties for that location. Add the folder in Indexing Options, or turn on 'Always search file names and contents' in File Explorer's Folder Options, which is slower but reads non-indexed files." } },
+        { "@type": "Question", "name": "Can I search Word documents with PowerShell's Select-String?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not directly. A .docx file is a zip archive of XML, so Select-String does not see its text. Use File Explorer's content: search, or a tool that reads .docx files." } },
+        { "@type": "Question", "name": "How do I find a Word document when I don't remember any exact words from it?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Use a search that matches meaning instead of words. Hunch, a free Windows app, reads your documents and finds them from a description such as 'the letter to the landlord about the broken boiler', even when the document uses different words." } }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Hunch", "item": "{{SITE_URL}}/" },
+        { "@type": "ListItem", "position": 2, "name": "Guides", "item": "{{SITE_URL}}/#guides" },
+        { "@type": "ListItem", "position": 3, "name": "Search inside Word documents", "item": "{{SITE_URL}}/search-inside-word-documents-windows" }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  {{NAV}}
+
+  <main class="page">
+    <article class="narrow prose">
+      <p class="crumbs"><a href="/">Hunch</a> / <a href="/#guides">Guides</a></p>
+      <h1>How to search text inside many Word documents at once</h1>
+      <p class="date">Updated December 22, 2026</p>
+      <p class="lead"><strong>Short answer:</strong> in one document, press <kbd>Ctrl</kbd> + <kbd>F</kbd>. In a folder of documents, open it in File Explorer and search <code>content:"your phrase"</code>. To search every Word file on your PC at once, or to find one you can only describe, use a desktop search app. Here is each way on Windows 10 and 11.</p>
+
+      <h2>1. Inside one Word document</h2>
+      <p>Press <kbd>Ctrl</kbd> + <kbd>F</kbd> to open the Navigation pane and type the word. Word lists every match with the text around it; click one to jump there. For whole words only, or match case, use <strong>Replace</strong> (<kbd>Ctrl</kbd> + <kbd>H</kbd>) → <strong>More</strong> → the <strong>Find</strong> tab, which has the extra options.</p>
+
+      <h2>2. Inside every Word document in a folder</h2>
+      <ol>
+        <li>Open the folder in File Explorer.</li>
+        <li>Click the search box at the top right.</li>
+        <li>Type <code>content:</code> and the phrase in quotes, for example <code>content:"late payment fee"</code>. Add <code>ext:.docx</code> to list only Word files.</li>
+      </ol>
+      <p>This finds words inside the documents when the folder is in the Windows index. If you get no results for a phrase you know is there, see the next step.</p>
+
+      <h2>3. When File Explorer doesn't find words inside documents</h2>
+      <p>Windows only reads inside files in locations it has indexed. Two fixes:</p>
+      <ul>
+        <li><strong>Index the folder:</strong> open <strong>Indexing Options</strong> from the Start menu → <strong>Modify</strong> → tick the folder. Under <strong>Advanced</strong> → <strong>File Types</strong>, check that <code>.docx</code> is set to <strong>Index Properties and File Contents</strong>. Wait for indexing to finish.</li>
+        <li><strong>Or search without the index:</strong> in File Explorer, <strong>⋯</strong> → <strong>Options</strong> → the <strong>Search</strong> tab → <strong>Always search file names and contents</strong>. It works everywhere but is much slower in big folders.</li>
+      </ul>
+      <p>More fixes are in <a href="/windows-search-not-finding-files">Windows Search not finding files: eight fixes</a>.</p>
+      <p><strong>Why not PowerShell?</strong> A <code>.docx</code> file is a zip archive of XML, so <code>Select-String</code> can't see the text inside it.</p>
+
+      <h2>4. Every Word document on your PC, by words or by meaning</h2>
+      <p>File Explorer searches one location at a time and only matches the exact words you type. If you don't know which folder the document is in, or you only remember what it was <em>about</em>, use a desktop search app.</p>
+      <p><a href="/">Hunch</a> is a free, open-source app that reads inside the Word documents, PDFs, spreadsheets and slides in the folders you choose. Press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type either an exact phrase or a description, such as <em>"the letter to the landlord about the broken boiler"</em>. It finds the document and shows the matching paragraph, even when the document uses different words. It runs on your PC; nothing is uploaded.</p>
+      <p>Writing to ChatGPT or Claude about that document? Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in the message box instead, and <kbd>Enter</kbd> pastes the paragraph there. <a href="/paste-into-ai">How pasting into AI tools works</a>.</p>
+
+      <h2>Which way to use</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>You want to</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>Find a word in the document you have open</td><td>Word, <kbd>Ctrl</kbd> + <kbd>F</kbd></td></tr>
+            <tr><td>Find a phrase in documents in one folder</td><td>File Explorer, <code>content:"phrase"</code></td></tr>
+            <tr><td>Search every document on the PC at once</td><td>A desktop search app</td></tr>
+            <tr><td>Find a document you can only describe</td><td>Search by meaning, such as Hunch</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Questions</h2>
+      <h3>How do I search for text in multiple Word documents at once?</h3>
+      <p>Open the folder in File Explorer, click the search box and type <code>content:</code> followed by the phrase in quotes, such as <code>content:"late payment fee"</code>. It searches inside .docx files when the folder is indexed with file contents, or when "Always search file names and contents" is turned on in Folder Options. A desktop search app such as Hunch searches every Word file in your chosen folders at once, including by meaning.</p>
+      <h3>Why doesn't Windows search find words inside my Word documents?</h3>
+      <p>Usually because the folder is not in the Windows index, or the index only stores file properties for that location. Add the folder in Indexing Options, or turn on "Always search file names and contents" in File Explorer's Folder Options, which is slower but reads non-indexed files.</p>
+      <h3>Can I search Word documents with PowerShell's Select-String?</h3>
+      <p>Not directly. A .docx file is a zip archive of XML, so Select-String does not see its text. Use File Explorer's content: search, or a tool that reads .docx files.</p>
+      <h3>How do I find a Word document when I don't remember any exact words from it?</h3>
+      <p>Use a search that matches meaning instead of words. Hunch, a free Windows app, reads your documents and finds them from a description such as "the letter to the landlord about the broken boiler", even when the document uses different words.</p>
+
+      <p>Searching other files? See <a href="/search-inside-pdf-files-windows">how to search inside PDF files</a> and <a href="/search-inside-excel-files-windows">how to search inside Excel files</a>.</p>
+
+      <h2>Try Hunch</h2>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+        {{STORE_BUTTON}}
+        <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
+      </div>
+    </article>
+  </main>
+
+  {{FOOTER}}
+</body>
+</html>
