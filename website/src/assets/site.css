@@ -201,7 +201,7 @@ td { color: var(--ink-2); }
 .crumbs a:hover { color: var(--brand-2); }
 .prose .note { font-size: 15px; color: var(--ink-3); background: var(--soft); border-radius: 4px; padding: 14px 16px; margin: 24px 0 8px; }
 .prose .shot { margin: 28px 0; }
-.prose .shot img { width: 100%; border-radius: 6px; box-shadow: 0 0 0 1px #c8c8c8; }
+.prose .shot img, .prose .shot video { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px #c8c8c8; }
 .prose .shot figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-3); }
 .compare td:first-child { color: var(--ink); font-weight: 500; }
 .compare tr.hl td { background: var(--soft); }

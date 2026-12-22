@@ -1,0 +1,202 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:#0a0f1a;color:#1a1a1a;position:relative;-webkit-font-smoothing:antialiased}
+.bg{position:absolute;inset:0;background:
+  radial-gradient(1100px 700px at 78% 8%,#1c3f8a55,transparent 70%),
+  radial-gradient(900px 600px at 10% 100%,#0f6b6040,transparent 70%),
+  linear-gradient(180deg,#0b1220,#080c15)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(circle at 50% 40%,#000 30%,transparent 75%)}
+
+/* caption */
+.cap{position:absolute;left:0;right:0;top:46px;text-align:center;color:#fff;font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:46px;font-weight:650;letter-spacing:-.5px}
+.cap span{color:#8db8ff}
+.cap small{display:block;margin-top:10px;font-size:22px;font-weight:400;color:#9fb0cc;letter-spacing:0}
+
+/* window */
+.win{position:absolute;left:310px;top:172px;width:1300px;height:768px;border-radius:12px;background:#f7f7f8;overflow:hidden;box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff1f;transform-origin:50% 60%}
+.bar{height:44px;background:#e9e9ec;display:flex;align-items:center;padding:0 14px;gap:10px;border-bottom:1px solid #dadade}
+.tab{height:32px;margin-top:12px;background:#f7f7f8;border-radius:8px 8px 0 0;padding:0 16px;display:flex;align-items:center;gap:8px;font-size:13px;color:#333;width:220px}
+.tab i{width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,#7b61ff,#3aa0ff)}
+.ctrls{margin-left:auto;display:flex;gap:26px;color:#555;font-size:14px}
+.addr{height:40px;display:flex;align-items:center;padding:0 16px;background:#f7f7f8;border-bottom:1px solid #e6e6e9}
+.addr div{height:28px;border-radius:14px;background:#ececef;width:520px;font-size:13px;color:#666;display:flex;align-items:center;padding:0 14px}
+.chat{position:absolute;top:84px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center}
+.msgs{width:780px;padding-top:44px;display:flex;flex-direction:column;gap:22px;font-size:17px;line-height:1.55}
+.me{align-self:flex-end;background:#e8e8ec;border-radius:18px;padding:12px 18px;max-width:560px}
+.ai{display:flex;gap:14px}
+.ai b{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#7b61ff,#3aa0ff)}
+.composer{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:820px;min-height:64px;background:#fff;border-radius:22px;box-shadow:0 2px 10px #0000000f,0 0 0 1px #e2e2e6;padding:18px 76px 18px 22px;font-size:17px;line-height:1.55;color:#1a1a1a}
+.composer .ph{color:#9a9aa2}
+.caret{display:inline-block;width:2px;height:21px;background:#1a1a1a;vertical-align:-4px;margin-left:1px}
+.pasted{background:#fff3c4;border-radius:3px;box-shadow:0 0 0 2px #fff3c4}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:12px;background:#f3f3f5;border:1px solid #e3e3e7;margin-bottom:12px}
+.chip .ic{width:36px;height:36px;border-radius:8px;background:#d93025;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.chip div b{display:block;font-size:15px;font-weight:600}
+.chip div span{font-size:13px;color:#777}
+.send{position:absolute;right:14px;bottom:13px;width:38px;height:38px;border-radius:50%;background:#1a1a1a;display:grid;place-items:center}
+.send svg{width:18px;height:18px}
+
+/* Hunch spotlight (matches the app: src/App.css) */
+.spot{position:absolute;width:680px;background:#fff;border-radius:8px;box-shadow:0 24px 70px #0006,0 0 0 1px #0000001f;overflow:hidden;font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;transform-origin:50% 100%}
+.sin{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;font-size:17px}
+.sin svg{width:18px;height:18px;flex:none}
+.sin .ph{color:#8a8a8a}
+.list{padding:6px;border-top:1px solid #e4e4e4}
+.hit{display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:4px;height:52px}
+.hit.on{background:#e8e8e8}
+.hit .fi{flex:none;width:18px;height:22px;border-radius:2px;position:relative}
+.hit .fi:after{content:"";position:absolute;left:4px;right:4px;top:8px;height:2px;background:#fff;box-shadow:0 4px 0 #fff,0 8px 0 #fff}
+.hm{flex:1;min-width:0}
+.hm .t{font-size:14px;white-space:nowrap}
+.hm .t b{font-weight:600}
+.hm .t span{color:#666;margin-left:8px;font-size:13px}
+.hm .s{font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm .s mark{background:#ffe89a;color:inherit}
+.hit .pg{font-size:12px;color:#666;flex:none}
+.foot{display:flex;justify-content:space-between;height:30px;align-items:center;padding:0 16px;border-top:1px solid #e4e4e4;color:#666;font-size:12px}
+
+/* keys */
+.keys{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center;align-items:center;gap:14px;color:#9fb0cc;font-size:30px}
+kbd{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:30px;font-weight:600;color:#fff;background:linear-gradient(#24324f,#1a253c);border:1px solid #3a4d75;border-bottom:5px solid #2a3858;border-radius:12px;padding:10px 24px;min-width:78px;text-align:center;box-shadow:0 10px 30px #0008}
+kbd.dn{transform:translateY(4px);border-bottom-width:1px;background:linear-gradient(#2f5bd0,#2448a8);border-color:#5b83ea}
+
+/* end card */
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+.end .logo{display:flex;align-items:center;gap:22px;font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:84px;font-weight:700;letter-spacing:-1.5px}
+.end .logo img{width:96px;height:96px}
+.end h2{margin-top:26px;font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:44px;font-weight:600;letter-spacing:-.4px}
+.end h2 span{color:#8db8ff}
+.end .k{margin-top:44px;display:flex;gap:14px;align-items:center;font-size:30px;color:#9fb0cc}
+.end .meta{margin-top:46px;font-size:24px;color:#9fb0cc;display:flex;gap:30px}
+.end .meta b{color:#fff;font-weight:600}
+.pill{display:inline-flex;gap:12px;margin-top:30px}
+.pill span{font-size:20px;color:#cfe0ff;border:1px solid #3a4d75;background:#ffffff0d;border-radius:999px;padding:8px 18px}
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<div id="stage"></div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const out=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const typed=(s,t,a,cps)=>s.slice(0,Math.max(0,Math.floor((t-a)*cps)));
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+const SEARCH_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const SEND='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+
+const HITS1=[
+ {n:"plumber quote - March.pdf",p:"Downloads",s:'Call-out fee £65 includes inspection of the kitchen mixer tap and replacement of the cartridge if required.',m:"quote",g:"Page 1",c:"#d93025"},
+ {n:"Home repairs.docx",p:"Documents › House",s:"Kitchen tap drips when closed. Turn off the isolation valve under the counter, take the handle off and replace the washer.",g:"Page 2",c:"#2b6cd4"},
+ {n:"Boiler service invoice.pdf",p:"Documents › House",s:"Annual boiler service £85, flue check included. Next service due March.",g:"Page 1",c:"#d93025"},
+ {n:"Flat inventory 2025.pdf",p:"Documents › House",s:"Kitchen: stainless sink with single-lever mixer, minor limescale, no visible leaks at check-in.",g:"Page 3",c:"#d93025"},
+];
+const HITS2=[
+ {n:"Flat lease 2025.pdf",p:"Documents › House",s:"Either party may end this tenancy after six months by giving two months' written notice.",m:"tenancy",g:"Page 4",c:"#d93025"},
+ {n:"Lease renewal letter.docx",p:"Documents › House",s:"We are happy to renew the lease for a further twelve months on the same terms.",g:"Page 1",c:"#2b6cd4"},
+ {n:"Deposit protection certificate.pdf",p:"Downloads",s:"Your deposit of £1,450 is protected under a government-approved scheme.",g:"Page 1",c:"#d93025"},
+];
+const PASSAGE="Call-out fee £65 includes inspection of the kitchen mixer tap and replacement of the cartridge if required. Parts: cartridge £18. Labour £45 per hour, minimum one hour.";
+
+function hitsHTML(list,count,sel){
+  return list.slice(0,count).map((h,i)=>{
+    let s=esc(h.s); if(h.m) s=s.replace(h.m,'<mark>'+h.m+'</mark>');
+    return `<div class="hit ${i===sel?'on':''}"><div class="fi" style="background:${h.c}"></div><div class="hm"><div class="t"><b>${esc(h.n)}</b><span>${esc(h.p)}</span></div><div class="s">${s}</div></div><div class="pg">${h.g}</div></div>`}).join("");
+}
+
+function spot(t,open,q,qStart,list,footL,footR,closeAt){
+  const a=out(prog(t,open,open+.22));
+  const c=closeAt?prog(t,closeAt,closeAt+.15):0;
+  const vis=a*(1-c);
+  if(vis<=0) return "";
+  const query=typed(q,t,qStart,13);
+  const count=query.length<2?0:Math.min(list.length,1+Math.floor((t-qStart-2/13)*14));
+  const qh=query?esc(query)+'<span class="caret" style="height:20px;opacity:'+(Math.floor(t*2.2)%2?1:0)+'"></span>':'<span class="caret" style="height:20px"></span><span class="ph">Find something to paste</span>';
+  const listH=count?`<div class="list">${hitsHTML(list,count,0)}</div><div class="foot"><span>${footL}</span><span>${footR}</span></div>`:"";
+  // the bar opens above the composer, bottom-anchored (no room below the caret)
+  return `<div class="spot" style="left:560px;bottom:274px;opacity:${vis};transform:translateY(${(1-a)*10}px) scale(${.97+.03*a})"><div class="sin">${SEARCH_ICON}<div>${qh}</div></div>${listH}</div>`;
+}
+
+function keys(t,at,list,label){
+  const v=prog(t,at-.35,at-.1)*(1-prog(t,at+.75,at+1));
+  if(v<=0) return "";
+  const dn=t>=at&&t<at+.45;
+  return `<div class="keys" style="opacity:${v}">${list.map(k=>`<kbd class="${dn?'dn':''}">${k}</kbd>`).join("<span>+</span>")}${label?`<span style="margin-left:10px">${label}</span>`:""}</div>`;
+}
+
+function caption(t,items){
+  for(const [a,b,html] of items){
+    if(t>=a-.3&&t<b+.3){const v=prog(t,a-.3,a)*(1-prog(t,b,b+.3));
+      return `<div class="cap" style="opacity:${v};transform:translateY(${(1-v)*8}px)">${html}</div>`}
+  }
+  return "";
+}
+
+const T_END=17.2;
+function render(t){
+  const st=document.getElementById("stage");
+  if(t>=T_END-.2){
+    const v=out(prog(t,T_END,T_END+.6));
+    st.innerHTML=`<div class="end" style="opacity:${v};transform:scale(${.97+.03*v})">
+      <div class="logo"><img src="hunch.svg">Hunch</div>
+      <h2>Your files, pasted into <span>any AI chat</span>.</h2>
+      <div class="k"><kbd>Ctrl</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>Space</kbd></div>
+      <div class="pill"><span>Free</span><span>Open source</span><span>Runs offline</span><span>Windows 10 &amp; 11</span></div>
+      <div class="meta"><span><b>hunch.ayushhh.me</b></span><span>github.com/Keystones-Lab/hunch</span></div></div>`;
+    // fade the window out underneath
+    const w=1-prog(t,T_END-.2,T_END+.2);
+    if(w<=0) return;
+  }
+
+  // composer contents over time
+  const L1="Is this plumber's quote fair? ";
+  let comp="", chip="";
+  const blink=Math.floor(t*2.2)%2?1:0;
+  const caret=`<span class="caret" style="opacity:${blink}"></span>`;
+  if(t<1.0) comp=`<span class="ph">Message</span>`;
+  else if(t<7.75){ comp=esc(typed(L1,t,1.0,22))+caret; }
+  else if(t<10.0){
+    const p=prog(t,7.75,8.05);
+    comp=esc(L1)+`<span class="pasted" style="opacity:${p};box-shadow:0 0 0 2px rgba(255,243,196,${1-prog(t,9,10)});background:rgba(255,243,196,${1-prog(t,9,10)})">${esc(PASSAGE)}</span>`+caret;
+  }
+  else if(t<10.5) comp=`<span class="ph">Message</span>`;
+  else {
+    const L2="Summarise the notice period in this lease.";
+    comp=esc(typed(L2,t,10.5,26))+caret;
+    if(t>=15.15){const p=out(prog(t,15.15,15.45));
+      chip=`<div class="chip" style="opacity:${p};transform:translateY(${(1-p)*8}px)"><div class="ic">PDF</div><div><b>Flat lease 2025.pdf</b><span>PDF · 312 KB</span></div></div><br>`;}
+  }
+  // window entrance
+  const we=out(prog(t,0,.6));
+  const msgs=`<div class="msgs"><div class="me">My kitchen tap has been dripping for weeks. A plumber sent me a quote.</div><div class="ai"><b></b><div>I can check it for you. Paste the quote and I'll go through each line.</div></div></div>`;
+  const win=`<div class="win" style="opacity:${we};transform:translateY(${(1-we)*30}px)">
+    <div class="bar"><div class="tab"><i></i>AI chat</div><div class="ctrls"><span>—</span><span>☐</span><span>✕</span></div></div>
+    <div class="addr"><div>chat.example.com</div></div>
+    <div class="chat">${msgs}</div>
+    <div class="composer">${chip}${comp}<div class="send">${SEND}</div></div></div>`;
+
+  const s1=spot(t,3.05,"plumber quote",3.6,HITS1,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",7.6);
+  const s2=spot(t,12.55,"the lease",13.05,HITS2,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",15.0);
+
+  const k=keys(t,2.75,["Ctrl","Shift","Space"],"")+keys(t,7.45,["Enter"],"pastes the passage")
+        +keys(t,12.25,["Ctrl","Shift","Space"],"")+keys(t,14.85,["Shift","Enter"],"attaches the whole file");
+
+  const cap=caption(t,[
+    [0.15,2.4,'Need something from your files in an AI chat?'],
+    [2.55,4.4,'Press <span>Ctrl + Shift + Space</span> where you type'],
+    [4.6,7.2,'Describe it. Hunch finds it <span>by meaning</span>.<small>Searches your PC, offline. Nothing is uploaded.</small>'],
+    [7.5,9.9,'<span>Enter</span> pastes the exact passage'],
+    [10.3,14.6,'Need the whole file instead?<small>Same shortcut. Then Shift + Enter.</small>'],
+    [14.8,16.9,'<span>Shift + Enter</span> attaches the file'],
+  ]);
+  const fade=t>=T_END-.2?1-prog(t,T_END-.2,T_END+.2):1;
+  st.innerHTML=(t>=T_END-.2?st.innerHTML:"")+`<div style="opacity:${fade}">${cap}${win}${s1}${s2}${k}</div>`;
+}
+window.render=render; window.DURATION=T_END+2.8;
+render(+(new URLSearchParams(location.search).get("t")||0));
+</script>
+</body></html>
