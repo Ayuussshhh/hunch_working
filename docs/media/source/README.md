@@ -3,7 +3,7 @@
 `scene.html` draws every frame of the demo from a time value (`render(t)`), so the video comes out the same each time. To render it again after a UI change:
 
 ```sh
-cp ../../../public/hunch.svg .          # the end card's logo
+cp ../../../website/src/assets/hunch.svg .   # the end card logo
 npm i puppeteer-core@23                 # drives Microsoft Edge, already on Windows
 node render.mjs "$PWD/scene.html" frames 30
 ffmpeg -framerate 30 -i frames/f%04d.png -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart hunch-paste-demo.mp4
