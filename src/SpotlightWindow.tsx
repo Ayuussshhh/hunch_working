@@ -20,8 +20,10 @@ function pastesAsText(hit: SearchHit) {
 
 export default function SpotlightWindow() {
   const [query, setQuery] = useState("");
-  /** The app Spotlight opened over, which Enter pastes into; null over Hunch. */
+  /** The app Spotlight opened over, which paste mode pastes into; null over Hunch. */
   const [target, setTarget] = useState<string | null>(null);
+  /** "paste" when opened with the paste shortcut: Enter pastes instead of opening. */
+  const [mode, setMode] = useState<"search" | "paste">("search");
   const [revision, setRevision] = useState(0);
   const { hits, searching, stale, error } = useFileSearch(query, revision);
   const [active, setActive] = useState(0);
@@ -76,8 +78,9 @@ export default function SpotlightWindow() {
     document.body.classList.add("spotlight-root");
     window.setTimeout(() => inputRef.current?.focus(), 40);
 
-    const unlisten = listen<{ target: string | null }>("spotlight-shown", (event) => {
+    const unlisten = listen<{ target: string | null; mode: "search" | "paste" }>("spotlight-shown", (event) => {
       setTarget(event.payload?.target ?? null);
+      setMode(event.payload?.mode ?? "search");
       setActive(0);
       setRevision(r => r + 1);
       setOpenError(null);
@@ -128,16 +131,15 @@ export default function SpotlightWindow() {
         event.preventDefault();
         const hit = hits[active];
         if (event.ctrlKey) void revealHit(hit);
-        else if (event.altKey) void openHit(hit);
+        else if (event.altKey || mode === "search") void openHit(hit);
         // Shift+Enter: the whole file, attached where the app takes files.
         else if (event.shiftKey) void pasteHit(hit, "file");
-        else if (target) void pasteHit(hit, pastesAsText(hit) ? "text" : "file");
-        else void openHit(hit);
+        else void pasteHit(hit, pastesAsText(hit) ? "text" : "file");
       }
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [hits, active, stale, target]);
+  }, [hits, active, stale, mode]);
 
   const selected = hits[active];
 
@@ -151,7 +153,7 @@ export default function SpotlightWindow() {
           type="search"
           value={query}
           onChange={e => { setActive(0); setOpenError(null); setQuery(e.target.value); }}
-          placeholder="Search your files"
+          placeholder={mode === "paste" ? "Find something to paste" : "Search your files"}
           aria-label="Search your files"
           autoComplete="off"
           spellCheck={false}
@@ -165,18 +167,19 @@ export default function SpotlightWindow() {
           <ul ref={resultList} className={stale ? "hit-list is-stale" : "hit-list"} aria-busy={searching}>
             {hits.map((hit, index) => (
               <ResultRow key={`${hit.path}-${hit.chunk_id}-${index}`} hit={hit} active={index === active}
-                onHover={() => setActive(index)} onSelect={() => void openHit(hit)} />
+                onHover={() => setActive(index)}
+                onSelect={() => void (mode === "paste" ? pasteHit(hit, pastesAsText(hit) ? "text" : "file") : openHit(hit))} />
             ))}
           </ul>
           <footer className="spotlight-foot">
             {openError
               ? <span className="preview-error" role="alert">{openError}</span>
-              : target
-                ? <span title={`Shift+Enter pastes the whole file. Alt+Enter opens it.${semantic.state === "ready" ? "" : " Keyword search only for now."}`}>
-                    Enter to paste {selected && !pastesAsText(selected) ? "the file" : "this passage"} into {target}
+              : mode === "paste"
+                ? <span title={`Alt+Enter opens the file. Ctrl+Enter shows it in its folder.${semantic.state === "ready" ? "" : " Keyword search only for now."}`}>
+                    Enter to {target ? "paste" : "copy"} {selected && !pastesAsText(selected) ? "the file" : "this passage"}{target ? ` into ${target}` : ""}
                   </span>
                 : <span>Enter to open{semantic.state === "ready" ? "" : " (keyword search only for now)"}</span>}
-            <span>{target ? "Shift+Enter to attach the file" : "Ctrl+Enter to show in folder"}</span>
+            <span>{mode === "paste" ? "Shift+Enter for the whole file" : "Ctrl+Enter to show in folder"}</span>
           </footer>
         </>
       ) : searched && !searching ? (

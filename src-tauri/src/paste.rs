@@ -38,6 +38,11 @@ pub fn remember_target() -> Option<String> {
     app
 }
 
+/// The name of the app remembered by [`remember_target`], if any.
+pub fn target_app() -> Option<String> {
+    TARGET.lock().ok()?.as_ref().map(|t| t.app.clone())
+}
+
 #[cfg(windows)]
 fn foreground_target() -> Option<Target> {
     use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
@@ -65,6 +70,24 @@ fn foreground_target() -> Option<Target> {
 #[cfg(not(windows))]
 fn foreground_target() -> Option<Target> {
     None
+}
+
+/// Where the user is typing in the remembered app, in screen pixels.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Spot {
+    pub left: i32,
+    pub top: i32,
+    pub right: i32,
+    pub bottom: i32,
+    /// True for the caret or the text box itself; false for the whole window.
+    pub precise: bool,
+}
+
+/// Where the user is typing in the app remembered by [`remember_target`]: the
+/// text caret, else the focused text box, else the app's window.
+pub fn typing_spot() -> Option<Spot> {
+    let window = TARGET.lock().ok()?.as_ref()?.window;
+    imp::typing_spot(window)
 }
 
 /// Whether the result was pasted into the remembered app, or only copied.
@@ -108,6 +131,90 @@ mod imp {
 
     const CF_UNICODETEXT: u32 = 13;
     const CF_HDROP: u32 = 15;
+
+    pub fn typing_spot(window: isize) -> Option<super::Spot> {
+        use windows::Win32::Foundation::{POINT, RECT};
+        use windows::Win32::Graphics::Gdi::ClientToScreen;
+        use windows::Win32::UI::WindowsAndMessaging::{
+            GetGUIThreadInfo, GetWindowRect, GetWindowThreadProcessId, GUITHREADINFO,
+        };
+        let window = HWND(window as *mut core::ffi::c_void);
+        if !unsafe { IsWindow(Some(window)).as_bool() } {
+            return None;
+        }
+        let mut pid = 0u32;
+        let thread = unsafe { GetWindowThreadProcessId(window, Some(&mut pid)) };
+
+        // 1. The text caret, which classic Windows apps (Notepad, Office) report.
+        let mut info = GUITHREADINFO {
+            cbSize: std::mem::size_of::<GUITHREADINFO>() as u32,
+            ..Default::default()
+        };
+        if unsafe { GetGUIThreadInfo(thread, &mut info) }.is_ok()
+            && !info.hwndCaret.0.is_null()
+            && info.rcCaret.bottom > info.rcCaret.top
+        {
+            let mut a = POINT { x: info.rcCaret.left, y: info.rcCaret.top };
+            let mut b = POINT { x: info.rcCaret.right, y: info.rcCaret.bottom };
+            unsafe {
+                let _ = ClientToScreen(info.hwndCaret, &mut a);
+                let _ = ClientToScreen(info.hwndCaret, &mut b);
+            }
+            return Some(super::Spot { left: a.x, top: a.y, right: b.x.max(a.x + 1), bottom: b.y, precise: true });
+        }
+
+        let mut frame = RECT::default();
+        unsafe { GetWindowRect(window, &mut frame) }.ok()?;
+
+        // 2. The focused text box, through UI Automation: browsers and Electron
+        // apps such as Claude, ChatGPT and Codex draw their own caret. It runs on
+        // its own thread with a deadline, so an app that does not answer cannot
+        // hold up the search bar.
+        let (send, receive) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = send.send(focused_element(pid));
+        });
+        if let Ok(Some(r)) = receive.recv_timeout(Duration::from_millis(350)) {
+            let frame_height = (frame.bottom - frame.top).max(1);
+            // A focused element most of the window tall is the page, not a text box.
+            if r.right > r.left && r.bottom > r.top && (r.bottom - r.top) * 10 < frame_height * 6 {
+                return Some(super::Spot { left: r.left, top: r.top, right: r.right, bottom: r.bottom, precise: true });
+            }
+        }
+
+        // 3. The app's window.
+        Some(super::Spot { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom, precise: false })
+    }
+
+    /// The screen rectangle of the focused element, if it belongs to process `pid`.
+    fn focused_element(pid: u32) -> Option<windows::Win32::Foundation::RECT> {
+        use windows::core::Interface;
+        use windows::Win32::System::Com::{
+            CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
+            COINIT_MULTITHREADED,
+        };
+        use windows::Win32::UI::Accessibility::{CUIAutomation, IUIAutomation, IUIAutomation2};
+        unsafe {
+            let initialized = CoInitializeEx(None, COINIT_MULTITHREADED).is_ok();
+            let rect = (|| {
+                let automation: IUIAutomation =
+                    CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).ok()?;
+                if let Ok(newer) = automation.cast::<IUIAutomation2>() {
+                    let _ = newer.SetConnectionTimeout(300);
+                    let _ = newer.SetTransactionTimeout(300);
+                }
+                let element = automation.GetFocusedElement().ok()?;
+                if element.CurrentProcessId().ok()? as u32 != pid {
+                    return None;
+                }
+                element.CurrentBoundingRectangle().ok()
+            })();
+            if initialized {
+                CoUninitialize();
+            }
+            rect
+        }
+    }
 
     pub fn paste(
         kind: Kind,
@@ -282,6 +389,9 @@ mod imp {
 #[cfg(not(windows))]
 mod imp {
     use super::{Kind, Outcome};
+    pub fn typing_spot(_window: isize) -> Option<super::Spot> {
+        None
+    }
     pub fn paste(
         _kind: Kind,
         _content: &str,

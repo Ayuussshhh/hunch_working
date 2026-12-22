@@ -134,11 +134,38 @@ pub(crate) fn show_spotlight(app: &tauri::AppHandle) {
     show_spotlight_only(app);
 }
 
+/// What the search bar is for: finding and opening a file, or finding
+/// something to paste into the app the user is typing in.
+#[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "lowercase")]
+enum SpotlightMode {
+    /// Ctrl+Win+Space: Enter opens the result.
+    Search,
+    /// Ctrl+Shift+Space: opens at the text box, and Enter pastes the result there.
+    Paste,
+}
+
+static SPOTLIGHT_MODE: Mutex<SpotlightMode> = Mutex::new(SpotlightMode::Search);
+/// Set when the paste bar opened above the text box: the bar's bottom edge, in
+/// screen pixels, so its results grow upward instead of covering the text box.
+static SPOTLIGHT_BOTTOM: Mutex<Option<i32>> = Mutex::new(None);
+/// The id of the registered paste shortcut, or 0 when none could be registered.
+static PASTE_SHORTCUT_ID: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+/// The registered paste shortcut, such as "ctrl+shift+space".
+static PASTE_SHORTCUT: Mutex<Option<String>> = Mutex::new(None);
+
 /// Logical width of the search bar. Its height follows its content.
 const SPOTLIGHT_WIDTH: f64 = 640.0;
 
+fn anchor_bottom(bottom: Option<i32>) {
+    if let Ok(mut slot) = SPOTLIGHT_BOTTOM.lock() {
+        *slot = bottom;
+    }
+}
+
 /// Centres the search bar near the top of the screen the pointer is on.
 fn place_spotlight(app: &tauri::AppHandle, win: &tauri::WebviewWindow) {
+    anchor_bottom(None);
     let monitor = app
         .cursor_position()
         .ok()
@@ -154,27 +181,88 @@ fn place_spotlight(app: &tauri::AppHandle, win: &tauri::WebviewWindow) {
     }
 }
 
-/// The shortcut opens the search bar, and closes it when it is already open.
-fn toggle_spotlight(app: &tauri::AppHandle) {
+/// Puts the paste bar where the user is typing: just under the text box, or
+/// just above it when it sits low on the screen, as chat boxes do. Returns
+/// false when that place is not known.
+fn place_spotlight_at_typing(app: &tauri::AppHandle, win: &tauri::WebviewWindow) -> bool {
+    let Some(spot) = paste::typing_spot() else {
+        return false;
+    };
+    let (cx, cy) = ((spot.left + spot.right) / 2, (spot.top + spot.bottom) / 2);
+    let Some(monitor) = app.monitor_from_point(cx as f64, cy as f64).ok().flatten() else {
+        return false;
+    };
+    let scale = monitor.scale_factor();
+    let area = monitor.work_area();
+    let (left, top) = (area.position.x, area.position.y);
+    let (right, bottom) = (left + area.size.width as i32, top + area.size.height as i32);
+    let px = |logical: f64| (logical * scale).round() as i32;
+    let (width, gap) = (px(SPOTLIGHT_WIDTH), px(6.0));
+
+    let x = if spot.precise {
+        spot.left
+    } else {
+        (spot.left + spot.right - width) / 2
+    };
+    let x = x.clamp(left + gap, (right - width - gap).max(left + gap));
+    if !spot.precise {
+        // Only the window is known: open over it, near its top.
+        anchor_bottom(None);
+        let y = spot.top + (spot.bottom - spot.top) / 5;
+        let _ = win.set_position(tauri::PhysicalPosition::new(x, y.max(top)));
+        return true;
+    }
+    // Room for the bar with a few results under the text box?
+    if spot.bottom + gap + px(320.0) <= bottom {
+        anchor_bottom(None);
+        let _ = win.set_position(tauri::PhysicalPosition::new(x, spot.bottom + gap));
+    } else {
+        let anchor = (spot.top - gap).max(top + px(56.0));
+        anchor_bottom(Some(anchor));
+        let height = win.outer_size().map(|s| s.height as i32).unwrap_or(px(56.0));
+        let _ = win.set_position(tauri::PhysicalPosition::new(x, anchor - height));
+    }
+    true
+}
+
+/// A shortcut opens the search bar in its mode, and closes it when it is
+/// already open in that mode.
+fn toggle_spotlight(app: &tauri::AppHandle, mode: SpotlightMode) {
     let open = app
         .get_webview_window("spotlight")
         .is_some_and(|win| win.is_visible().unwrap_or(false));
-    if open {
+    let same = SPOTLIGHT_MODE.lock().is_ok_and(|m| *m == mode);
+    if open && same {
         hide_spotlight_window(app);
     } else {
-        show_spotlight_only(app);
+        show_spotlight_mode(app, mode);
     }
 }
 
 fn show_spotlight_only(app: &tauri::AppHandle) {
+    show_spotlight_mode(app, SpotlightMode::Search);
+}
+
+fn show_spotlight_mode(app: &tauri::AppHandle, mode: SpotlightMode) {
     // Wispr-style: only the overlay window — do NOT raise the main dashboard.
     if let Some(win) = app.get_webview_window("spotlight") {
-        // The app the user was typing in, so a result can be pasted back into it.
-        let target = paste::remember_target();
-        place_spotlight(app, &win);
+        let already_open = win.is_visible().unwrap_or(false);
+        // The app the user was typing in, so a result can be pasted back into
+        // it. When switching modes the bar is in front, so keep the one we had.
+        let target = if already_open {
+            paste::target_app()
+        } else {
+            paste::remember_target()
+        };
+        if let Ok(mut current) = SPOTLIGHT_MODE.lock() {
+            *current = mode;
+        }
+        if mode == SpotlightMode::Search || !place_spotlight_at_typing(app, &win) {
+            place_spotlight(app, &win);
+        }
         let _ = win.show();
         let _ = win.set_focus();
-        let _ = win.emit("spotlight-shown", SpotlightShown { target });
+        let _ = win.emit("spotlight-shown", SpotlightShown { target, mode });
     }
 }
 
@@ -182,6 +270,7 @@ fn show_spotlight_only(app: &tauri::AppHandle) {
 struct SpotlightShown {
     /// The app a result pastes into, or none when Spotlight opened over Hunch.
     target: Option<String>,
+    mode: SpotlightMode,
 }
 
 /// Paste a search result into the app that was in front when Spotlight opened:
@@ -553,7 +642,17 @@ fn open_spotlight_window(app: tauri::AppHandle) {
 #[tauri::command]
 fn resize_spotlight(app: tauri::AppHandle, height: f64) {
     if let Some(win) = app.get_webview_window("spotlight") {
-        let _ = win.set_size(tauri::LogicalSize::new(SPOTLIGHT_WIDTH, height.clamp(48.0, 520.0)));
+        let height = height.clamp(48.0, 520.0);
+        let _ = win.set_size(tauri::LogicalSize::new(SPOTLIGHT_WIDTH, height));
+        // Opened above a text box: keep the bottom edge still, so results grow
+        // upward instead of covering what the user is typing.
+        let bottom = SPOTLIGHT_BOTTOM.lock().ok().and_then(|b| *b);
+        if let (Some(bottom), Ok(position), Ok(scale)) =
+            (bottom, win.outer_position(), win.scale_factor())
+        {
+            let top = bottom - (height * scale).round() as i32;
+            let _ = win.set_position(tauri::PhysicalPosition::new(position.x, top));
+        }
     }
 }
 
@@ -679,6 +778,8 @@ struct AppInfo {
     version: String,
     /// Keys of the registered Spotlight shortcut, such as ["Ctrl", "Win", "Space"].
     shortcut: Option<Vec<String>>,
+    /// Keys of the registered paste shortcut, such as ["Ctrl", "Shift", "Space"].
+    paste_shortcut: Option<Vec<String>>,
     autostart: bool,
     /// Whether the AI model is downloaded.
     ai_installed: bool,
@@ -686,7 +787,7 @@ struct AppInfo {
 
 #[tauri::command]
 fn app_info(app: tauri::AppHandle, shortcut: State<'_, SpotlightShortcut>) -> AppInfo {
-    let keys = shortcut.0.lock().ok().and_then(|s| s.clone()).map(|s| {
+    let keys = |s: String| -> Vec<String> {
         s.split('+')
             .map(|key| match key {
                 "ctrl" => "Ctrl".to_string(),
@@ -697,10 +798,11 @@ fn app_info(app: tauri::AppHandle, shortcut: State<'_, SpotlightShortcut>) -> Ap
                 other => other.to_uppercase(),
             })
             .collect()
-    });
+    };
     AppInfo {
         version: app.package_info().version.to_string(),
-        shortcut: keys,
+        shortcut: shortcut.0.lock().ok().and_then(|s| s.clone()).map(keys),
+        paste_shortcut: PASTE_SHORTCUT.lock().ok().and_then(|s| s.clone()).map(keys),
         autostart: autostart_enabled(),
         ai_installed: embeddings::installed(),
     }
@@ -820,20 +922,20 @@ pub fn run() {
                 // when a hotkey is already taken by Windows / another app).
                 app.handle().plugin(
                     Builder::new()
-                        .with_handler(|app, _shortcut, event| {
+                        .with_handler(|app, shortcut, event| {
                             if event.state == ShortcutState::Pressed {
-                                toggle_spotlight(app);
+                                let paste = shortcut.id() == PASTE_SHORTCUT_ID.load(Ordering::SeqCst);
+                                toggle_spotlight(
+                                    app,
+                                    if paste { SpotlightMode::Paste } else { SpotlightMode::Search },
+                                );
                             }
                         })
                         .build(),
                 )?;
 
                 // Prefer Wispr-like Ctrl+Win+Space; fall back if already registered.
-                let candidates = [
-                    "ctrl+super+space",
-                    "ctrl+shift+space",
-                    "alt+space",
-                ];
+                let candidates = ["ctrl+super+space", "alt+space"];
                 let mut registered_any = false;
                 for shortcut in candidates {
                     match app.global_shortcut().register(shortcut) {
@@ -854,6 +956,25 @@ pub fn run() {
                     eprintln!(
                         "No global Spotlight shortcut could be registered. Use the Spotlight button in Hunch."
                     );
+                }
+
+                // The paste shortcut: press it while typing in any app, find
+                // something, and Enter pastes it there.
+                for shortcut in ["ctrl+shift+space", "ctrl+alt+space"] {
+                    let Ok(parsed) = shortcut.parse::<tauri_plugin_global_shortcut::Shortcut>() else {
+                        continue;
+                    };
+                    match app.global_shortcut().register(parsed) {
+                        Ok(()) => {
+                            println!("Paste shortcut registered: {shortcut}");
+                            PASTE_SHORTCUT_ID.store(parsed.id(), Ordering::SeqCst);
+                            if let Ok(mut current) = PASTE_SHORTCUT.lock() {
+                                *current = Some(shortcut.to_string());
+                            }
+                            break;
+                        }
+                        Err(err) => eprintln!("Paste shortcut skipped ({shortcut}): {err}"),
+                    }
                 }
             }
 

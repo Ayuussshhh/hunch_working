@@ -42,6 +42,7 @@ export default function Onboarding(props: Props) {
   const [autostart, setAutostartChoice] = useState(true);
   const [triedShortcut, setTriedShortcut] = useState(false);
   const shortcut = info?.shortcut ?? null;
+  const pasteShortcut = info?.paste_shortcut ?? null;
 
   useEffect(() => {
     if (step !== 3) return;
@@ -147,6 +148,11 @@ export default function Onboarding(props: Props) {
                     ? "Type what you remember, use the arrow keys to pick a result, and press Enter to open it. Esc closes the search."
                     : "Try it now. The search bar opens on top of whatever you are doing, even when Hunch is minimized."}
                 </p>
+                {pasteShortcut ? (
+                  <p className="onboarding-lead">
+                    Typing in ChatGPT, Claude or an email? Press <Keys keys={pasteShortcut} /> there instead, find what you need, and Enter pastes it where you were typing.
+                  </p>
+                ) : null}
               </>
             ) : (
               <p className="onboarding-lead">
