@@ -96,7 +96,7 @@ Try one of these (Hunch uses the first one that works on your PC):
 - **Ctrl + Shift + Space**
 - **Alt + Space**
 
-Press **Enter** to open a result or **Ctrl+Enter** to show it in its folder. **Esc**, or clicking anywhere else, closes Spotlight. If no shortcut registers, choose **Search** in the tray menu.
+Open Spotlight while you are typing in another app, such as a chat with an AI, and **Enter** pastes the selected passage there. **Shift+Enter** pastes the whole file instead, so apps that take files attach it. Your clipboard is put back afterwards if it held text. **Alt+Enter** opens a result and **Ctrl+Enter** shows it in its folder. Opened over Hunch itself, **Enter** opens the result. **Esc**, or clicking anywhere else, closes Spotlight. If no shortcut registers, choose **Search** in the tray menu.
 
 ---
 

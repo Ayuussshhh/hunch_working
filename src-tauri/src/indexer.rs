@@ -1346,6 +1346,17 @@ fn ranked_hits(
     Ok(hits)
 }
 
+/// The whole text of one passage, for pasting it somewhere.
+pub fn passage_text(conn: &Connection, chunk_id: i64) -> Result<String, String> {
+    conn.query_row("SELECT content FROM chunks WHERE id = ?1", [chunk_id], |r| {
+        r.get::<_, String>(0)
+    })
+    .optional()
+    .map_err(|e| e.to_string())?
+    .map(|text| text.trim().to_string())
+    .ok_or_else(|| "That passage is no longer in the index. Search again.".to_string())
+}
+
 pub fn file_preview(
     conn: &Connection,
     chunk_id: Option<i64>,
