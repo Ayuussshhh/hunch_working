@@ -9,7 +9,8 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 ## [1.1.6] - 2026-12-22
 
 ### Added
-- **Paste from your files into any app.** Press the search shortcut while you type in Claude, ChatGPT, Codex, an email or a document, describe what you need, and press **Enter**: the matching passage is pasted where you were typing. **Shift+Enter** pastes the whole file, so chat apps and email attach it. **Alt+Enter** opens the file. Your clipboard is put back afterwards if it held text.
+- **Paste from your files into any app.** While you type in Claude, ChatGPT, Codex, an email or a document, press **Ctrl + Shift + Space**. A small search bar opens right at the text box. Describe what you need and press **Enter**: the matching passage is pasted where you were typing. **Shift+Enter** pastes the whole file, so chat apps and email attach it. **Alt+Enter** opens the file. Your clipboard is put back afterwards if it held text.
+- **Ctrl + Win + Space** stays the search shortcut, and no longer falls back to Ctrl + Shift + Space.
 - **A new look, with light and dark themes.** Search is now the home screen, with Library, Activity and System beside it. Hunch uses Windows' own font and follows the theme Windows is set to.
 - **A small search bar.** Spotlight is now just a search box that grows to fit its results. It opens near the top of the screen you are using, and closes when you click away or press the shortcut again. Ctrl+Enter shows a result in its folder.
 - **Search inside spreadsheets.** Sheet names and cell values in Excel (.xlsx, .xls) and OpenDocument (.ods) files are searchable. Results show the sheet and rows, and the preview shows them as a table.
