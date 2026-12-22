@@ -3,6 +3,7 @@ mod activity;
 mod database;
 mod embeddings;
 mod indexer;
+mod paste;
 mod settings;
 mod tray;
 mod watcher;
@@ -168,11 +169,54 @@ fn toggle_spotlight(app: &tauri::AppHandle) {
 fn show_spotlight_only(app: &tauri::AppHandle) {
     // Wispr-style: only the overlay window — do NOT raise the main dashboard.
     if let Some(win) = app.get_webview_window("spotlight") {
+        // The app the user was typing in, so a result can be pasted back into it.
+        let target = paste::remember_target();
         place_spotlight(app, &win);
         let _ = win.show();
         let _ = win.set_focus();
-        let _ = win.emit("spotlight-shown", ());
+        let _ = win.emit("spotlight-shown", SpotlightShown { target });
     }
+}
+
+#[derive(Serialize, Clone)]
+struct SpotlightShown {
+    /// The app a result pastes into, or none when Spotlight opened over Hunch.
+    target: Option<String>,
+}
+
+/// Paste a search result into the app that was in front when Spotlight opened:
+/// the passage `chunk_id` as text, or the file at `path` as an attachment. Only
+/// copies it when there is no such app.
+#[tauri::command]
+async fn paste_hit(
+    app: tauri::AppHandle,
+    kind: paste::Kind,
+    chunk_id: Option<i64>,
+    path: String,
+) -> Result<paste::Outcome, String> {
+    let content = match (kind, chunk_id) {
+        (paste::Kind::Text, Some(id)) => {
+            let path = database_path(&app);
+            tauri::async_runtime::spawn_blocking(move || {
+                let conn = database::open_connection(&path).map_err(|e| e.to_string())?;
+                indexer::passage_text(&conn, id)
+            })
+            .await
+            .map_err(|e| e.to_string())??
+        }
+        (paste::Kind::Text, None) => path,
+        (paste::Kind::File, _) => {
+            if !std::path::Path::new(&path).is_file() {
+                return Err("That file was moved or deleted.".into());
+            }
+            path
+        }
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        paste::paste(kind, &content, || hide_spotlight_window(&app))
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 fn hide_spotlight_window(app: &tauri::AppHandle) {
@@ -842,6 +886,7 @@ pub fn run() {
             open_path,
             open_spotlight_window,
             hide_spotlight,
+            paste_hit,
             resize_spotlight,
             semantic_status,
             start_semantic,

@@ -7,11 +7,21 @@ import "./App.css";
 import { useFileSearch, type SearchHit } from "./useFileSearch";
 import { Icon } from "./icons";
 import { ResultRow } from "./Preview";
+import { fileKind } from "./fileKind";
 import { useSemanticStatus } from "./useSemanticStatus";
 
 /** The search bar: only an input until there is something to show, then a short list under it. */
+/** A result pastes as its passage's text, unless it is a whole file: a filename
+ * match, or a picture, recording or video, whose "passage" is only its name. */
+function pastesAsText(hit: SearchHit) {
+  const kind = fileKind(hit.file_type);
+  return hit.chunk_id != null && kind !== "image" && kind !== "audio" && kind !== "video";
+}
+
 export default function SpotlightWindow() {
   const [query, setQuery] = useState("");
+  /** The app Spotlight opened over, which Enter pastes into; null over Hunch. */
+  const [target, setTarget] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const { hits, searching, stale, error } = useFileSearch(query, revision);
   const [active, setActive] = useState(0);
@@ -51,12 +61,23 @@ export default function SpotlightWindow() {
     }
   }
 
+  async function pasteHit(hit: SearchHit, kind: "text" | "file") {
+    setOpenError(null);
+    try {
+      await invoke("paste_hit", { kind, chunkId: hit.chunk_id, path: hit.path });
+    } catch (error) {
+      console.error(error);
+      setOpenError(String(error));
+    }
+  }
+
   useEffect(() => {
     document.documentElement.classList.add("spotlight-root");
     document.body.classList.add("spotlight-root");
     window.setTimeout(() => inputRef.current?.focus(), 40);
 
-    const unlisten = listen("spotlight-shown", () => {
+    const unlisten = listen<{ target: string | null }>("spotlight-shown", (event) => {
+      setTarget(event.payload?.target ?? null);
       setActive(0);
       setRevision(r => r + 1);
       setOpenError(null);
@@ -105,12 +126,20 @@ export default function SpotlightWindow() {
       }
       if (event.key === "Enter" && !event.isComposing && hits[active] && !stale) {
         event.preventDefault();
-        void (event.ctrlKey ? revealHit(hits[active]) : openHit(hits[active]));
+        const hit = hits[active];
+        if (event.ctrlKey) void revealHit(hit);
+        else if (event.altKey) void openHit(hit);
+        // Shift+Enter: the whole file, attached where the app takes files.
+        else if (event.shiftKey) void pasteHit(hit, "file");
+        else if (target) void pasteHit(hit, pastesAsText(hit) ? "text" : "file");
+        else void openHit(hit);
       }
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [hits, active, stale]);
+  }, [hits, active, stale, target]);
+
+  const selected = hits[active];
 
   const searched = query.trim() !== "";
   return (
@@ -142,8 +171,12 @@ export default function SpotlightWindow() {
           <footer className="spotlight-foot">
             {openError
               ? <span className="preview-error" role="alert">{openError}</span>
-              : <span>Enter to open{semantic.state === "ready" ? "" : " (keyword search only for now)"}</span>}
-            <span>Ctrl+Enter to show in folder</span>
+              : target
+                ? <span title={`Shift+Enter pastes the whole file. Alt+Enter opens it.${semantic.state === "ready" ? "" : " Keyword search only for now."}`}>
+                    Enter to paste {selected && !pastesAsText(selected) ? "the file" : "this passage"} into {target}
+                  </span>
+                : <span>Enter to open{semantic.state === "ready" ? "" : " (keyword search only for now)"}</span>}
+            <span>{target ? "Shift+Enter to attach the file" : "Ctrl+Enter to show in folder"}</span>
           </footer>
         </>
       ) : searched && !searching ? (
