@@ -21,7 +21,7 @@ Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 - Folders: the user picks which folders and drives are searched, and can skip folders by name (such as node_modules) or by path.
 - Runs in the Windows notification area (tray), can start at sign-in, and indexing can be paused.
 - Opens from any app with the shortcut Ctrl+Win+Space.
-- Paste into any app: opened while the user types in another app (ChatGPT, Claude, Codex, email, Word), Enter pastes the matching passage there and Shift+Enter pastes the whole file so the app attaches it. The clipboard is restored afterwards if it held text. Guide: {{SITE_URL}}/paste-files-into-chatgpt-claude-windows
+- Paste into any app: pressing Ctrl+Shift+Space while typing in another app (ChatGPT, Claude, Codex, email, Word) opens a small search bar at the text box; Enter pastes the matching passage there and Shift+Enter pastes the whole file so the app attaches it. The clipboard is restored afterwards if it held text. Guide: {{SITE_URL}}/paste-files-into-chatgpt-claude-windows
 - Spreadsheets: reads sheet names and saved cell values in visible worksheets and reports the sheet and rows that matched. Formulas are not searched or recalculated; hidden sheets are skipped.
 - Recordings: matched by the first 30 seconds of audio. Hunch does not produce transcripts.
 - File types: PDF, DOCX, PPTX, XLSX, XLS, ODS, TXT, MD, HTML, CSV, JSON, SQL, source code, JPG, PNG, WEBP, BMP, MP3, WAV, FLAC, OGG, M4A, MP4, MOV, MKV.
