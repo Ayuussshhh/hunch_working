@@ -75,6 +75,19 @@
   ]
 }
   </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Paste your files into any AI chat with Hunch",
+  "description": "In an AI chat, press Ctrl+Shift+Space, describe a file, and press Enter to paste the matching passage, or Shift+Enter to attach the whole file. Hunch searches your Windows PC offline.",
+  "thumbnailUrl": "{{SITE_URL}}/assets/video/hunch-paste-demo-poster.jpg",
+  "contentUrl": "{{SITE_URL}}/assets/video/hunch-paste-demo.mp4",
+  "uploadDate": "2026-12-22",
+  "duration": "PT20S",
+  "embedUrl": "{{SITE_URL}}/paste-into-ai#demo-video"
+}
+  </script>
 </head>
 <body>
   {{NAV}}
@@ -87,8 +100,17 @@
       <div class="cta-row">
         <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
         {{STORE_BUTTON}}
-        <a class="button button-secondary" href="/#demo" data-track="demo_click">Watch the demo</a>
+        <a class="button button-secondary" href="#demo-video" data-track="demo_click">Watch the demo</a>
       </div>
+
+      <figure class="shot" id="demo-video">
+        <video autoplay muted loop playsinline preload="metadata" poster="/assets/video/hunch-paste-demo-poster.jpg" width="1920" height="1080"
+          aria-label="In an AI chat, Ctrl+Shift+Space opens Hunch. Typing plumber quote finds the quote PDF and Enter pastes its passage into the message. Then Shift+Enter attaches a whole lease PDF.">
+          <source src="/assets/video/hunch-paste-demo.mp4" type="video/mp4">
+          <a href="/assets/video/hunch-paste-demo.mp4">Download the demo video (MP4)</a>
+        </video>
+        <figcaption>20 seconds, no sound: Enter pastes the passage, Shift + Enter attaches the file.</figcaption>
+      </figure>
 
       <h2>The old way and the new way</h2>
       <div class="table-scroll">
