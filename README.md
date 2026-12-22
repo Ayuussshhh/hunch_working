@@ -90,15 +90,13 @@ Closing the dashboard keeps Hunch in the notification area, so Spotlight and the
 4. Type a phrase you remember → pick a result → **Open** the file
 5. Open **Library**, **Activity** or **System** in the sidebar when you want more context
 
-### Spotlight shortcut
+### Shortcuts
 
-Try one of these (Hunch uses the first one that works on your PC):
+**Search: Ctrl + Windows + Space** (or **Alt + Space** if another app took it). A search bar opens over whatever you are doing. **Enter** opens a result and **Ctrl+Enter** shows it in its folder.
 
-- **Ctrl + Windows + Space**
-- **Ctrl + Shift + Space**
-- **Alt + Space**
+**Paste: Ctrl + Shift + Space** (or **Ctrl + Alt + Space**). Press it while you type in any app, such as ChatGPT, Claude, Codex or an email. A small search bar opens right at the text box. Find what you need and press **Enter**: the passage is pasted where you were typing. **Shift+Enter** pastes the whole file instead, so apps that take files attach it, and **Alt+Enter** opens it. Your clipboard is put back afterwards if it held text.
 
-Open Spotlight while you are typing in another app, such as a chat with an AI, and **Enter** pastes the selected passage there. **Shift+Enter** pastes the whole file instead, so apps that take files attach it. Your clipboard is put back afterwards if it held text. **Alt+Enter** opens a result and **Ctrl+Enter** shows it in its folder. Opened over Hunch itself, **Enter** opens the result. **Esc**, or clicking anywhere else, closes Spotlight. If no shortcut registers, choose **Search** in the tray menu.
+**Esc**, or clicking anywhere else, closes the bar. If no shortcut registers, choose **Search** in the tray menu.
 
 ---
 

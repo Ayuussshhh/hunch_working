@@ -5,6 +5,8 @@ export interface AppInfo {
   version: string;
   /** Keys of the registered Spotlight shortcut, such as ["Ctrl", "Win", "Space"]. */
   shortcut: string[] | null;
+  /** Keys of the registered paste shortcut, such as ["Ctrl", "Shift", "Space"]. */
+  paste_shortcut: string[] | null;
   autostart: boolean;
   ai_installed: boolean;
 }
