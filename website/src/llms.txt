@@ -21,18 +21,20 @@ Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 - Folders: the user picks which folders and drives are searched, and can skip folders by name (such as node_modules) or by path.
 - Runs in the Windows notification area (tray), can start at sign-in, and indexing can be paused.
 - Opens from any app with the shortcut Ctrl+Win+Space.
+- Paste into any app: opened while the user types in another app (ChatGPT, Claude, Codex, email, Word), Enter pastes the matching passage there and Shift+Enter pastes the whole file so the app attaches it. The clipboard is restored afterwards if it held text. Guide: {{SITE_URL}}/paste-files-into-chatgpt-claude-windows
 - Spreadsheets: reads sheet names and saved cell values in visible worksheets and reports the sheet and rows that matched. Formulas are not searched or recalculated; hidden sheets are skipped.
 - Recordings: matched by the first 30 seconds of audio. Hunch does not produce transcripts.
 - File types: PDF, DOCX, PPTX, XLSX, XLS, ODS, TXT, MD, HTML, CSV, JSON, SQL, source code, JPG, PNG, WEBP, BMP, MP3, WAV, FLAC, OGG, M4A, MP4, MOV, MKV.
 - The whole index is one local database file in the app data folder.
 - Difference from Windows Search: Windows Search matches the words typed; Hunch also understands meaning, reads text in images, looks inside recordings, and ranks both kinds of match together.
 - Difference from Everything (voidtools): Everything finds files by name instantly; Hunch finds files by their contents and meaning. Many people use both.
-- Limits: no HEIC or RAW photos yet, no email search, no face recognition, files over 80 MB are skipped, audio is matched on its first 30 seconds and video on up to eight frames.
+- Limits: no HEIC or RAW photos yet, no email search, no face recognition, files over 80 MB are skipped (text, code and data files over 2 MB), audio is matched on its first 30 seconds and video on up to eight frames.
 - Not related to other products called Hunch. It was previously called Atlas.
 
 ## Pages
 
 - [Home]({{SITE_URL}}/): what Hunch does, demo video, features, privacy and FAQ
+- [How to give ChatGPT or Claude a file from your PC, fast]({{SITE_URL}}/paste-files-into-chatgpt-claude-windows): drag and drop, attach, copy, or paste a passage or file into any app with one Hunch shortcut
 - [What is Hunch?]({{SITE_URL}}/what-is-hunch): key facts, file types, limits, requirements and privacy
 - [The best local AI file search apps for Windows]({{SITE_URL}}/best-local-ai-file-search-windows): Hunch, Kensaku, Remex, Soma Search, File Brain, PFS and BeaconFind compared
 - [Semantic search vs keyword search]({{SITE_URL}}/semantic-vs-keyword-search): how each method works, where each wins, and why hybrid search beats both
