@@ -121,9 +121,8 @@ mod imp {
         GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE,
     };
     use windows::Win32::UI::Input::KeyboardAndMouse::{
-        GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT,
-        KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VIRTUAL_KEY, VK_CONTROL, VK_LWIN, VK_MENU,
-        VK_RWIN, VK_SHIFT, VK_V,
+        GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS,
+        KEYEVENTF_KEYUP, VIRTUAL_KEY, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_V,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
         IsIconic, IsWindow, SetForegroundWindow, ShowWindow, SW_RESTORE,
@@ -154,13 +153,25 @@ mod imp {
             && !info.hwndCaret.0.is_null()
             && info.rcCaret.bottom > info.rcCaret.top
         {
-            let mut a = POINT { x: info.rcCaret.left, y: info.rcCaret.top };
-            let mut b = POINT { x: info.rcCaret.right, y: info.rcCaret.bottom };
+            let mut a = POINT {
+                x: info.rcCaret.left,
+                y: info.rcCaret.top,
+            };
+            let mut b = POINT {
+                x: info.rcCaret.right,
+                y: info.rcCaret.bottom,
+            };
             unsafe {
                 let _ = ClientToScreen(info.hwndCaret, &mut a);
                 let _ = ClientToScreen(info.hwndCaret, &mut b);
             }
-            return Some(super::Spot { left: a.x, top: a.y, right: b.x.max(a.x + 1), bottom: b.y, precise: true });
+            return Some(super::Spot {
+                left: a.x,
+                top: a.y,
+                right: b.x.max(a.x + 1),
+                bottom: b.y,
+                precise: true,
+            });
         }
 
         let mut frame = RECT::default();
@@ -178,12 +189,24 @@ mod imp {
             let frame_height = (frame.bottom - frame.top).max(1);
             // A focused element most of the window tall is the page, not a text box.
             if r.right > r.left && r.bottom > r.top && (r.bottom - r.top) * 10 < frame_height * 6 {
-                return Some(super::Spot { left: r.left, top: r.top, right: r.right, bottom: r.bottom, precise: true });
+                return Some(super::Spot {
+                    left: r.left,
+                    top: r.top,
+                    right: r.right,
+                    bottom: r.bottom,
+                    precise: true,
+                });
             }
         }
 
         // 3. The app's window.
-        Some(super::Spot { left: frame.left, top: frame.top, right: frame.right, bottom: frame.bottom, precise: false })
+        Some(super::Spot {
+            left: frame.left,
+            top: frame.top,
+            right: frame.right,
+            bottom: frame.bottom,
+            precise: false,
+        })
     }
 
     /// The screen rectangle of the focused element, if it belongs to process `pid`.
@@ -276,7 +299,11 @@ mod imp {
                 ki: KEYBDINPUT {
                     wVk: vk,
                     wScan: 0,
-                    dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) },
+                    dwFlags: if up {
+                        KEYEVENTF_KEYUP
+                    } else {
+                        KEYBD_EVENT_FLAGS(0)
+                    },
                     time: 0,
                     dwExtraInfo: 0,
                 },
@@ -372,8 +399,7 @@ mod imp {
                     bytes.extend(1u32.to_le_bytes());
                     bytes.extend(utf16z(content));
                     bytes.extend([0u8, 0]);
-                    SetClipboardData(CF_HDROP, Some(global(&bytes)?))
-                        .map_err(|e| e.to_string())?;
+                    SetClipboardData(CF_HDROP, Some(global(&bytes)?)).map_err(|e| e.to_string())?;
                     // Copy, not move, for apps that paste files into folders.
                     let effect = RegisterClipboardFormatW(w!("Preferred DropEffect"));
                     if effect != 0 {

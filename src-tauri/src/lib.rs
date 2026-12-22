@@ -219,7 +219,10 @@ fn place_spotlight_at_typing(app: &tauri::AppHandle, win: &tauri::WebviewWindow)
     } else {
         let anchor = (spot.top - gap).max(top + px(56.0));
         anchor_bottom(Some(anchor));
-        let height = win.outer_size().map(|s| s.height as i32).unwrap_or(px(56.0));
+        let height = win
+            .outer_size()
+            .map(|s| s.height as i32)
+            .unwrap_or(px(56.0));
         let _ = win.set_position(tauri::PhysicalPosition::new(x, anchor - height));
     }
     true

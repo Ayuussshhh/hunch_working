@@ -63,8 +63,8 @@ fn wait_if_paused(mut on_pause: impl FnMut()) {
 const INDEXABLE_EXTENSIONS: &[&str] = &[
     "txt", "md", "markdown", "rs", "ts", "tsx", "js", "jsx", "py", "css", "html", "htm", "json",
     "toml", "yaml", "yml", "csv", "log", "ini", "cfg", "conf", "xml", "sql", "sh", "bat", "ps1",
-    "c", "cpp", "h", "hpp", "java", "go", "rb", "php", "r", "tex", "pdf", "docx", "pptx",
-    "xlsx", "xls", "ods",
+    "c", "cpp", "h", "hpp", "java", "go", "rb", "php", "r", "tex", "pdf", "docx", "pptx", "xlsx",
+    "xls", "ods",
 ];
 
 #[derive(Debug, Serialize, Clone)]
@@ -221,8 +221,11 @@ fn wanted_file(path: &Path) -> bool {
     }
     if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
         // Office keeps "~$name.docx" lock files next to open documents.
-        if name.eq_ignore_ascii_case("__init__.py") || name.eq_ignore_ascii_case(".DS_Store")
-            || name.starts_with("~$") || name.starts_with(".~lock.") {
+        if name.eq_ignore_ascii_case("__init__.py")
+            || name.eq_ignore_ascii_case(".DS_Store")
+            || name.starts_with("~$")
+            || name.starts_with(".~lock.")
+        {
             return false;
         }
     }
@@ -243,7 +246,10 @@ fn is_plain_text(path: &Path) -> bool {
         .unwrap_or_default()
         .to_ascii_lowercase();
     media_kind(&ext).is_none()
-        && !matches!(ext.as_str(), "pdf" | "docx" | "pptx" | "xlsx" | "xls" | "ods")
+        && !matches!(
+            ext.as_str(),
+            "pdf" | "docx" | "pptx" | "xlsx" | "xls" | "ods"
+        )
 }
 
 fn collect_files(
@@ -391,7 +397,11 @@ fn ocr_enabled() -> bool {
 }
 
 fn page_chunk(page: i64, content: String) -> TextChunk {
-    TextChunk { content, page_number: Some(page), ..TextChunk::default() }
+    TextChunk {
+        content,
+        page_number: Some(page),
+        ..TextChunk::default()
+    }
 }
 
 /// Text of a PDF: its own text layer, and for scanned pages, what Windows OCR reads.
@@ -998,7 +1008,10 @@ fn index_document_content(
         } else {
             None
         };
-        let chunk = TextChunk { content: format!("{} ({kind})", doc.name), ..TextChunk::default() };
+        let chunk = TextChunk {
+            content: format!("{} ({kind})", doc.name),
+            ..TextChunk::default()
+        };
         passages.push((chunk.clone(), chunk.content, bytes));
         // Words in screenshots, scans and photos of documents.
         if kind == "image" && ocr_enabled() {
@@ -1006,7 +1019,10 @@ fn index_document_content(
                 .and_then(|image| crate::winmedia::ocr_image(&image))
             {
                 if text.split_whitespace().count() >= 3 {
-                    text_chunks.push(TextChunk { content: text, ..TextChunk::default() });
+                    text_chunks.push(TextChunk {
+                        content: text,
+                        ..TextChunk::default()
+                    });
                 }
             }
         }
@@ -1161,7 +1177,11 @@ fn hit_location(
 /// Photos, recordings and videos have no page or line. Say what kind of match it
 /// was instead, and replace the "name (image)" placeholder that stands in for
 /// their content. Returns (location, snippet), or None for other files.
-fn media_labels(file_type: &str, name: &str, content: &str) -> Option<(&'static str, Option<&'static str>)> {
+fn media_labels(
+    file_type: &str,
+    name: &str,
+    content: &str,
+) -> Option<(&'static str, Option<&'static str>)> {
     let kind = media_kind(file_type)?;
     if content != format!("{name} ({kind})") {
         return Some(("Text in image", None));
@@ -1321,7 +1341,9 @@ fn ranked_hits(
                 Ok(SearchHit {
                     chunk_id: Some(id),
                     path: r.get(0)?,
-                    snippet: media.and_then(|(_, text)| text).map_or(content, str::to_string),
+                    snippet: media
+                        .and_then(|(_, text)| text)
+                        .map_or(content, str::to_string),
                     name,
                     file_type,
                     line_start: start,
@@ -1330,7 +1352,13 @@ fn ranked_hits(
                     slide_number: slide,
                     location: match media {
                         Some((location, _)) => location.into(),
-                        None => hit_location(page, slide, start, end, r.get::<_, Option<String>>(8)?.as_deref()),
+                        None => hit_location(
+                            page,
+                            slide,
+                            start,
+                            end,
+                            r.get::<_, Option<String>>(8)?.as_deref(),
+                        ),
                     },
                 })
             })
@@ -1348,9 +1376,11 @@ fn ranked_hits(
 
 /// The whole text of one passage, for pasting it somewhere.
 pub fn passage_text(conn: &Connection, chunk_id: i64) -> Result<String, String> {
-    conn.query_row("SELECT content FROM chunks WHERE id = ?1", [chunk_id], |r| {
-        r.get::<_, String>(0)
-    })
+    conn.query_row(
+        "SELECT content FROM chunks WHERE id = ?1",
+        [chunk_id],
+        |r| r.get::<_, String>(0),
+    )
     .optional()
     .map_err(|e| e.to_string())?
     .map(|text| text.trim().to_string())
@@ -1386,16 +1416,27 @@ pub fn file_preview(
         |row| Ok((row.get(0)?, row.get(1)?)),
     ).optional().map_err(|e| e.to_string())?;
     let (content, sheet) = passage.unwrap_or_else(|| {
-        ("This passage is no longer indexed. Search again or open the file.".into(), None)
+        (
+            "This passage is no longer indexed. Search again or open the file.".into(),
+            None,
+        )
     });
     let media = media_labels(&file_type, &name, &content);
-    let content = media.and_then(|(_, text)| text).map_or(content, str::to_string);
+    let content = media
+        .and_then(|(_, text)| text)
+        .map_or(content, str::to_string);
     let location = if let Some((location, _)) = media {
         location.into()
     } else if filename_hit {
         "File".into()
     } else {
-        hit_location(page_number, slide_number, line_start, line_end, sheet.as_deref())
+        hit_location(
+            page_number,
+            slide_number,
+            line_start,
+            line_end,
+            sheet.as_deref(),
+        )
     };
     let image = image_preview(path, &file_type);
     Ok(FilePreview {
@@ -1771,8 +1812,16 @@ mod preview_tests {
             super::media_labels("jpg", "IMG_1.jpg", "IMG_1.jpg (image)"),
             Some(("Photo", Some("Matched by what is in the picture")))
         );
-        assert_eq!(super::media_labels("png", "a.png", "TOTAL 17.82"), Some(("Text in image", None)));
-        assert_eq!(super::media_labels("mp3", "a.mp3", "a.mp3 (audio)").unwrap().0, "Recording");
+        assert_eq!(
+            super::media_labels("png", "a.png", "TOTAL 17.82"),
+            Some(("Text in image", None))
+        );
+        assert_eq!(
+            super::media_labels("mp3", "a.mp3", "a.mp3 (audio)")
+                .unwrap()
+                .0,
+            "Recording"
+        );
         assert_eq!(super::media_labels("pdf", "a.pdf", "text"), None);
     }
 
