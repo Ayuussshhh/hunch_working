@@ -1,64 +1,172 @@
-# Hunch launch plan
+# Hunch launch plan (1.1.6: paste into AI tools)
 
-The goal is GitHub stars, downloads and contributors. The plan follows three rules:
+The goal is users, then GitHub stars, suggestions and contributors, in that order. Stars follow people who used the app and liked it. Four rules:
 
-1. Show the moment that makes people say "oh": search "fix a leaking sink" and get a note that says "replace the worn washer".
-2. Lead with **private, free, open source**. That is what developer communities share.
-3. Launch in one focused week, not a trickle.
+1. **Lead with the paste moment, not the technology.** In ChatGPT, press Ctrl+Shift+Space, type "the plumber's quote", press Enter, and the quote's text is in the message box. Nobody else does this on Windows. Search by meaning is the reason it works, so it comes second.
+2. **Say private, free and open source in the first line.** That is what developer communities share.
+3. **Launch in one focused week, one channel a day,** and reply to every comment the same day.
+4. **Never fake activity.** No bought stars, no friends posting as "users", no sock-puppet comments. Communities detect it and it gets the project banned. Real issues from real users are worth more.
 
 ## Before launch (checklist)
 
-- [ ] Merge `embeddings` and `launch-kit` into `main`
-- [ ] Move the website into its own repository and deploy it on Vercel (see that repo's README); add the GA4 ID, Search Console and the sitemap
-- [ ] Add the Vercel deploy hook as the `VERCEL_DEPLOY_HOOK` secret in this repo, so publishing a release refreshes the site
-- [ ] `node scripts/release.mjs 0.2.0`, tag `v0.2.0`, check the draft release installs on a clean Windows PC, then publish it
-- [ ] Submit to the Microsoft Store (`docs/MICROSOFT_STORE.md`); a Store listing builds trust and stops SmartScreen warnings
-- [ ] README: put a GIF of the demo at the very top, plus the website link and a Download badge
-- [ ] Repo settings: description, website URL, topics (`semantic-search`, `embeddinggemma`, `gemma`, `tauri`, `rust`, `windows`, `desktop-search`, `local-first`, `privacy`)
-- [ ] Open 5–10 issues labelled `good first issue`
-- [ ] Turn on GitHub Discussions
-- [x] AI search no longer needs Python: the model runs in the app and downloads with one click.
+- [ ] Install the 1.1.6 draft release on a clean Windows PC, test both shortcuts, then **Publish** it on GitHub. Until a release is public, the site's Download button points to the repo.
+- [ ] Rebuild and redeploy the website after publishing, so Download points at the installer.
+- [ ] Record the 20-second paste GIF (script below) and put it at the top of the README in place of the screenshot.
+- [ ] Repo settings: description, website and topics. `scratchpad/create-issues.ps1` does this with `gh`.
+- [ ] Open the 9 `good first issue` tasks (same script). Each needs a clear "done when" line.
+- [ ] Turn on GitHub Discussions with three categories: Ideas, Q&A, Show and tell. Pin a "What should Hunch paste next?" post.
+- [ ] Search Console: request indexing for the new pages (list below) and resubmit `sitemap.xml`.
+- [ ] Submit to winget and Scoop (steps below), so people can `winget install` it.
+- [ ] Submit to the Microsoft Store (`docs/MICROSOFT_STORE.md`); a Store listing stops SmartScreen warnings, which lose many installs.
 
-## The video
+## The demo (record this first)
 
-Record real screens with OBS at 1080p, then make a 16:9 version and a vertical 9:16 crop. Use real files, not mock-ups: people notice fakes.
+Record real screens with OBS at 1080p. Use real files, not mock-ups: people notice fakes.
 
-### 30-second vertical (Shorts, Reels, TikTok, X)
+### 20-second paste GIF (README, X, Reddit)
 
-| Time | On screen | Voice / caption |
-|---|---|---|
-| 0–3s | Messy Downloads folder, scrolling forever | "I know I saved it… somewhere." |
-| 3–7s | Windows Search: "leaking sink" → no results | "Windows Search only matches words." |
-| 7–14s | Press Ctrl+Win+Space, type "how do I fix a leaking sink" → **Home repairs.docx, page 2: "replace the worn washer"** | "Hunch searches by *meaning*." |
-| 14–20s | Type "beach sunset" → a photo; "guitar riff" → a voice memo | "Photos. Audio. Video. Not just text." |
-| 20–25s | Type `ERR_4021` → the exact log line, highlighted | "And exact matches when you need them." |
-| 25–30s | Wi-Fi off icon, then the GitHub page | "100% on your PC. Free and open source. Link in bio." |
+| Time | On screen |
+|---|---|
+| 0–3s | ChatGPT open, typing "Is this quote fair? " |
+| 3–6s | Press Ctrl+Shift+Space: the bar opens under the cursor |
+| 6–10s | Type "plumber quote" → *plumber quote - March.pdf* with its matching line |
+| 10–12s | Press Enter: the text appears in the ChatGPT box |
+| 12–16s | Shift+Enter on a PDF in Claude: the file attaches |
+| 16–20s | Text overlay: "Hunch · free, open source, offline · hunch.ayushhh.me" |
 
-### 3-minute YouTube video: "I built a private AI search for Windows with Google's Gemma"
+Make it with ScreenToGif, under 5 MB, 800 px wide.
 
-1. **Hook (0:00–0:15)**: the leaking-sink demo first, explanation after.
-2. **The problem (0:15–0:40)**: Windows Search and file names.
-3. **Demo (0:40–1:30)**: documents, PDFs jumping to the page, slides, images, video.
-4. **How it works (1:30–2:30)**: EmbeddingGemma turns text and media into vectors; FTS5 handles exact words; Reciprocal Rank Fusion merges the two. Use the website's comparison table as the visual.
-5. **Privacy (2:30–2:45)**: everything runs locally, with Wi-Fi off on screen.
-6. **Call to action (2:45–3:00)**: "It's open source. Star it, try it, tell me what breaks."
+### 60-second vertical (Shorts, Reels, TikTok)
 
-Title ideas: "I made Windows Search actually useful (with Google's Gemma)", "Private AI file search that runs on your laptop", "Search your PC by meaning: free and open source".
+1. **Hook (0–5s):** "Stop dragging files into ChatGPT."
+2. **The old way (5–15s):** Open Explorer, dig through folders, open the PDF, copy, switch back, paste. Speed it up 4×.
+3. **The new way (15–35s):** The 20-second demo at normal speed.
+4. **Why it finds it (35–50s):** Type a description, not a file name ("the letter about the broken boiler"), and it finds it anyway.
+5. **Close (50–60s):** Wi-Fi off on screen: "Runs on your PC. Free and open source. Link in bio."
 
-## Where to post (launch week)
+## Ready-to-post texts
 
-Post one channel per day so you can reply to every comment. Write each post in the community's own style and say plainly that you built it.
+Post as yourself and say plainly that you built it. Change the wording to your own voice; copy-paste posts get flagged.
 
-| Day | Channel | Angle |
-|---|---|---|
-| Mon | **Show HN**: "Show HN: Hunch – private semantic file search for Windows (EmbeddingGemma + SQLite FTS5)" | Technical: hybrid search, RRF, local model |
-| Tue | r/LocalLLaMA | Running EmbeddingGemma locally for multimodal search |
-| Wed | r/rust and r/tauri | Building it in Rust and Tauri |
-| Thu | r/Windows11, r/software, r/opensource | "Windows Search alternative that understands meaning" |
-| Fri | X / LinkedIn thread with the 30s video; tag @GoogleDeepMind and @googledevs (the Gemma team shares community projects) | Gemma showcase |
-| Later | Product Hunt (Tuesday–Thursday), AlternativeTo listing (as an alternative to Everything / Windows Search), dev.to and Hashnode article re-using the website article | Long tail and SEO |
+### Show HN (Monday, 8–10am US Eastern)
 
-Also submit Hunch to the `awesome-tauri`, `awesome-rust`, `awesome-selfhosted`-style and `awesome-gemma` lists.
+**Title:** Show HN: Hunch – press a hotkey in any chat box to paste a passage from your files
+
+**Text:**
+
+> I kept doing the same thing ten times a day: switch to Explorer, find a file, open it, copy a paragraph, switch back to ChatGPT, paste. Hunch makes that one step. Press Ctrl+Shift+Space in any text box, type what you remember ("the plumber's quote", "notes on the Q3 budget"), and Enter pastes the matching passage where you were typing. Shift+Enter pastes the whole file instead, so chat apps attach it.
+>
+> It finds things by meaning, not just file names: EmbeddingGemma runs locally through ONNX Runtime, SQLite FTS5 handles exact words, and Reciprocal Rank Fusion merges the two. It reads Word, PDF, Excel, slides, code, and also images, audio and video.
+>
+> Everything stays on the PC; there is no account and no server. Windows 10 and 11, Apache 2.0, written in Rust and Tauri.
+>
+> The paste part uses the clipboard plus SendInput, and finds where you are typing from the caret or UI Automation, so it works in browsers, Electron apps and Office. I'd love to hear where it fails.
+>
+> Code: https://github.com/Keystones-Lab/hunch
+
+Stay in the thread for the first 3 hours. Answer technical questions in detail; HN rewards that.
+
+### r/LocalLLaMA (Tuesday)
+
+**Title:** I made a hotkey that finds a passage in my local files and pastes it into any AI chat (EmbeddingGemma, fully offline, open source)
+
+**Text:**
+
+> Feeding context to LLMs was my bottleneck, so I built this. In any text box (ChatGPT, Claude, LM Studio, Open WebUI, VS Code) press Ctrl+Shift+Space, describe what you need, press Enter, and the matching passage is pasted. It runs EmbeddingGemma 300M locally through ONNX Runtime with a hybrid BM25 + vector index in SQLite. Nothing leaves the PC.
+>
+> Windows only for now. Questions about the setup are welcome: chunking, why RRF instead of re-ranking, how I kept indexing light (it used to eat RAM on large JSON files; now it caps text per file and indexes at background priority).
+>
+> [GIF]  Repo: https://github.com/Keystones-Lab/hunch
+
+### r/rust (Wednesday)
+
+**Title:** Hunch: a Windows desktop search and paste tool in Rust + Tauri, with what I learned about SendInput, UI Automation and ONNX Runtime
+
+Lead with the technical lessons. Three short sections (finding the caret in any app, keeping ort from spinning CPU threads, SQLite FTS5 + vectors in one file), then the link. r/rust likes the lessons, not the pitch.
+
+### r/ChatGPT, r/ClaudeAI, r/productivity, r/Windows11 (Thursday, one post each, different wording)
+
+**Title:** Free tool: press one shortcut in ChatGPT to paste text from any file on your PC
+
+> No more dragging files in. Ctrl+Shift+Space in the message box, type what the file was about, Enter. It pastes the passage, or the whole file with Shift+Enter. Free and open source; it runs offline and uploads nothing. Windows 10/11. [GIF] https://hunch.ayushhh.me/paste-into-ai
+
+Read each subreddit's rules first. Some only allow self-promotion on a set weekday or in a megathread.
+
+### X / LinkedIn / Bluesky (Friday)
+
+> I got tired of dragging files into ChatGPT.
+>
+> So now I press Ctrl+Shift+Space in the chat box, type "the plumber's quote", and hit Enter. The text is pasted.
+>
+> It searches by meaning, offline, with Google's EmbeddingGemma. Free and open source for Windows.
+>
+> [GIF]
+> https://github.com/Keystones-Lab/hunch
+
+Tag @googledevs and @GoogleDeepMind on X: the Gemma team reshares community projects.
+
+### Product Hunt (the week after, Tuesday–Thursday, 12:01am Pacific)
+
+- **Name:** Hunch
+- **Tagline (60 chars):** Paste any file into ChatGPT with one shortcut, offline
+- **Description:** Press Ctrl+Shift+Space in any text box, describe the file or passage you need, and Enter pastes it. Hunch searches your Word files, PDFs, spreadsheets, photos and recordings by meaning, on your PC. Free and open source for Windows.
+- **First comment:** why you built it, what is next, a direct question ("Which apps should it paste into better?").
+- Gallery: the GIF, the spotlight screenshot, `website/src/assets/og-paste.png`.
+
+### dev.to / Hashnode (any time)
+
+Republish `/paste-into-ai` or the comparison page as an article with the canonical URL set to hunch.ayushhh.me. It adds backlinks without duplicate-content problems.
+
+## Listings that keep bringing people
+
+Each is free and takes 10–20 minutes. They are where people looking for a tool find one, and they are links that help SEO.
+
+| Where | What to submit |
+|---|---|
+| **AlternativeTo** | Hunch as an alternative to Everything, Windows Search, Copernic, DocFetcher, AnyTXT, Windows Recall |
+| **winget** | See below |
+| **Scoop** (extras bucket) | A manifest PR to `ScoopInstaller/Extras` |
+| **awesome lists** | `awesome-tauri` (Applications), `awesome-rust` (Applications), `awesome-windows`, `awesome-local-ai`, `awesome-gemma`. One PR each, one line, follow each list's format. |
+| **Microsoft Store** | `docs/MICROSOFT_STORE.md` |
+| **Softpedia, MajorGeeks, Neowin forum** | Windows download sites; Softpedia lists open-source apps for free |
+| **SaaSHub, OpenAlternative.co, Uneed** | Directories that link to open-source tools |
+
+### winget (after the release is published)
+
+```powershell
+winget install wingetcreate
+wingetcreate new https://github.com/Keystones-Lab/hunch/releases/download/v1.1.6/Hunch_1.1.6_x64-setup.exe
+# Package id: KeystonesLab.Hunch, publisher: Keystones Lab, licence: Apache-2.0
+# then answer yes to "submit a pull request"
+```
+
+For later releases: `wingetcreate update KeystonesLab.Hunch -u <new installer url> -v <version> --submit`.
+
+## Turning users into contributors
+
+- **Good first issues** with a file path and a "done when" line. Reply within a day; a first PR that waits a week is a contributor lost.
+- **Thank people by name** in the changelog and release notes ("Thanks to @name for …"). People share releases that mention them.
+- **Discussions → Ideas**: ask what to paste into next, which file types are missing, which app paste fails in. Turn the good answers into issues and link back.
+- **Label `help wanted`** on bigger tasks (macOS port, more file types, OCR languages) and explain the first step.
+- **README star prompt**: already added. Ask once, at the end, after people have seen what it does.
+
+## SEO: pages to request in Search Console
+
+Request indexing in this order (one per day if the quota runs out):
+
+1. `/`
+2. `/paste-into-ai`
+3. `/best-ways-to-give-ai-your-files-windows`
+4. `/paste-files-into-chatgpt-claude-windows`
+5. `/search-inside-word-documents-windows`
+6. `/hunch-vs-windows-recall`
+7. `/what-is-hunch`
+8. `/semantic-search-windows-without-copilot-pc`
+9. `/changelog` (after the release is published)
+
+Then resubmit `sitemap.xml` and run `npm run indexnow` in the website repo for Bing, which also feeds ChatGPT search and Copilot.
+
+**Backlinks matter more than anything on the page now.** The site is new, with few links pointing to it. Every listing, awesome-list line and post above is a link. Ten real links will do more for the 0-click problem than more pages will.
 
 ## What to measure
 
@@ -67,7 +175,7 @@ Also submit Hunch to the `awesome-tauri`, `awesome-rust`, `awesome-selfhosted`-s
 | Visits and sources | GA4 → Acquisition |
 | Download clicks (`download_click`) | GA4 → Events (mark as key event) |
 | Installs | GitHub release asset download count |
-| Stars, forks, issues | GitHub Insights → Traffic |
-| Search impressions and queries | Search Console → Performance |
+| Stars, forks, issues, referrers | GitHub Insights → Traffic |
+| Search impressions, clicks, queries | Search Console → Performance |
 
-Review weekly. Write the next website article about whatever Search Console shows people are already searching for.
+Review weekly. If a page gets impressions but no clicks, rewrite its title to answer the query more directly. Write the next guide about whatever Search Console shows people already search for.
