@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   {{GOOGLE_TAG}}
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI File Search for Windows 10 and 11, Free and Offline | Hunch</title>
-  <meta name="description" content="Find files by describing them. Free, open-source AI search for Windows that looks inside PDFs, Excel, Word, screenshots, photos and recordings. Runs offline.">
+  <title>Free, Open-Source AI File Search for Windows 10 &amp; 11 | Hunch</title>
+  <meta name="description" content="Find files by describing them, and paste any passage into ChatGPT, Claude or Codex with one shortcut. Free, open-source AI file search for Windows, offline.">
   <link rel="canonical" href="{{SITE_URL}}/">
   <meta name="theme-color" content="#ffffff">
   <meta name="application-name" content="Hunch">
@@ -76,7 +76,9 @@
           "Finds photos, voice notes, recordings and videos by what is in them",
           "Keeps the index up to date as files change",
           "Choose which folders and drives to search",
-          "Opens from any app with Ctrl+Win+Space"
+          "Opens from any app with Ctrl+Win+Space",
+          "Opens at the text box with Ctrl+Shift+Space to paste from your files",
+          "Pastes the matching passage, or attaches the whole file, into the app you were typing in, such as ChatGPT, Claude or Codex"
         ],
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "isAccessibleForFree": true,
@@ -110,6 +112,8 @@
             "acceptedAnswer": { "@type": "Answer", "text": "No. Files are read and indexed on your PC. There is no account, no cloud and no telemetry. The only download is the AI model itself." } },
           { "@type": "Question", "name": "Do I need a Copilot+ PC or a graphics card?",
             "acceptedAnswer": { "@type": "Answer", "text": "No. Any 64-bit PC with Windows 10 or 11 works. The first index takes a while on a laptop; after that only changed files are read." } },
+          { "@type": "Question", "name": "Can Hunch paste from my files into ChatGPT or Claude?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. While you type in any app, press Ctrl+Shift+Space, describe what you need and press Enter: Hunch pastes the matching passage where you were typing. Shift+Enter pastes the whole file, so chat apps and email attach it. Only what you choose to paste leaves Hunch." } },
           { "@type": "Question", "name": "Can Hunch search inside Excel files?",
             "acceptedAnswer": { "@type": "Answer", "text": "Yes. Hunch reads sheet names and saved cell values in .xlsx, .xls and .ods files and shows which sheet and rows matched." } }
         ]
@@ -178,8 +182,9 @@
     <section class="section" id="shortcut">
       <div class="container feature">
         <div>
-          <h2>Search from any app</h2>
-          <p class="body">Press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and a small search bar opens over whatever you are doing. Type, pick a result with the arrow keys, and press Enter. Click anywhere else and it goes away.</p>
+          <h2>Paste from your files into any app</h2>
+          <p class="body">Writing to ChatGPT, Claude or Codex and need context from a document? Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> right in the text box, describe what you need, and press <kbd>Enter</kbd>: the matching passage is pasted where you were typing. <kbd>Shift</kbd> + <kbd>Enter</kbd> pastes the whole file, so the app attaches it. No opening folders, no copying by hand.</p>
+          <p class="body">It works in any app that takes <kbd>Ctrl</kbd> + <kbd>V</kbd>: chat apps, code editors, email and Word. <a href="/paste-files-into-chatgpt-claude-windows">How it compares with drag and drop</a></p>
         </div>
         <div class="window">
           <img src="/assets/screens/spotlight.webp" width="1280" height="682" loading="lazy" alt="The Hunch search bar with five results for “how do I fix a leaking sink”, each with its folder, page and matching text.">
@@ -296,6 +301,10 @@
             <p>No. Any 64-bit PC with Windows 10 or 11 works. The first index takes a while on a laptop; after that only changed files are read. <a href="/semantic-search-windows-without-copilot-pc">More on this</a></p>
           </div>
           <div>
+            <h3>Can it paste from my files into ChatGPT or Claude?</h3>
+            <p>Yes. While you type in any app, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>, describe what you need and press Enter: Hunch pastes the matching passage where you were typing. <kbd>Shift</kbd> + <kbd>Enter</kbd> pastes the whole file, so chat apps and email attach it. Only what you choose to paste leaves Hunch. <a href="/paste-files-into-chatgpt-claude-windows">See how</a></p>
+          </div>
+          <div>
             <h3>Can it search inside Excel files?</h3>
             <p>Yes. Hunch reads sheet names and saved cell values in .xlsx, .xls and .ods files and shows which sheet and rows matched. <a href="/search-inside-excel-files-windows">How to search inside Excel files</a></p>
           </div>
@@ -314,6 +323,8 @@
               <li><a href="/windows-search-not-finding-files">Windows Search not finding files: eight fixes</a></li>
               <li><a href="/search-inside-excel-files-windows">Search inside Excel files</a></li>
               <li><a href="/search-inside-pdf-files-windows">Search inside PDF files</a></li>
+              <li><a href="/paste-files-into-chatgpt-claude-windows">Give ChatGPT or Claude a file from your PC</a></li>
+              <li><a href="/best-ways-to-give-ai-your-files-windows">The fastest ways to give AI agents your files</a></li>
             </ul>
           </div>
           <div>
@@ -330,6 +341,7 @@
               <li><a href="/best-file-search-software-windows">The best file search software for Windows</a></li>
               <li><a href="/best-local-ai-file-search-windows">The best local AI file search apps</a></li>
               <li><a href="/semantic-search-windows-without-copilot-pc">Semantic search without a Copilot+ PC</a></li>
+              <li><a href="/hunch-vs-windows-recall">A Windows Recall alternative without screenshots</a></li>
               <li><a href="/semantic-vs-keyword-search">Semantic vs keyword search</a></li>
             </ul>
           </div>
