@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {{GOOGLE_TAG}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline Document Search for Doctors and Clinics (Windows)</title>
+  <meta name="description" content="Find a guideline, a dosing table, a paper or your own notes by describing them, offline on your PC. Free, open-source document search for doctors.">
+  <link rel="canonical" href="{{SITE_URL}}/document-search-for-doctors">
+  <meta name="theme-color" content="#ffffff">
+  {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hunch">
+  <meta property="og:title" content="Offline document search for doctors: find any guideline or paper by describing it">
+  <meta property="og:description" content="Find a guideline, a dosing table, a paper or your own notes by describing them, offline on your PC. Free, open-source document search for doctors.">
+  <meta property="og:url" content="{{SITE_URL}}/document-search-for-doctors">
+  <meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Offline document search for doctors and clinics",
+      "description": "Find a guideline, a dosing table, a paper or your own notes by describing them, offline on your PC. Free, open-source document search for doctors.",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "Hunch contributors"
+      },
+      "image": "{{SITE_URL}}/assets/og.png",
+      "mainEntityOfPage": "{{SITE_URL}}/document-search-for-doctors",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Doctors, clinicians and clinic staff"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Hunch HIPAA compliant?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "HIPAA applies to organisations and how they handle patient data, not to an app on its own. Hunch keeps everything on the PC: it has no account, no cloud service and no telemetry, and it sends nothing anywhere. Whether you may index files with patient information on a given PC is your organisation's decision. Pasting text into an online AI tool sends it to that tool's provider."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Hunch search inside medical guideline PDFs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Hunch reads the text of each PDF page and shows the matching passage and page number. With the AI model on, it matches meaning, so \"antibiotic dosing in kidney impairment\" finds a table headed \"renal dose adjustment\"."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Hunch connect to Epic, Cerner or other EHR systems?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Hunch searches files saved on your PC, such as PDFs, Word files and slides. It does not read records inside an EHR."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it read scanned documents or handwritten notes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With OCR turned on in Settings, Hunch reads printed text in scanned PDFs and photos using the OCR built into Windows. Handwriting is not read reliably."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work without internet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. After the one-time download of the optional AI model, Hunch searches with no internet connection."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Hunch",
+          "item": "{{SITE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Use cases",
+          "item": "{{SITE_URL}}/use-cases"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "For doctors",
+          "item": "{{SITE_URL}}/document-search-for-doctors"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  {{NAV}}
+
+  <main class="page">
+    <article class="narrow prose">
+      <p class="crumbs"><a href="/">Hunch</a> / <a href="/use-cases">Use cases</a></p>
+      <h1>Offline document search for doctors and clinics</h1>
+      <p class="date">Updated December 22, 2026</p>
+      <p class="lead"><strong>Short answer:</strong> <a href="/">Hunch</a> is a free app that searches the guidelines, papers, protocols, slides and notes saved on your Windows PC. Type what you need in plain words, such as <em>"antibiotic dosing in kidney impairment"</em>, and it opens the right PDF at the right page. It runs offline and uploads nothing.</p>
+
+      <h2>The problem: hundreds of PDFs, no way to search them</h2>
+      <p>Clinical guidelines, journal articles, local protocols, lecture slides and exam notes pile up in Downloads and Documents. Windows Search matches file names like <code>NG203_full.pdf</code>, which tell you nothing. Hunch reads inside each file, so you can search for what the document says.</p>
+
+      <h2>What you can search for</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>You type</th><th>Hunch can find</th></tr></thead>
+          <tbody>
+            <tr><td>antibiotic dosing in kidney impairment</td><td>The renal dosing table in a guideline PDF, with its page</td></tr>
+            <tr><td>the paper on statins in over-75s</td><td>The article you saved months ago, without remembering its title</td></tr>
+            <tr><td>sepsis protocol first hour</td><td>Your hospital's protocol document and the matching steps</td></tr>
+            <tr><td>referral letter template cardiology</td><td>The Word template you saved</td></tr>
+            <tr><td>QT prolongation drugs list</td><td>The slide or table that lists them</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Hunch is a search tool for documents. It does not give medical advice, and it is not a clinical decision support system: always check the source it opens.</p>
+
+      <h2>Patient information</h2>
+      <ul>
+        <li><strong>Searching stays on the PC.</strong> Hunch has no account, no cloud service and no telemetry, and it works with Wi-Fi off.</li>
+        <li><strong>You choose what it reads.</strong> You can index only guidelines and papers and leave patient files out.</li>
+        <li><strong>The index is stored in your Windows user profile and is not encrypted by Hunch.</strong> If you do index files with patient information, use disk encryption such as BitLocker, and only on a PC your organisation allows for that data.</li>
+        <li><strong>Hunch does not connect to your EHR</strong> (Epic, Cerner, EMIS, SystmOne or others) and does not read records stored inside it.</li>
+      </ul>
+      <p class="note"><strong>About AI tools:</strong> searching with Hunch never leaves your PC. Pasting is different: when you paste a passage into ChatGPT, Claude or another online AI tool, that text goes to that company under its terms. Before pasting anything about a patient, check your organisation's rules and the law that applies to you, such as HIPAA in the US or GDPR in the UK and EU. Do not paste identifiable patient information into AI tools your organisation has not approved.</p>
+
+      <h2>Using a source while you write</h2>
+      <p>Writing a referral, a teaching handout or a question to an AI tool about a guideline? Put the cursor in the text box, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>, describe the passage and press <kbd>Enter</kbd>: Hunch pastes it there. <kbd>Shift</kbd> + <kbd>Enter</kbd> pastes the whole PDF, which attaches it in apps that accept pasted files. <a href="/paste-into-ai">How pasting works</a>.</p>
+
+      <h2>Set it up</h2>
+      <ol>
+        <li>Install Hunch (free) and open it.</li>
+        <li>Choose the folders with your guidelines, papers and notes.</li>
+        <li>Turn on the AI model in Settings for search by meaning, and OCR for scanned PDFs.</li>
+        <li>Press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> anywhere and type what you need.</li>
+      </ol>
+      <p>Hunch reads PDF, Word (.docx), PowerPoint, Excel and text files, and printed text in scanned PDFs and photos when OCR is on. It runs on Windows 10 and 11.</p>
+
+      <h2>Questions</h2>
+      <h3>Is Hunch HIPAA compliant?</h3>
+      <p>HIPAA applies to organisations and how they handle patient data, not to an app on its own. Hunch keeps everything on the PC: it has no account, no cloud service and no telemetry, and it sends nothing anywhere. Whether you may index files with patient information on a given PC is your organisation's decision. Pasting text into an online AI tool sends it to that tool's provider.</p>
+      <h3>Can Hunch search inside medical guideline PDFs?</h3>
+      <p>Yes. Hunch reads the text of each PDF page and shows the matching passage and page number. With the AI model on, it matches meaning, so "antibiotic dosing in kidney impairment" finds a table headed "renal dose adjustment".</p>
+      <h3>Does Hunch connect to Epic, Cerner or other EHR systems?</h3>
+      <p>No. Hunch searches files saved on your PC, such as PDFs, Word files and slides. It does not read records inside an EHR.</p>
+      <h3>Can it read scanned documents or handwritten notes?</h3>
+      <p>With OCR turned on in Settings, Hunch reads printed text in scanned PDFs and photos using the OCR built into Windows. Handwriting is not read reliably.</p>
+      <h3>Does it work without internet?</h3>
+      <p>Yes. After the one-time download of the optional AI model, Hunch searches with no internet connection.</p>
+
+      <h2>Try Hunch</h2>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any text box to paste it there.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+        {{STORE_BUTTON}}
+        <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
+      </div>
+    </article>
+  </main>
+
+  {{FOOTER}}
+</body>
+</html>

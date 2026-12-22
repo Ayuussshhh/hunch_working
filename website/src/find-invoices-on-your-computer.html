@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {{GOOGLE_TAG}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Find an Invoice on Your PC (PDF, Excel or Scanned)</title>
+  <meta name="description" content="Find an invoice by number, vendor, date or what it was for, in PDFs, Excel exports and scans on Windows 10 and 11. For accountants and small businesses.">
+  <link rel="canonical" href="{{SITE_URL}}/find-invoices-on-your-computer">
+  <meta name="theme-color" content="#ffffff">
+  {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hunch">
+  <meta property="og:title" content="How to find any invoice on your computer, even a scanned one">
+  <meta property="og:description" content="Find an invoice by number, vendor, date or what it was for, in PDFs, Excel exports and scans on Windows 10 and 11. For accountants and small businesses.">
+  <meta property="og:url" content="{{SITE_URL}}/find-invoices-on-your-computer">
+  <meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to find an invoice on your computer",
+      "description": "Find an invoice by number, vendor, date or what it was for, in PDFs, Excel exports and scans on Windows 10 and 11. For accountants and small businesses.",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "Hunch contributors"
+      },
+      "image": "{{SITE_URL}}/assets/og.png",
+      "mainEntityOfPage": "{{SITE_URL}}/find-invoices-on-your-computer",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Accountants, bookkeepers and small business owners"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I find an invoice by its number on my computer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the folder in File Explorer and type content:\"INV-1042\" in the search box, using your invoice number. It works in folders Windows has indexed with file contents. Hunch, a free app, finds the number in every folder you choose, including in scanned invoices when OCR is on."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I search scanned invoices for text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Windows Search can't read text in scans. Hunch reads printed text in scanned PDFs and photos with the OCR built into Windows, after you turn OCR on in its Settings, up to 40 pages per file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Hunch search inside QuickBooks, Xero or SAP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Hunch searches files saved on your PC. Use your accounting software's own search for invoices stored in it, and Hunch for invoices you exported, downloaded or scanned."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find an invoice when I don't remember the number or vendor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use a search that matches meaning. In Hunch, type what the invoice was for, such as \"office chairs in March\", and it finds the matching invoice even when it uses different words."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Hunch",
+          "item": "{{SITE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Use cases",
+          "item": "{{SITE_URL}}/use-cases"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Find invoices",
+          "item": "{{SITE_URL}}/find-invoices-on-your-computer"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  {{NAV}}
+
+  <main class="page">
+    <article class="narrow prose">
+      <p class="crumbs"><a href="/">Hunch</a> / <a href="/use-cases">Use cases</a></p>
+      <h1>How to find an invoice on your computer</h1>
+      <p class="date">Updated December 22, 2026</p>
+      <p class="lead"><strong>Short answer:</strong> if the invoice is in your accounting software (QuickBooks, Xero, SAP, Tally, NetSuite), search for it there. If it is a PDF you downloaded, an attachment you saved, an export or a scan, open the folder in File Explorer and search <code>content:"INV-1042"</code>. For scanned invoices, or when you only remember what it was for, use a search app that reads scans. Each way is below.</p>
+
+      <h2>1. By invoice number</h2>
+      <ol>
+        <li>Open the folder in File Explorer, such as Downloads or your Invoices folder.</li>
+        <li>In the search box, type <code>content:"INV-1042"</code>. Add <code>ext:.pdf</code> to list only PDFs.</li>
+      </ol>
+      <p>This only works in folders Windows has indexed with file contents. If it finds nothing, see <a href="/windows-search-not-finding-files">Windows Search not finding files</a>.</p>
+
+      <h2>2. By vendor or date</h2>
+      <p>Search the vendor's name with <code>content:"Acme Supplies"</code>. To narrow by date, add <code>datemodified:last month</code> or <code>datemodified:2026</code>. The date is when the file was saved, not the date printed on the invoice.</p>
+
+      <h2>3. Scanned invoices and photos of receipts</h2>
+      <p>A scanned invoice is a picture of text, so Windows Search can't read it. <a href="/">Hunch</a>, a free app, reads printed text in scanned PDFs and photos with the OCR built into Windows, after you turn OCR on in its Settings. It reads up to 40 pages of each scanned PDF.</p>
+
+      <h2>4. When you only remember what it was for</h2>
+      <p>Hunch also searches by meaning. Press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type <em>"the invoice for the office chairs from March"</em> or <em>"electricity bill for the warehouse"</em>. It finds the invoice that matches, even when the invoice says <em>"ergonomic seating"</em> or <em>"power supply charges"</em>. It also matches exact text, so an invoice number or a vendor name works too.</p>
+
+      <h2>5. Attach it or paste it where you need it</h2>
+      <p>Replying to a supplier, filling in an expense claim or asking an AI tool to check an invoice? In the email or text box, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>, type the invoice and press:</p>
+      <ul>
+        <li><kbd>Shift</kbd> + <kbd>Enter</kbd> to paste the file itself, which attaches it in email and chat apps that accept pasted files;</li>
+        <li><kbd>Enter</kbd> to paste the matching text, such as the line items.</li>
+      </ul>
+      <p class="note"><strong>About AI tools:</strong> searching with Hunch never leaves your PC. Pasting is different: when you paste a passage into ChatGPT, Claude or another online AI tool, that text goes to that company under its terms. Before pasting invoices with customer or bank details, check your company's policy.</p>
+
+      <h2>Which way to use</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>You have</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>The invoice number, and the invoice is in your accounting software</td><td>That software's search</td></tr>
+            <tr><td>The invoice number or vendor, and a saved PDF</td><td>File Explorer, <code>content:"…"</code></td></tr>
+            <tr><td>A scanned invoice or a photo of a receipt</td><td>Hunch with OCR turned on</td></tr>
+            <tr><td>Only what it was for</td><td>Hunch, search by meaning</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Hunch searches files on your PC. It does not connect to accounting or ERP systems; it reads what you export or save from them (PDF, Excel and CSV files under 2 MB). It does not read Outlook email files, so save attachments to a folder first.</p>
+
+      <h2>Questions</h2>
+      <h3>How do I find an invoice by its number on my computer?</h3>
+      <p>Open the folder in File Explorer and type content:"INV-1042" in the search box, using your invoice number. It works in folders Windows has indexed with file contents. Hunch, a free app, finds the number in every folder you choose, including in scanned invoices when OCR is on.</p>
+      <h3>How do I search scanned invoices for text?</h3>
+      <p>Windows Search can't read text in scans. Hunch reads printed text in scanned PDFs and photos with the OCR built into Windows, after you turn OCR on in its Settings, up to 40 pages per file.</p>
+      <h3>Can Hunch search inside QuickBooks, Xero or SAP?</h3>
+      <p>No. Hunch searches files saved on your PC. Use your accounting software's own search for invoices stored in it, and Hunch for invoices you exported, downloaded or scanned.</p>
+      <h3>How do I find an invoice when I don't remember the number or vendor?</h3>
+      <p>Use a search that matches meaning. In Hunch, type what the invoice was for, such as "office chairs in March", and it finds the matching invoice even when it uses different words.</p>
+
+      <h2>Try Hunch</h2>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any text box to paste it there.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+        {{STORE_BUTTON}}
+        <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
+      </div>
+    </article>
+  </main>
+
+  {{FOOTER}}
+</body>
+</html>

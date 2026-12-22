@@ -127,13 +127,23 @@ const NAV = `<header class="nav">
 const FOOTER_LINKS = {
   Guides: [
     ["/paste-files-into-chatgpt-claude-windows", "Give ChatGPT or Claude a file"],
+    ["/how-to-find-a-document-on-my-computer", "Find a document on your PC"],
     ["/find-file-without-knowing-name", "Find a file without its name"],
+    ["/search-text-in-files-windows", "Search text inside files"],
     ["/windows-search-not-finding-files", "Fix Windows Search"],
     ["/search-inside-excel-files-windows", "Search inside Excel files"],
     ["/search-inside-pdf-files-windows", "Search inside PDFs"],
     ["/search-inside-word-documents-windows", "Search inside Word documents"],
     ["/find-photos-by-description-windows", "Search photos by description"],
     ["/find-screenshot-by-text-windows", "Find a screenshot by its text"],
+  ],
+  "Use cases": [
+    ["/use-cases", "All use cases"],
+    ["/document-search-for-lawyers", "For lawyers"],
+    ["/document-search-for-doctors", "For doctors"],
+    ["/find-invoices-on-your-computer", "Find invoices"],
+    ["/find-test-cases-and-logs-qa", "For QA testers"],
+    ["/test-cases-for-search-functionality", "Search test cases"],
   ],
   Compare: [
     ["/best-ways-to-give-ai-your-files-windows", "Give AI your files faster"],
@@ -302,7 +312,7 @@ const VIDEO = `
 // One sitemap per kind of page, listed from sitemap.xml (a sitemap index), so
 // Search Console can report how much of each kind is indexed.
 const kindOf = (url) =>
-  ["/", "/changelog", "/privacy", "/what-is-hunch", "/paste-into-ai"].includes(url) ? "pages"
+  ["/", "/changelog", "/privacy", "/what-is-hunch", "/paste-into-ai", "/use-cases"].includes(url) ? "pages"
     : /^\/(hunch-vs-|best-)/.test(url) ? "compare"
     : "guides";
 const kinds = ["pages", "guides", "compare"];

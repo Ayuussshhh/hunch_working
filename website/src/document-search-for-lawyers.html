@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {{GOOGLE_TAG}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Private Document Search for Lawyers and Law Firms (Windows)</title>
+  <meta name="description" content="Find a clause, a precedent or a client letter across contracts and case files by describing it, offline on your PC. Free, open-source search for lawyers.">
+  <link rel="canonical" href="{{SITE_URL}}/document-search-for-lawyers">
+  <meta name="theme-color" content="#ffffff">
+  {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hunch">
+  <meta property="og:title" content="Private document search for lawyers: find any clause by describing it">
+  <meta property="og:description" content="Find a clause, a precedent or a client letter across contracts and case files by describing it, offline on your PC. Free, open-source search for lawyers.">
+  <meta property="og:url" content="{{SITE_URL}}/document-search-for-lawyers">
+  <meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Private document search for lawyers and law firms",
+      "description": "Find a clause, a precedent or a client letter across contracts and case files by describing it, offline on your PC. Free, open-source search for lawyers.",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "Hunch contributors"
+      },
+      "image": "{{SITE_URL}}/assets/og.png",
+      "mainEntityOfPage": "{{SITE_URL}}/document-search-for-lawyers",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "Lawyers, paralegals and legal assistants"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Hunch safe to use with confidential client documents?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hunch reads and searches files only on your PC. It has no account, no cloud service and no telemetry, and the search works offline. The index is stored in your Windows user profile and is not encrypted by Hunch, so keep disk encryption such as BitLocker turned on. Pasting text into an online AI tool sends that text to the tool's provider, so follow your firm's AI policy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it find a clause when I don't remember the exact wording?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. With the optional AI model turned on, Hunch matches meaning, so \"liability capped at the fees paid\" finds a clause that says \"aggregate liability shall not exceed the amounts paid\". It also matches exact words, such as case numbers and defined terms."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Hunch search scanned PDFs and court documents?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, when OCR is turned on in Settings. Hunch uses the OCR built into Windows to read printed text in scanned PDFs, up to 40 pages per file. Handwriting is not read reliably."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Hunch replace a document management system like iManage or NetDocuments?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Hunch searches files stored on your PC. It does not manage versions, permissions or legal holds, and it does not connect to document management systems."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a law firm use Hunch for free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Hunch is free and open source under the Apache 2.0 licence, which allows commercial use, including at law firms."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Hunch",
+          "item": "{{SITE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Use cases",
+          "item": "{{SITE_URL}}/use-cases"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "For lawyers",
+          "item": "{{SITE_URL}}/document-search-for-lawyers"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  {{NAV}}
+
+  <main class="page">
+    <article class="narrow prose">
+      <p class="crumbs"><a href="/">Hunch</a> / <a href="/use-cases">Use cases</a></p>
+      <h1>Private document search for lawyers and law firms</h1>
+      <p class="date">Updated December 22, 2026</p>
+      <p class="lead"><strong>Short answer:</strong> <a href="/">Hunch</a> is a free app that searches the contracts, pleadings, letters and case files already on your Windows PC. Type the clause you remember in your own words, such as <em>"liability capped at the fees paid"</em>, and it finds the paragraph even when the contract says <em>"aggregate liability shall not exceed the amounts paid"</em>. Nothing is uploaded: the search runs on your computer.</p>
+
+      <h2>Why the usual search fails on legal documents</h2>
+      <p>Windows Search and the search box in a document management system match the exact words you type. Lawyers rarely remember the exact words. You remember what a clause <em>does</em>: it caps liability, it lets the tenant leave early, it stops the seller competing. The same idea is drafted ten different ways across ten precedents, so a word search finds one and misses nine.</p>
+      <p>Hunch matches meaning as well as words. It also finds exact terms, so a case number, a defined term or a party's name still works.</p>
+
+      <h2>What you can search for</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>You type</th><th>Hunch can find</th></tr></thead>
+          <tbody>
+            <tr><td>liability capped at the fees paid</td><td>The limitation-of-liability clause in each services agreement, whatever its wording</td></tr>
+            <tr><td>tenant can end the lease early</td><td>Break clauses in your lease precedents and client leases</td></tr>
+            <tr><td>the letter refusing the extension</td><td>The correspondence, by what it says rather than its file name</td></tr>
+            <tr><td>non-compete twelve months</td><td>Restrictive covenants across employment contracts</td></tr>
+            <tr><td>2024-CV-1187</td><td>Every document with that exact case number</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Results show the matching paragraph and, for PDFs, the page. Press <kbd>Enter</kbd> to open the file at that point.</p>
+
+      <h2>Client confidentiality</h2>
+      <ul>
+        <li><strong>The search runs on your PC.</strong> Hunch has no account, no cloud service and no telemetry. It works with Wi-Fi off.</li>
+        <li><strong>You choose the folders.</strong> Index the matters you work on and leave out the rest.</li>
+        <li><strong>The index stays local,</strong> in your Windows user profile. Hunch does not encrypt it, so use BitLocker or your firm's disk encryption, as you would for the documents themselves.</li>
+        <li><strong>The code is open</strong> (Apache 2.0), so your IT team can check what it does. <a href="/privacy">Privacy details</a>.</li>
+      </ul>
+      <p class="note"><strong>About AI tools:</strong> searching with Hunch never leaves your PC. Pasting is different: when you paste a passage into ChatGPT, Claude or another online AI tool, that text goes to that company under its terms. Before pasting client material, check your firm's AI policy and your professional duty of confidentiality.</p>
+
+      <h2>Drafting with a clause you already have</h2>
+      <p>Working in Word or a draft email and need the clause from an earlier deal? Put the cursor where it should go, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>, describe the clause and press <kbd>Enter</kbd>. Hunch pastes that paragraph where you were typing. <kbd>Shift</kbd> + <kbd>Enter</kbd> pastes the whole file instead, which attaches it in apps that accept pasted files. <a href="/paste-into-ai">How pasting works</a>.</p>
+
+      <h2>Set it up in five minutes</h2>
+      <ol>
+        <li>Install Hunch (free) and open it.</li>
+        <li>Choose the folders with your precedents and matter files.</li>
+        <li>Optional: turn on the AI model and OCR in Settings, for search by meaning and for scanned documents.</li>
+        <li>Press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> anywhere and type what you remember.</li>
+      </ol>
+
+      <h2>What Hunch is not</h2>
+      <p>Hunch finds what is already on your computer. It is not a document management system like iManage or NetDocuments, and not an eDiscovery platform: it does not manage versions, permissions, matter numbers or legal holds. It reads Word (.docx), PDF, Excel and PowerPoint files and text files, but not older .doc files or Outlook email files (.msg, .pst). It runs on Windows 10 and 11 only.</p>
+
+      <h2>Questions</h2>
+      <h3>Is Hunch safe to use with confidential client documents?</h3>
+      <p>Hunch reads and searches files only on your PC. It has no account, no cloud service and no telemetry, and the search works offline. The index is stored in your Windows user profile and is not encrypted by Hunch, so keep disk encryption such as BitLocker turned on. Pasting text into an online AI tool sends that text to the tool's provider, so follow your firm's AI policy.</p>
+      <h3>Can it find a clause when I don't remember the exact wording?</h3>
+      <p>Yes. With the optional AI model turned on, Hunch matches meaning, so "liability capped at the fees paid" finds a clause that says "aggregate liability shall not exceed the amounts paid". It also matches exact words, such as case numbers and defined terms.</p>
+      <h3>Can Hunch search scanned PDFs and court documents?</h3>
+      <p>Yes, when OCR is turned on in Settings. Hunch uses the OCR built into Windows to read printed text in scanned PDFs, up to 40 pages per file. Handwriting is not read reliably.</p>
+      <h3>Does Hunch replace a document management system like iManage or NetDocuments?</h3>
+      <p>No. Hunch searches files stored on your PC. It does not manage versions, permissions or legal holds, and it does not connect to document management systems.</p>
+      <h3>Can a law firm use Hunch for free?</h3>
+      <p>Yes. Hunch is free and open source under the Apache 2.0 licence, which allows commercial use, including at law firms.</p>
+
+      <h2>Try Hunch</h2>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any text box to paste it there.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+        {{STORE_BUTTON}}
+        <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
+      </div>
+    </article>
+  </main>
+
+  {{FOOTER}}
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {{GOOGLE_TAG}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Cases for Search Functionality: 53 Examples + CSV</title>
+  <meta name="description" content="53 test cases for a search bar and search results: basic queries, special input, ranking, filters, speed and accessibility. Free CSV template.">
+  <link rel="canonical" href="{{SITE_URL}}/test-cases-for-search-functionality">
+  <meta name="theme-color" content="#ffffff">
+  {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hunch">
+  <meta property="og:title" content="53 test cases for search functionality (with a free CSV)">
+  <meta property="og:description" content="53 test cases for a search bar and search results: basic queries, special input, ranking, filters, speed and accessibility. Free CSV template.">
+  <meta property="og:url" content="{{SITE_URL}}/test-cases-for-search-functionality">
+  <meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Test cases for search functionality: 53 examples",
+      "description": "53 test cases for a search bar and search results: basic queries, special input, ranking, filters, speed and accessibility. Free CSV template.",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "Hunch contributors"
+      },
+      "image": "{{SITE_URL}}/assets/og.png",
+      "mainEntityOfPage": "{{SITE_URL}}/test-cases-for-search-functionality",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "QA testers and software testers"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What are test cases for search functionality?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are checks that a search feature works: that existing items are found and ranked well, that empty, long or unusual input causes no errors, that filters, sorting and paging work, that results respect permissions, and that search is fast and accessible."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are negative test cases for a search box?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Negative cases check input that should not break search: an empty search, spaces only, special characters, SQL or script injection text, very long input, and terms that match nothing. Each should give a clear message and no error."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many test cases do I need for a search feature?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the feature. A basic search box needs about 20 to 30 cases. A search with filters, suggestions and permissions needs more. This list has 53 to choose from."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a test case template for search in Excel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Download the CSV on this page; it opens in Excel and Google Sheets, with columns for ID, area, test case, steps and expected result, and all 53 cases filled in."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Hunch",
+          "item": "{{SITE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "{{SITE_URL}}/#guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Search test cases",
+          "item": "{{SITE_URL}}/test-cases-for-search-functionality"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  {{NAV}}
+
+  <main class="page">
+    <article class="narrow prose">
+      <p class="crumbs"><a href="/">Hunch</a> / <a href="/#guides">Guides</a></p>
+      <h1>Test cases for search functionality: 53 examples</h1>
+      <p class="date">Updated December 22, 2026</p>
+      <p class="lead">Below are 53 test cases for a search feature: the search box, queries, unusual input, results, filters, suggestions, speed and accessibility. Each has steps and an expected result. <a href="/assets/search-test-cases.csv" download>Download all 53 as a CSV</a> to import into Excel, Jira, TestRail or Azure Test Plans.</p>
+      <p>We wrote these while building <a href="/">Hunch</a>, a desktop search app, and kept the ones that apply to any search feature. Drop the ones that don't fit your product, such as synonyms or wildcards if you don't offer them.</p>
+
+      <h2>What to test in a search feature</h2>
+      <ul>
+        <li><strong>Positive tests:</strong> a term that exists is found, ranked well and opens correctly.</li>
+        <li><strong>Negative tests:</strong> empty, nonsense, very long and hostile input is handled without errors.</li>
+        <li><strong>Security tests:</strong> injection text is treated as text, and users never see results they can't access.</li>
+        <li><strong>Non-functional tests:</strong> speed, behaviour under load and accessibility.</li>
+      </ul>
+
+      <h2>The test cases</h2>
+      <h3>Search box</h3>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>ID</th><th>Test case</th><th>Steps</th><th>Expected result</th></tr></thead>
+          <tbody>
+            <tr><td>SRCH-01</td><td>The search box is visible on every page where search is offered</td><td>Open each page with search</td><td>The box is visible and in the same place</td></tr>
+            <tr><td>SRCH-02</td><td>The placeholder text explains what can be searched</td><td>Look at the empty box</td><td>Placeholder is shown and disappears when typing starts</td></tr>
+            <tr><td>SRCH-03</td><td>Clicking the box or its shortcut focuses it</td><td>Click the box; press the search shortcut</td><td>The cursor is in the box</td></tr>
+            <tr><td>SRCH-04</td><td>Enter runs the search</td><td>Type a term and press Enter</td><td>Results appear</td></tr>
+            <tr><td>SRCH-05</td><td>The search button runs the search</td><td>Type a term and click the button</td><td>Same results as pressing Enter</td></tr>
+            <tr><td>SRCH-06</td><td>The clear (×) button empties the box</td><td>Type a term and click ×</td><td>The box is empty and results are reset</td></tr>
+            <tr><td>SRCH-07</td><td>The box accepts the maximum allowed length</td><td>Type a term at the maximum length</td><td>All characters are accepted; extra characters are blocked or trimmed with a message</td></tr>
+            <tr><td>SRCH-08</td><td>The term stays in the box after searching</td><td>Search, then look at the box</td><td>The searched term is still shown</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Basic queries</h3>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>ID</th><th>Test case</th><th>Steps</th><th>Expected result</th></tr></thead>
+          <tbody>
+            <tr><td>SRCH-09</td><td>Exact match</td><td>Search a term that exists exactly</td><td>The matching item is in the results, near the top</td></tr>
+            <tr><td>SRCH-10</td><td>No match</td><td>Search a term that exists nowhere</td><td>A clear &#x27;no results&#x27; message, ideally with suggestions</td></tr>
+            <tr><td>SRCH-11</td><td>Case insensitive</td><td>Search &#x27;Invoice&#x27;, &#x27;invoice&#x27; and &#x27;INVOICE&#x27;</td><td>The same results each time</td></tr>
+            <tr><td>SRCH-12</td><td>Partial word</td><td>Search the start of a word, such as &#x27;invo&#x27;</td><td>Items with &#x27;invoice&#x27; appear, if partial matching is intended</td></tr>
+            <tr><td>SRCH-13</td><td>Several words</td><td>Search two words that occur in one item</td><td>That item ranks above items with only one word</td></tr>
+            <tr><td>SRCH-14</td><td>Phrase in quotes</td><td>Search &quot;late payment fee&quot; in quotes</td><td>Only items with that exact phrase</td></tr>
+            <tr><td>SRCH-15</td><td>Spelling mistake</td><td>Search &#x27;invocie&#x27;</td><td>The right results, or a &#x27;Did you mean invoice?&#x27; suggestion</td></tr>
+            <tr><td>SRCH-16</td><td>Plural and singular</td><td>Search &#x27;invoice&#x27; and &#x27;invoices&#x27;</td><td>Both find the same items</td></tr>
+            <tr><td>SRCH-17</td><td>Numbers and codes</td><td>Search an ID such as &#x27;INV-1042&#x27; or &#x27;ERR_4021&#x27;</td><td>The item with that exact code</td></tr>
+            <tr><td>SRCH-18</td><td>Synonyms (if supported)</td><td>Search &#x27;car&#x27; where items say &#x27;vehicle&#x27;</td><td>Matching items appear</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Special and unusual input</h3>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>ID</th><th>Test case</th><th>Steps</th><th>Expected result</th></tr></thead>
+          <tbody>
+            <tr><td>SRCH-19</td><td>Empty search</td><td>Press Enter with an empty box</td><td>Nothing happens, or a prompt to type something; no error</td></tr>
+            <tr><td>SRCH-20</td><td>Spaces only</td><td>Search &#x27;   &#x27;</td><td>Treated as empty; no error</td></tr>
+            <tr><td>SRCH-21</td><td>Leading and trailing spaces</td><td>Search &#x27;  invoice  &#x27;</td><td>Same results as &#x27;invoice&#x27;</td></tr>
+            <tr><td>SRCH-22</td><td>Special characters</td><td>Search &#x27;!@#$%^&amp;*()&#x27;</td><td>No error; no results or matching items</td></tr>
+            <tr><td>SRCH-23</td><td>SQL injection text</td><td>Search &quot;&#x27; OR 1=1 --&quot;</td><td>Treated as plain text; no error, no data exposed</td></tr>
+            <tr><td>SRCH-24</td><td>Script injection text</td><td>Search &#x27;&lt;script&gt;alert(1)&lt;/script&gt;&#x27;</td><td>Shown as plain text; no script runs</td></tr>
+            <tr><td>SRCH-25</td><td>Very long input</td><td>Paste 5,000 characters</td><td>Input is limited or handled; no crash or timeout</td></tr>
+            <tr><td>SRCH-26</td><td>Non-English text</td><td>Search in another script, such as &#x27;Überweisung&#x27; or &#x27;चालान&#x27;</td><td>Matching items appear; characters display correctly</td></tr>
+            <tr><td>SRCH-27</td><td>Emoji</td><td>Search &#x27;📄 report&#x27;</td><td>No error</td></tr>
+            <tr><td>SRCH-28</td><td>Wildcards</td><td>Search &#x27;inv*&#x27;</td><td>Wildcard works if supported; otherwise treated as text</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Results and ranking</h3>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>ID</th><th>Test case</th><th>Steps</th><th>Expected result</th></tr></thead>
+          <tbody>
+            <tr><td>SRCH-29</td><td>Most relevant first</td><td>Search a term with a clear best match</td><td>The best match is first</td></tr>
+            <tr><td>SRCH-30</td><td>Matching words are highlighted</td><td>Search a term</td><td>The term is highlighted in each result</td></tr>
+            <tr><td>SRCH-31</td><td>Each result shows enough to choose</td><td>Look at a result</td><td>Title, snippet with the match, and type or location</td></tr>
+            <tr><td>SRCH-32</td><td>Result count is right</td><td>Search a term with a known number of matches</td><td>The count shown equals the real number</td></tr>
+            <tr><td>SRCH-33</td><td>Clicking a result opens the right item</td><td>Click several results</td><td>Each opens the item it describes</td></tr>
+            <tr><td>SRCH-34</td><td>Deleted items do not appear</td><td>Delete an item, then search for it</td><td>It is gone from the results</td></tr>
+            <tr><td>SRCH-35</td><td>New items appear</td><td>Add an item, then search for it</td><td>It appears, within the stated indexing delay</td></tr>
+            <tr><td>SRCH-36</td><td>Restricted items are hidden</td><td>Search as a user without access to an item</td><td>The item does not appear, even in counts or suggestions</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Filters, sorting and pages</h3>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>ID</th><th>Test case</th><th>Steps</th><th>Expected result</th></tr></thead>
+          <tbody>
+            <tr><td>SRCH-37</td><td>A filter narrows the results</td><td>Search, then apply a filter (type, date, category)</td><td>Only matching results remain</td></tr>
+            <tr><td>SRCH-38</td><td>Several filters together</td><td>Apply two filters</td><td>Results match both</td></tr>
+            <tr><td>SRCH-39</td><td>Clearing filters</td><td>Clear all filters</td><td>The full result list returns</td></tr>
+            <tr><td>SRCH-40</td><td>Sorting</td><td>Sort by date, then by relevance</td><td>Order changes correctly each time</td></tr>
+            <tr><td>SRCH-41</td><td>Next and previous pages</td><td>Move through result pages</td><td>No result repeats or goes missing between pages</td></tr>
+            <tr><td>SRCH-42</td><td>Filters survive paging</td><td>Filter, then go to page 2</td><td>The filter still applies</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Suggestions and history</h3>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>ID</th><th>Test case</th><th>Steps</th><th>Expected result</th></tr></thead>
+          <tbody>
+            <tr><td>SRCH-43</td><td>Suggestions appear while typing</td><td>Type the first letters of a known term</td><td>Relevant suggestions appear quickly</td></tr>
+            <tr><td>SRCH-44</td><td>Choosing a suggestion</td><td>Click or arrow to a suggestion and press Enter</td><td>Searches for that suggestion</td></tr>
+            <tr><td>SRCH-45</td><td>Keyboard navigation</td><td>Use the arrow keys and Esc in the suggestion list</td><td>Arrows move; Esc closes the list</td></tr>
+            <tr><td>SRCH-46</td><td>Recent searches</td><td>Search, leave and come back</td><td>Recent searches are shown if the feature exists, and can be cleared</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Speed, reliability and accessibility</h3>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>ID</th><th>Test case</th><th>Steps</th><th>Expected result</th></tr></thead>
+          <tbody>
+            <tr><td>SRCH-47</td><td>Response time</td><td>Search common terms</td><td>Results within the target time, such as under 1 second</td></tr>
+            <tr><td>SRCH-48</td><td>Many users at once</td><td>Run searches under expected load</td><td>Response time stays within target</td></tr>
+            <tr><td>SRCH-49</td><td>Slow or lost connection</td><td>Search with the network throttled or off</td><td>A clear message; no endless spinner</td></tr>
+            <tr><td>SRCH-50</td><td>Typing fast</td><td>Type and change the term quickly</td><td>Results match the final term, not an earlier one</td></tr>
+            <tr><td>SRCH-51</td><td>Screen reader</td><td>Use the search with a screen reader</td><td>The box has a label; the result count and results are announced</td></tr>
+            <tr><td>SRCH-52</td><td>Keyboard only</td><td>Search and open a result without a mouse</td><td>Every step works with Tab, arrows and Enter</td></tr>
+            <tr><td>SRCH-53</td><td>Zoom and small screens</td><td>Search at 200% zoom and on a phone</td><td>Nothing overlaps or is cut off</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Extra cases for desktop file search</h2>
+      <p>If the search covers files on a computer, as Hunch does, add these:</p>
+      <ul>
+        <li>A file renamed or moved while indexed is found under its new name and location.</li>
+        <li>A file open and locked in another app is still indexed, or skipped without an error.</li>
+        <li>Very large files are skipped or capped without slowing the computer.</li>
+        <li>Text inside documents, PDFs and spreadsheets is found, not only file names.</li>
+        <li>Search keeps working with the network off, if it is meant to run locally.</li>
+        <li>Excluded folders never appear in results.</li>
+      </ul>
+
+      <h2>Keep your test cases findable</h2>
+      <p>Test cases spread across spreadsheets and folders are hard to find again. Hunch searches them on your PC by ID or by description. <a href="/find-test-cases-and-logs-qa">How QA testers use Hunch</a>.</p>
+
+      <h2>Questions</h2>
+      <h3>What are test cases for search functionality?</h3>
+      <p>They are checks that a search feature works: that existing items are found and ranked well, that empty, long or unusual input causes no errors, that filters, sorting and paging work, that results respect permissions, and that search is fast and accessible.</p>
+      <h3>What are negative test cases for a search box?</h3>
+      <p>Negative cases check input that should not break search: an empty search, spaces only, special characters, SQL or script injection text, very long input, and terms that match nothing. Each should give a clear message and no error.</p>
+      <h3>How many test cases do I need for a search feature?</h3>
+      <p>It depends on the feature. A basic search box needs about 20 to 30 cases. A search with filters, suggestions and permissions needs more. This list has 53 to choose from.</p>
+      <h3>Is there a test case template for search in Excel?</h3>
+      <p>Yes. Download the CSV on this page; it opens in Excel and Google Sheets, with columns for ID, area, test case, steps and expected result, and all 53 cases filled in.</p>
+
+      <h2>Try Hunch</h2>
+      <p>Hunch is a free, open-source search app for Windows that finds your files by what they say or what they mean. It is also a way to find your test cases again.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+        {{STORE_BUTTON}}
+        <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
+      </div>
+    </article>
+  </main>
+
+  {{FOOTER}}
+</body>
+</html>

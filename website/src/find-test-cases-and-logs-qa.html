@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {{GOOGLE_TAG}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For QA Testers: Find Test Cases, Bug Notes and Log Lines</title>
+  <meta name="description" content="Find a test case in Excel, a bug note, a log line or a screenshot of an error by ID or by describing it, on Windows. Free, open-source search for QA.">
+  <link rel="canonical" href="{{SITE_URL}}/find-test-cases-and-logs-qa">
+  <meta name="theme-color" content="#ffffff">
+  {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hunch">
+  <meta property="og:title" content="For QA testers: find any test case, log line or bug screenshot in seconds">
+  <meta property="og:description" content="Find a test case in Excel, a bug note, a log line or a screenshot of an error by ID or by describing it, on Windows. Free, open-source search for QA.">
+  <meta property="og:url" content="{{SITE_URL}}/find-test-cases-and-logs-qa">
+  <meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "For QA testers: find test cases, bug notes and log lines fast",
+      "description": "Find a test case in Excel, a bug note, a log line or a screenshot of an error by ID or by describing it, on Windows. Free, open-source search for QA.",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "Hunch contributors"
+      },
+      "image": "{{SITE_URL}}/assets/og.png",
+      "mainEntityOfPage": "{{SITE_URL}}/find-test-cases-and-logs-qa",
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "QA testers and software testers"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I find a test case across many Excel files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Point Hunch at the folder with your test case spreadsheets. Search the test case ID for an exact match, or describe what the test checks. Hunch shows the file, the sheet and the rows that matched."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Hunch search large log files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hunch skips text, log and data files larger than 2 MB to keep indexing light. For larger logs, use PowerShell's Select-String or your log viewer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I search the text inside bug screenshots?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Turn on OCR in Hunch's Settings and it reads text in screenshots with the OCR built into Windows, so you can search for the error message shown in the picture."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Hunch connect to Jira or TestRail?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Hunch searches files on your PC. It can paste a test case or attach a file into Jira, TestRail or any other app's text field with Ctrl+Shift+Space."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Hunch",
+          "item": "{{SITE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Use cases",
+          "item": "{{SITE_URL}}/use-cases"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "For QA testers",
+          "item": "{{SITE_URL}}/find-test-cases-and-logs-qa"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  {{NAV}}
+
+  <main class="page">
+    <article class="narrow prose">
+      <p class="crumbs"><a href="/">Hunch</a> / <a href="/use-cases">Use cases</a></p>
+      <h1>For QA testers: find test cases, bug notes and log lines fast</h1>
+      <p class="date">Updated December 22, 2026</p>
+      <p class="lead"><strong>Short answer:</strong> QA work is spread across test case spreadsheets, bug notes, logs and screenshots. <a href="/">Hunch</a> searches all of them on your PC at once. Search for an exact ID like <code>TC-1042</code> or <code>ERR_4021</code>, or describe the test: <em>"login fails after password reset"</em>.</p>
+
+      <h2>Test cases in Excel or CSV</h2>
+      <p>Hunch reads every sheet and row of .xlsx, .xls, .ods and CSV files and shows which sheet and rows matched. Search for the test case ID or for what the test checks. <em>"Checkout with an expired card"</em> finds the test case titled <em>"Payment declined: card past expiry date"</em>. Searching by meaning needs the optional AI model, which you turn on in Settings.</p>
+      <p>If your test cases live in Jira, TestRail, Zephyr or Azure Test Plans, search them there. Hunch is for the exports, spreadsheets and notes on your PC.</p>
+
+      <h2>Log lines and error codes</h2>
+      <p>Exact strings such as error codes, request IDs and stack trace lines match exactly, so <code>ERR_4021</code> finds the line with that code. Hunch skips text, log and data files larger than 2 MB, to stay light. For a big log, use PowerShell:</p>
+      <pre><code>Select-String -Path .\logs\*.log -Pattern "ERR_4021" |
+  Select-Object Filename, LineNumber, Line</code></pre>
+
+      <h2>Screenshots of bugs</h2>
+      <p>With OCR turned on in Settings, Hunch reads the text in your screenshots. Search <em>"Payment failed"</em> and it finds the screenshot that shows that error dialog. <a href="/find-screenshot-by-text-windows">More on finding screenshots by their text</a>.</p>
+
+      <h2>Writing bug reports faster</h2>
+      <p>In Jira, Azure DevOps, GitHub or an AI chat, put the cursor in the text field and press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>. Then:</p>
+      <ul>
+        <li>type the test case and press <kbd>Enter</kbd> to paste its steps and expected result;</li>
+        <li>type the log or screenshot and press <kbd>Shift</kbd> + <kbd>Enter</kbd> to paste the file itself, which attaches it in apps that accept pasted files.</li>
+      </ul>
+      <p class="note"><strong>About AI tools:</strong> searching with Hunch never leaves your PC. Pasting is different: when you paste a passage into ChatGPT, Claude or another online AI tool, that text goes to that company under its terms. Before pasting logs with customer data, tokens or credentials, check your company's policy.</p>
+
+      <h2>Testing a search feature?</h2>
+      <p>See our list of <a href="/test-cases-for-search-functionality">test cases for search functionality</a>, with a CSV you can import into your test management tool.</p>
+
+      <h2>Questions</h2>
+      <h3>How do I find a test case across many Excel files?</h3>
+      <p>Point Hunch at the folder with your test case spreadsheets. Search the test case ID for an exact match, or describe what the test checks. Hunch shows the file, the sheet and the rows that matched.</p>
+      <h3>Can Hunch search large log files?</h3>
+      <p>Hunch skips text, log and data files larger than 2 MB to keep indexing light. For larger logs, use PowerShell's Select-String or your log viewer.</p>
+      <h3>Can I search the text inside bug screenshots?</h3>
+      <p>Yes. Turn on OCR in Hunch's Settings and it reads text in screenshots with the OCR built into Windows, so you can search for the error message shown in the picture.</p>
+      <h3>Does Hunch connect to Jira or TestRail?</h3>
+      <p>No. Hunch searches files on your PC. It can paste a test case or attach a file into Jira, TestRail or any other app's text field with Ctrl+Shift+Space.</p>
+
+      <h2>Try Hunch</h2>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any text box to paste it there.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+        {{STORE_BUTTON}}
+        <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
+      </div>
+    </article>
+  </main>
+
+  {{FOOTER}}
+</body>
+</html>

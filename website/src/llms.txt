@@ -42,6 +42,14 @@ Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 - [The best local AI file search apps for Windows]({{SITE_URL}}/best-local-ai-file-search-windows): Hunch, Kensaku, Remex, Soma Search, File Brain, PFS and BeaconFind compared
 - [Semantic search vs keyword search]({{SITE_URL}}/semantic-vs-keyword-search): how each method works, where each wins, and why hybrid search beats both
 - [Windows Search not finding files]({{SITE_URL}}/windows-search-not-finding-files): eight fixes for Windows 10 and 11
+- [How to find a document on your computer]({{SITE_URL}}/how-to-find-a-document-on-my-computer): by name, date, type, words inside, or what it was about
+- [How to search inside files for text on Windows]({{SITE_URL}}/search-text-in-files-windows): File Explorer content search, findstr, Select-String, VS Code, and search that reads PDFs
+- [How to find an invoice on your computer]({{SITE_URL}}/find-invoices-on-your-computer): by number, vendor, date or purpose, including scanned invoices
+- [Test cases for search functionality]({{SITE_URL}}/test-cases-for-search-functionality): test cases for a search feature, with a CSV
+- [Hunch use cases]({{SITE_URL}}/use-cases): lawyers, doctors, accountants, QA testers, AI users
+- [Document search for lawyers]({{SITE_URL}}/document-search-for-lawyers): find clauses and case files by meaning, offline, and what Hunch is not
+- [Document search for doctors]({{SITE_URL}}/document-search-for-doctors): find guidelines and papers offline; patient-data notes
+- [For QA testers]({{SITE_URL}}/find-test-cases-and-logs-qa): test cases in spreadsheets, log lines, bug screenshots
 - [How to search inside many Word documents at once]({{SITE_URL}}/search-inside-word-documents-windows): one document, a folder of .docx files, or every document on the PC, by words or meaning
 - [How to search inside Excel files on Windows]({{SITE_URL}}/search-inside-excel-files-windows): one workbook, a folder of workbooks, or every workbook on the PC
 - [How to search inside PDF files on Windows]({{SITE_URL}}/search-inside-pdf-files-windows): one PDF, a folder of PDFs, every PDF on the PC, and scanned PDFs
