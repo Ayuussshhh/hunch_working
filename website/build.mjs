@@ -114,6 +114,7 @@ const NAV = `<header class="nav">
       <a class="logo" href="/"><img src="/assets/hunch.svg" alt="" width="28" height="28">Hunch</a>
       <nav class="nav-links" aria-label="Main">
         <a class="hide-sm" href="/#features">Features</a>
+        <a class="hide-sm" href="/paste-into-ai">Paste into AI</a>
         <a class="hide-sm" href="/#demo">Demo</a>
         <a class="hide-sm" href="/#guides">Guides</a>
         <a class="hide-sm" href="/best-file-search-software-windows">Compare</a>
@@ -125,6 +126,7 @@ const NAV = `<header class="nav">
   </header>`;
 const FOOTER_LINKS = {
   Guides: [
+    ["/paste-files-into-chatgpt-claude-windows", "Give ChatGPT or Claude a file"],
     ["/find-file-without-knowing-name", "Find a file without its name"],
     ["/windows-search-not-finding-files", "Fix Windows Search"],
     ["/search-inside-excel-files-windows", "Search inside Excel files"],
@@ -133,6 +135,8 @@ const FOOTER_LINKS = {
     ["/find-screenshot-by-text-windows", "Find a screenshot by its text"],
   ],
   Compare: [
+    ["/best-ways-to-give-ai-your-files-windows", "Give AI your files faster"],
+    ["/hunch-vs-windows-recall", "Hunch vs Windows Recall"],
     ["/best-file-search-software-windows", "Best file search tools"],
     ["/best-local-ai-file-search-windows", "Best local AI file search"],
     ["/best-photo-search-software-windows", "Best photo search apps"],
@@ -143,6 +147,7 @@ const FOOTER_LINKS = {
   ],
   "How it works": [
     ["/what-is-hunch", "What is Hunch?"],
+    ["/paste-into-ai", "Paste into AI tools"],
     ["/semantic-vs-keyword-search", "Semantic vs keyword search"],
     ["/semantic-search-windows-without-copilot-pc", "Semantic search without Copilot+"],
     ["/privacy", "Privacy"],
@@ -296,7 +301,7 @@ const VIDEO = `
 // One sitemap per kind of page, listed from sitemap.xml (a sitemap index), so
 // Search Console can report how much of each kind is indexed.
 const kindOf = (url) =>
-  ["/", "/changelog", "/privacy", "/what-is-hunch"].includes(url) ? "pages"
+  ["/", "/changelog", "/privacy", "/what-is-hunch", "/paste-into-ai"].includes(url) ? "pages"
     : /^\/(hunch-vs-|best-)/.test(url) ? "compare"
     : "guides";
 const kinds = ["pages", "guides", "compare"];
