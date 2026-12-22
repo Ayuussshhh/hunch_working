@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  {{GOOGLE_TAG}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Search Inside Files for Text on Windows 11 and 10</title>
+  <meta name="description" content="Five ways to find text inside files on Windows: File Explorer content search, findstr, PowerShell Select-String, VS Code, and search that reads PDFs.">
+  <link rel="canonical" href="{{SITE_URL}}/search-text-in-files-windows">
+  <meta name="theme-color" content="#ffffff">
+  {{SITE_VERIFICATION}}
+  <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="icon" href="/assets/hunch.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Hunch">
+  <meta property="og:title" content="How to search inside files for text on Windows 11 and 10">
+  <meta property="og:description" content="Five ways to find text inside files on Windows: File Explorer content search, findstr, PowerShell Select-String, VS Code, and search that reads PDFs.">
+  <meta property="og:url" content="{{SITE_URL}}/search-text-in-files-windows">
+  <meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/analytics.js" defer></script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to search inside files for text on Windows 11 and 10",
+      "description": "Five ways to find text inside files on Windows: File Explorer content search, findstr, PowerShell Select-String, VS Code, and search that reads PDFs.",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "author": {
+        "@type": "Organization",
+        "name": "Hunch contributors"
+      },
+      "image": "{{SITE_URL}}/assets/og.png",
+      "mainEntityOfPage": "{{SITE_URL}}/search-text-in-files-windows"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I search for text inside files in Windows 11?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the folder in File Explorer and type content:\"your words\" in the search box. It reads inside files in indexed folders. For other folders, turn on 'Always search file names and contents' in Folder Options, or add the folder in Indexing Options."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I search all files in a folder for a string from the command line?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In Command Prompt, run findstr /s /i /m \"text\" *.* in the folder: /s includes subfolders, /i ignores case and /m lists file names. In PowerShell, use Get-ChildItem -Recurse -File | Select-String -Pattern \"text\". Both read plain text files only."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why doesn't findstr find text in Word or PDF files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Word, PDF and Excel files store text in compressed or binary formats, so findstr and Select-String can't read it. Use File Explorer's content search on an indexed folder, or an app that reads those formats, such as Hunch."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I search inside files when I don't remember the exact words?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use a search that matches meaning. Hunch, a free Windows app, finds files and passages from a description, even when they use different words."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Hunch",
+          "item": "{{SITE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "{{SITE_URL}}/#guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Search text in files",
+          "item": "{{SITE_URL}}/search-text-in-files-windows"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  {{NAV}}
+
+  <main class="page">
+    <article class="narrow prose">
+      <p class="crumbs"><a href="/">Hunch</a> / <a href="/#guides">Guides</a></p>
+      <h1>How to search inside files for text on Windows 11 and 10</h1>
+      <p class="date">Updated December 22, 2026</p>
+      <p class="lead"><strong>Short answer:</strong> open the folder in File Explorer and type <code>content:"your words"</code> in the search box. For plain text files, the command line is faster: <code>findstr /s /i /m "your words" *.*</code>. To search Word files, PDFs and spreadsheets in every folder at once, use a search app. All five ways are below.</p>
+
+      <h2>1. File Explorer: content search</h2>
+      <ol>
+        <li>Open the folder to search. Subfolders are included.</li>
+        <li>Click the search box at the top right and type <code>content:"budget review"</code>.</li>
+        <li>Narrow it with <code>ext:.docx</code>, <code>kind:document</code> or <code>datemodified:this year</code>.</li>
+      </ol>
+      <p>This reads inside files only in indexed folders. For other folders, open <strong>⋯</strong> → <strong>Options</strong> → <strong>Search</strong> and tick <strong>Always search file names and contents</strong>. That is slow in big folders. To index a folder instead, open <strong>Indexing Options</strong> → <strong>Modify</strong>. <a href="/windows-search-not-finding-files">Fixes when it still finds nothing</a>.</p>
+
+      <h2>2. Command Prompt: findstr</h2>
+      <p>Open Command Prompt in the folder (type <code>cmd</code> in File Explorer's address bar) and run:</p>
+      <pre><code>findstr /s /i /m "budget review" *.txt *.csv *.log</code></pre>
+      <p><code>/s</code> searches subfolders, <code>/i</code> ignores case, and <code>/m</code> lists only the file names. Leave out <code>/m</code> to see the matching lines. Put words in quotes and add <code>/c:</code> to match a whole phrase: <code>findstr /s /i /c:"budget review" *.txt</code>.</p>
+      <p>findstr reads plain text only. It can't see inside Word, PDF or Excel files.</p>
+
+      <h2>3. PowerShell: Select-String</h2>
+      <pre><code>Get-ChildItem -Recurse -File -Include *.txt,*.md,*.log |
+  Select-String -Pattern "budget review" |
+  Select-Object Path, LineNumber, Line</code></pre>
+      <p>This lists each file, line number and line. Add <code>-List</code> after the pattern to show only the first match in each file. Like findstr, it reads plain text only.</p>
+
+      <h2>4. VS Code: search across a folder</h2>
+      <p>Open the folder in Visual Studio Code and press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>. It searches text and code files fast, with regular expressions and include/exclude filters. It does not read Word, PDF or Excel files.</p>
+
+      <h2>5. Every file type, every folder, by words or meaning</h2>
+      <p><a href="/">Hunch</a> is a free app that reads inside Word documents, PDFs (scanned ones too, with OCR), Excel files, slides, text and code across the folders you choose. Press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type exact words or a description, such as <em>"the budget review with the marketing cuts"</em>. It shows the matching passage, even when the file uses different words.</p>
+
+      <h2>Which way to use</h2>
+      <div class="table-scroll">
+        <table class="compare">
+          <thead><tr><th>Way</th><th>Reads Word, PDF, Excel</th><th>Subfolders</th><th>Matches meaning</th></tr></thead>
+          <tbody>
+            <tr><td>File Explorer <code>content:</code></td><td>Yes, in indexed folders</td><td>Yes</td><td>No</td></tr>
+            <tr><td>findstr</td><td>No</td><td>Yes, with <code>/s</code></td><td>No</td></tr>
+            <tr><td>PowerShell Select-String</td><td>No</td><td>Yes, with <code>-Recurse</code></td><td>No</td></tr>
+            <tr><td>VS Code</td><td>No</td><td>Yes</td><td>No</td></tr>
+            <tr><td>Hunch</td><td>Yes, and scanned PDFs</td><td>Yes</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Guides for specific file types: <a href="/search-inside-word-documents-windows">Word documents</a>, <a href="/search-inside-pdf-files-windows">PDF files</a> and <a href="/search-inside-excel-files-windows">Excel files</a>.</p>
+
+      <h2>Questions</h2>
+      <h3>How do I search for text inside files in Windows 11?</h3>
+      <p>Open the folder in File Explorer and type content:"your words" in the search box. It reads inside files in indexed folders. For other folders, turn on 'Always search file names and contents' in Folder Options, or add the folder in Indexing Options.</p>
+      <h3>How do I search all files in a folder for a string from the command line?</h3>
+      <p>In Command Prompt, run findstr /s /i /m "text" *.* in the folder: /s includes subfolders, /i ignores case and /m lists file names. In PowerShell, use Get-ChildItem -Recurse -File | Select-String -Pattern "text". Both read plain text files only.</p>
+      <h3>Why doesn't findstr find text in Word or PDF files?</h3>
+      <p>Word, PDF and Excel files store text in compressed or binary formats, so findstr and Select-String can't read it. Use File Explorer's content search on an indexed folder, or an app that reads those formats, such as Hunch.</p>
+      <h3>How do I search inside files when I don't remember the exact words?</h3>
+      <p>Use a search that matches meaning. Hunch, a free Windows app, finds files and passages from a description, even when they use different words.</p>
+
+      <h2>Try Hunch</h2>
+      <p>Hunch is free and open source for Windows 10 and 11. Pick your folders once, then press <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> and type what you remember, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any text box to paste it there.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="{{DOWNLOAD_URL}}" data-track="download_click">{{DOWNLOAD_TEXT}}</a>
+        {{STORE_BUTTON}}
+        <a class="button button-secondary" href="{{GITHUB}}" data-track="star_click">Star on GitHub</a>
+      </div>
+    </article>
+  </main>
+
+  {{FOOTER}}
+</body>
+</html>

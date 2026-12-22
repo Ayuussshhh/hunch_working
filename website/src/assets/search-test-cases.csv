@@ -1,0 +1,54 @@
+﻿ID,Area,Test case,Steps,Expected result
+SRCH-01,Search box,The search box is visible on every page where search is offered,Open each page with search,The box is visible and in the same place
+SRCH-02,Search box,The placeholder text explains what can be searched,Look at the empty box,Placeholder is shown and disappears when typing starts
+SRCH-03,Search box,Clicking the box or its shortcut focuses it,Click the box; press the search shortcut,The cursor is in the box
+SRCH-04,Search box,Enter runs the search,Type a term and press Enter,Results appear
+SRCH-05,Search box,The search button runs the search,Type a term and click the button,Same results as pressing Enter
+SRCH-06,Search box,The clear (×) button empties the box,Type a term and click ×,The box is empty and results are reset
+SRCH-07,Search box,The box accepts the maximum allowed length,Type a term at the maximum length,All characters are accepted; extra characters are blocked or trimmed with a message
+SRCH-08,Search box,The term stays in the box after searching,"Search, then look at the box",The searched term is still shown
+SRCH-09,Basic queries,Exact match,Search a term that exists exactly,"The matching item is in the results, near the top"
+SRCH-10,Basic queries,No match,Search a term that exists nowhere,"A clear 'no results' message, ideally with suggestions"
+SRCH-11,Basic queries,Case insensitive,"Search 'Invoice', 'invoice' and 'INVOICE'",The same results each time
+SRCH-12,Basic queries,Partial word,"Search the start of a word, such as 'invo'","Items with 'invoice' appear, if partial matching is intended"
+SRCH-13,Basic queries,Several words,Search two words that occur in one item,That item ranks above items with only one word
+SRCH-14,Basic queries,Phrase in quotes,"Search ""late payment fee"" in quotes",Only items with that exact phrase
+SRCH-15,Basic queries,Spelling mistake,Search 'invocie',"The right results, or a 'Did you mean invoice?' suggestion"
+SRCH-16,Basic queries,Plural and singular,Search 'invoice' and 'invoices',Both find the same items
+SRCH-17,Basic queries,Numbers and codes,Search an ID such as 'INV-1042' or 'ERR_4021',The item with that exact code
+SRCH-18,Basic queries,Synonyms (if supported),Search 'car' where items say 'vehicle',Matching items appear
+SRCH-19,Special and unusual input,Empty search,Press Enter with an empty box,"Nothing happens, or a prompt to type something; no error"
+SRCH-20,Special and unusual input,Spaces only,Search '   ',Treated as empty; no error
+SRCH-21,Special and unusual input,Leading and trailing spaces,Search '  invoice  ',Same results as 'invoice'
+SRCH-22,Special and unusual input,Special characters,Search '!@#$%^&*()',No error; no results or matching items
+SRCH-23,Special and unusual input,SQL injection text,"Search ""' OR 1=1 --""","Treated as plain text; no error, no data exposed"
+SRCH-24,Special and unusual input,Script injection text,Search '<script>alert(1)</script>',Shown as plain text; no script runs
+SRCH-25,Special and unusual input,Very long input,"Paste 5,000 characters",Input is limited or handled; no crash or timeout
+SRCH-26,Special and unusual input,Non-English text,"Search in another script, such as 'Überweisung' or 'चालान'",Matching items appear; characters display correctly
+SRCH-27,Special and unusual input,Emoji,Search '📄 report',No error
+SRCH-28,Special and unusual input,Wildcards,Search 'inv*',Wildcard works if supported; otherwise treated as text
+SRCH-29,Results and ranking,Most relevant first,Search a term with a clear best match,The best match is first
+SRCH-30,Results and ranking,Matching words are highlighted,Search a term,The term is highlighted in each result
+SRCH-31,Results and ranking,Each result shows enough to choose,Look at a result,"Title, snippet with the match, and type or location"
+SRCH-32,Results and ranking,Result count is right,Search a term with a known number of matches,The count shown equals the real number
+SRCH-33,Results and ranking,Clicking a result opens the right item,Click several results,Each opens the item it describes
+SRCH-34,Results and ranking,Deleted items do not appear,"Delete an item, then search for it",It is gone from the results
+SRCH-35,Results and ranking,New items appear,"Add an item, then search for it","It appears, within the stated indexing delay"
+SRCH-36,Results and ranking,Restricted items are hidden,Search as a user without access to an item,"The item does not appear, even in counts or suggestions"
+SRCH-37,"Filters, sorting and pages",A filter narrows the results,"Search, then apply a filter (type, date, category)",Only matching results remain
+SRCH-38,"Filters, sorting and pages",Several filters together,Apply two filters,Results match both
+SRCH-39,"Filters, sorting and pages",Clearing filters,Clear all filters,The full result list returns
+SRCH-40,"Filters, sorting and pages",Sorting,"Sort by date, then by relevance",Order changes correctly each time
+SRCH-41,"Filters, sorting and pages",Next and previous pages,Move through result pages,No result repeats or goes missing between pages
+SRCH-42,"Filters, sorting and pages",Filters survive paging,"Filter, then go to page 2",The filter still applies
+SRCH-43,Suggestions and history,Suggestions appear while typing,Type the first letters of a known term,Relevant suggestions appear quickly
+SRCH-44,Suggestions and history,Choosing a suggestion,Click or arrow to a suggestion and press Enter,Searches for that suggestion
+SRCH-45,Suggestions and history,Keyboard navigation,Use the arrow keys and Esc in the suggestion list,Arrows move; Esc closes the list
+SRCH-46,Suggestions and history,Recent searches,"Search, leave and come back","Recent searches are shown if the feature exists, and can be cleared"
+SRCH-47,"Speed, reliability and accessibility",Response time,Search common terms,"Results within the target time, such as under 1 second"
+SRCH-48,"Speed, reliability and accessibility",Many users at once,Run searches under expected load,Response time stays within target
+SRCH-49,"Speed, reliability and accessibility",Slow or lost connection,Search with the network throttled or off,A clear message; no endless spinner
+SRCH-50,"Speed, reliability and accessibility",Typing fast,Type and change the term quickly,"Results match the final term, not an earlier one"
+SRCH-51,"Speed, reliability and accessibility",Screen reader,Use the search with a screen reader,The box has a label; the result count and results are announced
+SRCH-52,"Speed, reliability and accessibility",Keyboard only,Search and open a result without a mouse,"Every step works with Tab, arrows and Enter"
+SRCH-53,"Speed, reliability and accessibility",Zoom and small screens,Search at 200% zoom and on a phone,Nothing overlaps or is cut off

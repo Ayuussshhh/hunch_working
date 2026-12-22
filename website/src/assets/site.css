@@ -133,7 +133,7 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 @media (max-width: 760px) { .faq { grid-template-columns: minmax(0, 1fr); } }
 
 /* Guides */
-.guides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 48px; margin-top: 20px; }
+.guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 48px; margin-top: 20px; }
 .guides h3 { font-size: 16px; font-weight: 600; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .guides ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .guides li { padding: 7px 0; }
@@ -159,7 +159,7 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 
 /* Footer */
 .footer { border-top: 1px solid var(--line); padding: 48px 0 64px; font-size: 14px; color: var(--ink-3); }
-.footer .container { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 32px 28px; }
+.footer .container { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(5, minmax(0, 1fr)); gap: 32px 28px; }
 .footer .logo { color: var(--ink); }
 .footer .container > div p { margin-top: 12px; max-width: 18em; }
 .footer nav { display: grid; align-content: start; gap: 9px; }
@@ -187,6 +187,8 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 .prose ul, .prose ol { padding-left: 22px; margin-bottom: 16px; }
 .prose li + li { margin-top: 6px; }
 .prose code { background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+.prose pre { background: var(--soft); border-radius: 6px; padding: 14px 16px; margin: 16px 0; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; white-space: pre; }
 .table-scroll { overflow-x: auto; margin: 20px 0 28px; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
