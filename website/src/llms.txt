@@ -27,6 +27,7 @@ Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 - File types: PDF, DOCX, PPTX, XLSX, XLS, ODS, TXT, MD, HTML, CSV, JSON, SQL, source code, JPG, PNG, WEBP, BMP, MP3, WAV, FLAC, OGG, M4A, MP4, MOV, MKV.
 - The whole index is one local database file in the app data folder.
 - Difference from Windows Search: Windows Search matches the words typed; Hunch also understands meaning, reads text in images, looks inside recordings, and ranks both kinds of match together.
+- Difference from Windows Recall: Recall saves screenshots of the screen every few seconds and needs a Copilot+ PC; Hunch takes no screenshots, searches the files in chosen folders, and runs on any 64-bit Windows 10 or 11 PC.
 - Difference from Everything (voidtools): Everything finds files by name instantly; Hunch finds files by their contents and meaning. Many people use both.
 - Limits: no HEIC or RAW photos yet, no email search, no face recognition, files over 80 MB are skipped (text, code and data files over 2 MB), audio is matched on its first 30 seconds and video on up to eight frames.
 - Not related to other products called Hunch. It was previously called Atlas.
@@ -45,6 +46,7 @@ Full text of every page, for AI assistants: {{SITE_URL}}/llms-full.txt
 - [How to search photos by description on a Windows PC]({{SITE_URL}}/find-photos-by-description-windows): local and cloud options compared, what to type, and iPhone HEIC photos
 - [How to find a screenshot by the text in it]({{SITE_URL}}/find-screenshot-by-text-windows): where Windows saves screenshots, and searching them with OCR
 - [The best AI photo search software for Windows]({{SITE_URL}}/best-photo-search-software-windows): Hunch, Lap, Windows Photos, PhotoCHAT, PixaFind, Immich, digiKam and Pitara compared
+- [Hunch vs Windows Recall]({{SITE_URL}}/hunch-vs-windows-recall): searching saved files instead of screen snapshots, on any PC instead of only Copilot+ PCs
 - [Hunch vs Everything vs Windows Search]({{SITE_URL}}/hunch-vs-everything-vs-windows-search): which Windows search tool to use when
 - [The best file search software for Windows]({{SITE_URL}}/best-file-search-software-windows): eleven tools compared on file names, contents, AI search, OCR, price and license
 - [Hunch vs AnyTXT Searcher]({{SITE_URL}}/hunch-vs-anytxt-searcher): two free full-text search apps compared
