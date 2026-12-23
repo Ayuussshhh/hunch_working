@@ -35,6 +35,21 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 .nav-links a.button { color: #fff; }
 @media (max-width: 860px) { .nav-links .hide-sm { display: none; } .nav-links { gap: 18px; } }
 
+/* GitHub star button: "Star | count", like GitHub's own */
+.gh-star { display: inline-flex; align-items: stretch; height: 30px; border: 1px solid #d0d7de; border-radius: 6px; overflow: hidden; font: 600 13px var(--sans); color: #24292f !important; text-decoration: none; background: #f6f8fa; transition: border-color .15s; }
+.gh-star:hover { border-color: #8c959f; }
+.gh-star-label { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; }
+.gh-star-label svg { width: 15px; height: 15px; }
+.gh-star-label span::before { content: "\2605"; color: #d4a72c; margin-right: 4px; }
+.gh-star-count { display: inline-flex; align-items: center; padding: 0 10px; background: #fff; border-left: 1px solid #d0d7de; font-variant-numeric: tabular-nums; }
+.gh-star-count[hidden] { display: none; }
+.gh-star-large { height: 36px; font-size: 15px; }
+.gh-star-large .gh-star-label { padding: 0 14px; }
+.gh-star-large .gh-star-count { padding: 0 14px; }
+.star-ask { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; color: var(--ink-3); font-size: 14px; }
+.closing .star-ask { justify-content: center; }
+@media (max-width: 860px) { .nav-links .gh-star-label > span { display: none; } }
+
 /* Buttons */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 4px; font: 15px var(--sans); text-decoration: none; white-space: nowrap; }
 .button svg { width: 16px; height: 16px; flex: none; }

@@ -48,6 +48,14 @@ async function fetchGitHub(url, as = "json") {
 }
 
 // ---- Data from the app repository ----
+const repoInfo = await fetchGitHub(`https://api.github.com/repos/${REPO}`);
+const stars = Number.isFinite(repoInfo?.stargazers_count) ? repoInfo.stargazers_count : null;
+const GITHUB_MARK = `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`;
+// A GitHub-style "Star | count" button. The count is filled in at build time and
+// refreshed in the browser by /assets/stars.js.
+const starButton = (extra = "") => `<a class="gh-star${extra}" href="${GITHUB}" data-track="star_click" aria-label="Star Hunch on GitHub${stars !== null ? `, ${stars} stars` : ""}">`
+  + `<span class="gh-star-label">${GITHUB_MARK}<span>Star</span></span>`
+  + `<span class="gh-star-count" data-stars${stars === null ? " hidden" : ""}>${stars ?? ""}</span></a>`;
 const releases = ((await fetchGitHub(`https://api.github.com/repos/${REPO}/releases?per_page=50`)) ?? [])
   .filter((r) => !r.draft && !r.prerelease);
 const latest = releases[0];
@@ -119,10 +127,11 @@ const NAV = `<header class="nav">
         <a class="hide-sm" href="/#guides">Guides</a>
         <a class="hide-sm" href="/best-file-search-software-windows">Compare</a>
         <a class="hide-sm" href="/changelog">Changelog</a>
-        <a class="hide-sm" href="${GITHUB}" data-track="github_click">GitHub</a>
+        ${starButton()}
         <a class="button button-primary button-small" href="${downloadUrl}" data-track="download_click">${installer ? "Download" : "Get Hunch"}</a>
       </nav>
     </div>
+    <script src="/assets/stars.js" defer></script>
   </header>`;
 const FOOTER_LINKS = {
   Guides: [
@@ -187,6 +196,7 @@ const FOOTER = `<footer class="footer">
 const tokens = {
   SITE_URL,
   GITHUB,
+  STAR_BUTTON: starButton(" gh-star-large"),
   // Goes right after <head>. Consent Mode v2 starts "denied" (or "granted" for a
   // visitor who already accepted). The GTM container loads after the page.
   GOOGLE_TAG: GTM_ID
