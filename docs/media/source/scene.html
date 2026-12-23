@@ -96,9 +96,9 @@ const HITS1=[
  {n:"Flat inventory 2025.pdf",p:"Documents › House",s:"Kitchen: stainless sink with single-lever mixer, minor limescale, no visible leaks at check-in.",g:"Page 3",c:"#d93025"},
 ];
 const HITS2=[
- {n:"Flat lease 2025.pdf",p:"Documents › House",s:"Either party may end this tenancy after six months by giving two months' written notice.",m:"tenancy",g:"Page 4",c:"#d93025"},
- {n:"Lease renewal letter.docx",p:"Documents › House",s:"We are happy to renew the lease for a further twelve months on the same terms.",g:"Page 1",c:"#2b6cd4"},
- {n:"Deposit protection certificate.pdf",p:"Downloads",s:"Your deposit of £1,450 is protected under a government-approved scheme.",g:"Page 1",c:"#d93025"},
+ {n:"Resume 2026.pdf",p:"Documents › Jobs",s:"Product designer with six years in fintech. Led the redesign of a payments app used by two million people.",g:"Page 1",c:"#d93025"},
+ {n:"Cover letter - Northwind.docx",p:"Documents › Jobs",s:"I'm applying for the Senior Product Designer role because I have spent six years making payments simple.",g:"Page 1",c:"#2b6cd4"},
+ {n:"Portfolio case studies.pptx",p:"Documents › Jobs",s:"Case study 1: checkout redesign cut payment drop-off by 18%.",g:"Slide 3",c:"#c4501b"},
 ];
 const PASSAGE="Call-out fee £65 includes inspection of the kitchen mixer tap and replacement of the cartridge if required. Parts: cartridge £18. Labour £45 per hour, minimum one hour.";
 
@@ -165,14 +165,18 @@ function render(t){
   }
   else if(t<10.5) comp=`<span class="ph">Message</span>`;
   else {
-    const L2="Summarise the notice period in this lease.";
+    const L2="Tailor my résumé to this role.";
     comp=esc(typed(L2,t,10.5,26))+caret;
     if(t>=15.15){const p=out(prog(t,15.15,15.45));
-      chip=`<div class="chip" style="opacity:${p};transform:translateY(${(1-p)*8}px)"><div class="ic">PDF</div><div><b>Flat lease 2025.pdf</b><span>PDF · 312 KB</span></div></div><br>`;}
+      chip=`<div class="chip" style="opacity:${p};transform:translateY(${(1-p)*8}px)"><div class="ic">PDF</div><div><b>Resume 2026.pdf</b><span>PDF · 148 KB</span></div></div><br>`;}
   }
   // window entrance
   const we=out(prog(t,0,.6));
-  const msgs=`<div class="msgs"><div class="me">My kitchen tap has been dripping for weeks. A plumber sent me a quote.</div><div class="ai"><b></b><div>I can check it for you. Paste the quote and I'll go through each line.</div></div></div>`;
+  // two conversations: the plumber's quote, then a job application (crossfade at 10s)
+  const m2=prog(t,10.0,10.4);
+  const chatA=`<div class="me">My kitchen tap has been dripping for weeks. A plumber sent me a quote.</div><div class="ai"><b></b><div>I can check it for you. Paste the quote and I'll go through each line.</div></div>`;
+  const chatB=`<div class="me">I want to apply for this job: Senior Product Designer at Northwind. Payments app, 5+ years.</div><div class="ai"><b></b><div>Good match. Share your résumé and I'll tailor it to the role.</div></div>`;
+  const msgs=`<div class="msgs" style="opacity:${t<10.2?1-m2:m2}">${t<10.2?chatA:chatB}</div>`;
   const win=`<div class="win" style="opacity:${we};transform:translateY(${(1-we)*30}px)">
     <div class="bar"><div class="tab"><i></i>AI chat</div><div class="ctrls"><span>—</span><span>☐</span><span>✕</span></div></div>
     <div class="addr"><div>chat.example.com</div></div>
@@ -180,7 +184,7 @@ function render(t){
     <div class="composer">${chip}${comp}<div class="send">${SEND}</div></div></div>`;
 
   const s1=spot(t,3.05,"plumber quote",3.6,HITS1,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",7.6);
-  const s2=spot(t,12.55,"the lease",13.05,HITS2,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",15.0);
+  const s2=spot(t,12.55,"my resume",13.05,HITS2,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",15.0);
 
   const k=keys(t,2.75,["Ctrl","Shift","Space"],"")+keys(t,7.45,["Enter"],"pastes the passage")
         +keys(t,12.25,["Ctrl","Shift","Space"],"")+keys(t,14.85,["Shift","Enter"],"attaches the whole file");
@@ -190,7 +194,7 @@ function render(t){
     [2.55,4.4,'Press <span>Ctrl + Shift + Space</span> where you type'],
     [4.6,7.2,'Describe it. Hunch finds it <span>by meaning</span>.<small>Searches your PC, offline. Nothing is uploaded.</small>'],
     [7.5,9.9,'<span>Enter</span> pastes the exact passage'],
-    [10.3,14.6,'Need the whole file instead?<small>Same shortcut. Then Shift + Enter.</small>'],
+    [10.5,14.6,'Applying for a job? Attach your résumé.<small>Same shortcut, then Shift + Enter for the whole file.</small>'],
     [14.8,16.9,'<span>Shift + Enter</span> attaches the file'],
   ]);
   const fade=t>=T_END-.2?1-prog(t,T_END-.2,T_END+.2):1;

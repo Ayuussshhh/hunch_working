@@ -15,7 +15,7 @@ Free · Open source · Runs offline on your PC · Windows 10 and 11
 
 **[Download for Windows](https://github.com/Keystones-Lab/hunch/releases/latest)** · [Website](https://hunch.ayushhh.me) · [Paste into AI tools](https://hunch.ayushhh.me/paste-into-ai) · [Changelog](https://hunch.ayushhh.me/changelog) · [Good first issues](https://github.com/Keystones-Lab/hunch/labels/good%20first%20issue)
 
-<a href="https://hunch.ayushhh.me/paste-into-ai"><img src="docs/media/hunch-paste-demo.gif" alt="In an AI chat, Ctrl+Shift+Space opens Hunch; typing &quot;plumber quote&quot; finds the quote PDF, Enter pastes its passage into the message, and Shift+Enter attaches a whole lease PDF." width="820"></a>
+<a href="https://hunch.ayushhh.me/paste-into-ai"><img src="docs/media/hunch-paste-demo.gif" alt="In an AI chat, Ctrl+Shift+Space opens Hunch; typing &quot;plumber quote&quot; finds the quote PDF, Enter pastes its passage into the message, and in a job-application chat, Shift+Enter attaches the whole résumé PDF." width="820"></a>
 
 <sub>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any text box, describe the file, press <kbd>Enter</kbd>.</sub>
 
