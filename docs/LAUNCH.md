@@ -2,7 +2,7 @@
 
 The goal is users, then GitHub stars, suggestions and contributors, in that order. Stars follow people who used the app and liked it. Four rules:
 
-1. **Lead with the paste moment, not the technology.** In ChatGPT, press Ctrl+Shift+Space, type "the plumber's quote", press Enter, and the quote's text is in the message box. Nobody else does this on Windows. Search by meaning is the reason it works, so it comes second.
+1. **Lead with the paste moment, not the technology.** In ChatGPT, press Ctrl+Shift+Space, type "refund policy", press Enter, and the policy's exact wording is in the message box. Nobody else does this on Windows. Search by meaning is the reason it works, so it comes second.
 2. **Say private, free and open source in the first line.** That is what developer communities share.
 3. **Launch in one focused week, one channel a day,** and reply to every comment the same day.
 4. **Never fake activity.** No bought stars, no friends posting as "users", no sock-puppet comments. Communities detect it and it gets the project banned. Real issues from real users are worth more.
@@ -27,11 +27,11 @@ Record real screens with OBS at 1080p. Use real files, not mock-ups: people noti
 
 | Time | On screen |
 |---|---|
-| 0–3s | ChatGPT open, typing "Is this quote fair? " |
+| 0–3s | ChatGPT open, drafting a reply to a customer: "Base the reply on our policy: " |
 | 3–6s | Press Ctrl+Shift+Space: the bar opens under the cursor |
-| 6–10s | Type "plumber quote" → *plumber quote - March.pdf* with its matching line |
+| 6–10s | Type "refund policy" → *Refund policy 2026.docx* with its matching line |
 | 10–12s | Press Enter: the text appears in the ChatGPT box |
-| 12–16s | Shift+Enter on a PDF in Claude: the file attaches |
+| 12–16s | In Claude, "tailor my résumé to this role": Shift+Enter attaches Resume.pdf |
 | 16–20s | Text overlay: "Hunch · free, open source, offline · hunch.ayushhh.me" |
 
 Make it with ScreenToGif, under 5 MB, 800 px wide.
@@ -54,7 +54,7 @@ Post as yourself and say plainly that you built it. Change the wording to your o
 
 **Text:**
 
-> I kept doing the same thing ten times a day: switch to Explorer, find a file, open it, copy a paragraph, switch back to ChatGPT, paste. Hunch makes that one step. Press Ctrl+Shift+Space in any text box, type what you remember ("the plumber's quote", "notes on the Q3 budget"), and Enter pastes the matching passage where you were typing. Shift+Enter pastes the whole file instead, so chat apps attach it.
+> I kept doing the same thing ten times a day: switch to Explorer, find a file, open it, copy a paragraph, switch back to ChatGPT, paste. Hunch makes that one step. Press Ctrl+Shift+Space in any text box, type what you remember ("our refund policy", "notes on the Q3 budget"), and Enter pastes the matching passage where you were typing. Shift+Enter pastes the whole file instead, so chat apps attach it.
 >
 > It finds things by meaning, not just file names: EmbeddingGemma runs locally through ONNX Runtime, SQLite FTS5 handles exact words, and Reciprocal Rank Fusion merges the two. It reads Word, PDF, Excel, slides, code, and also images, audio and video.
 >
@@ -96,7 +96,7 @@ Read each subreddit's rules first. Some only allow self-promotion on a set weekd
 
 > I got tired of dragging files into ChatGPT.
 >
-> So now I press Ctrl+Shift+Space in the chat box, type "the plumber's quote", and hit Enter. The text is pasted.
+> So now I press Ctrl+Shift+Space in the chat box, type "refund policy", and hit Enter. The exact clause is pasted.
 >
 > It searches by meaning, offline, with Google's EmbeddingGemma. Free and open source for Windows.
 >
