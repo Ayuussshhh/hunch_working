@@ -90,17 +90,17 @@ const SEARCH_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="#666" stroke-wid
 const SEND='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 
 const HITS1=[
- {n:"plumber quote - March.pdf",p:"Downloads",s:'Call-out fee £65 includes inspection of the kitchen mixer tap and replacement of the cartridge if required.',m:"quote",g:"Page 1",c:"#d93025"},
- {n:"Home repairs.docx",p:"Documents › House",s:"Kitchen tap drips when closed. Turn off the isolation valve under the counter, take the handle off and replace the washer.",g:"Page 2",c:"#2b6cd4"},
- {n:"Boiler service invoice.pdf",p:"Documents › House",s:"Annual boiler service £85, flue check included. Next service due March.",g:"Page 1",c:"#d93025"},
- {n:"Flat inventory 2025.pdf",p:"Documents › House",s:"Kitchen: stainless sink with single-lever mixer, minor limescale, no visible leaks at check-in.",g:"Page 3",c:"#d93025"},
+ {n:"Refund policy 2026.docx",p:"Documents › Company",s:"Customers can request a full refund within 30 days of purchase. After 30 days, we offer store credit for up to 90 days.",m:"refund",g:"Page 2",c:"#2b6cd4"},
+ {n:"Terms of service.pdf",p:"Documents › Company",s:"Section 7. Cancellations and refunds: annual plans can be cancelled at any time; unused months are credited.",g:"Page 6",c:"#d93025"},
+ {n:"Support replies.xlsx",p:"Documents › Support",s:"Sheet Replies, rows 12-14: Late refund request. Thank the customer, explain store credit, offer a discount code.",g:"Sheet 1",c:"#1e7e45"},
+ {n:"Q3 support report.pdf",p:"Downloads",s:"Refund requests fell 12% after the new 30-day policy was published in July.",g:"Page 4",c:"#d93025"},
 ];
 const HITS2=[
  {n:"Resume 2026.pdf",p:"Documents › Jobs",s:"Product designer with six years in fintech. Led the redesign of a payments app used by two million people.",g:"Page 1",c:"#d93025"},
  {n:"Cover letter - Northwind.docx",p:"Documents › Jobs",s:"I'm applying for the Senior Product Designer role because I have spent six years making payments simple.",g:"Page 1",c:"#2b6cd4"},
  {n:"Portfolio case studies.pptx",p:"Documents › Jobs",s:"Case study 1: checkout redesign cut payment drop-off by 18%.",g:"Slide 3",c:"#c4501b"},
 ];
-const PASSAGE="Call-out fee £65 includes inspection of the kitchen mixer tap and replacement of the cartridge if required. Parts: cartridge £18. Labour £45 per hour, minimum one hour.";
+const PASSAGE="Customers can request a full refund within 30 days of purchase. After 30 days, we offer store credit for up to 90 days. Refunds go back to the original payment method within 5 to 7 business days.";
 
 function hitsHTML(list,count,sel){
   return list.slice(0,count).map((h,i)=>{
@@ -153,7 +153,7 @@ function render(t){
   }
 
   // composer contents over time
-  const L1="Is this plumber's quote fair? ";
+  const L1="Base the reply on our policy: ";
   let comp="", chip="";
   const blink=Math.floor(t*2.2)%2?1:0;
   const caret=`<span class="caret" style="opacity:${blink}"></span>`;
@@ -172,9 +172,9 @@ function render(t){
   }
   // window entrance
   const we=out(prog(t,0,.6));
-  // two conversations: the plumber's quote, then a job application (crossfade at 10s)
+  // two conversations: a customer refund reply, then a job application (crossfade at 10s)
   const m2=prog(t,10.0,10.4);
-  const chatA=`<div class="me">My kitchen tap has been dripping for weeks. A plumber sent me a quote.</div><div class="ai"><b></b><div>I can check it for you. Paste the quote and I'll go through each line.</div></div>`;
+  const chatA=`<div class="me">A customer is asking for a refund 45 days after buying. Draft a polite reply.</div><div class="ai"><b></b><div>Happy to. Paste your refund policy so the reply matches it exactly.</div></div>`;
   const chatB=`<div class="me">I want to apply for this job: Senior Product Designer at Northwind. Payments app, 5+ years.</div><div class="ai"><b></b><div>Good match. Share your résumé and I'll tailor it to the role.</div></div>`;
   const msgs=`<div class="msgs" style="opacity:${t<10.2?1-m2:m2}">${t<10.2?chatA:chatB}</div>`;
   const win=`<div class="win" style="opacity:${we};transform:translateY(${(1-we)*30}px)">
@@ -183,7 +183,7 @@ function render(t){
     <div class="chat">${msgs}</div>
     <div class="composer">${chip}${comp}<div class="send">${SEND}</div></div></div>`;
 
-  const s1=spot(t,3.05,"plumber quote",3.6,HITS1,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",7.6);
+  const s1=spot(t,3.05,"refund policy",3.6,HITS1,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",7.6);
   const s2=spot(t,12.55,"my resume",13.05,HITS2,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",15.0);
 
   const k=keys(t,2.75,["Ctrl","Shift","Space"],"")+keys(t,7.45,["Enter"],"pastes the passage")
