@@ -91,7 +91,7 @@ word "bit"      →  row 12, row 15</pre>
     content, path, name, line_start, line_end,
     page_number, slide_number, file_type
 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)</pre>
-    <p>Suppose a PDF page contains “Bit manipulation in Rust.” and the file is <code>C:\Users\HP\Desktop\notes.pdf</code>, page 2. The row’s searchable tokens are roughly the stems of <code>bit</code>, <code>manipulation</code>, <code>in</code>, <code>rust</code>. The path is stored but not tokenized. Page number <code>2</code> is stored but not tokenized.</p>
+    <p>Suppose a PDF page contains “Bit manipulation in Rust.” and the file is <code>C:\Users\Sam\Desktop\notes.pdf</code>, page 2. The row’s searchable tokens are roughly the stems of <code>bit</code>, <code>manipulation</code>, <code>in</code>, <code>rust</code>. The path is stored but not tokenized. Page number <code>2</code> is stored but not tokenized.</p>
     <p>Very common words are still indexed. This schema does not set a stop-word list. The word “in” is a token. FTS5 still works; the posting list for “in” is just large.</p>
     <p>On re-index, <code>clear_document_chunks</code> runs <code>DELETE FROM chunks_fts WHERE path = ?1</code> first. FTS5 supports DELETE on a table that stores its own content (this one does). The delete removes those rows and updates the word lists. Then new inserts rebuild the entries for that path. Other files stay untouched.</p>
 
@@ -177,7 +177,7 @@ LIMIT ?2</pre>
     </ul>
 
     <h2>A worked example</h2>
-    <p>File <code>C:\Users\HP\Desktop\bits.md</code>, contents:</p>
+    <p>File <code>C:\Users\Sam\Desktop\bits.md</code>, contents:</p>
     <pre>Line 1: Bit manipulation
 Line 2: packs flags into an integer.</pre>
     <p>It is under 40 lines, so <code>chunk_plain_text</code> makes one chunk with <code>line_start = 1</code> and <code>line_end = 2</code>.</p>
