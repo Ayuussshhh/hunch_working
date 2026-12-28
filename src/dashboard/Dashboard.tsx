@@ -6,7 +6,7 @@ import { onEvent } from "../api/events";
 import { Icon } from "../components/Icon";
 import Onboarding from "../onboarding/Onboarding";
 import { onboarding } from "../onboarding/onboarded";
-import SettingsPanel from "../settings/SettingsPanel";
+import { SettingsPage, type SettingsTab } from "../settings/SettingsPage";
 import { useAppInfo } from "../settings/useAppInfo";
 import { useSettings } from "../settings/useSettings";
 import "../styles/app.css";
@@ -31,11 +31,11 @@ export default function Dashboard() {
   const metrics = useSystemMetrics(view === "system");
   const semantic = useSemanticStatus();
   const setup = useAiSetup(semantic.refresh);
-  const { info, setAutostart } = useAppInfo();
+  const { info, setAutostart, changeShortcut } = useAppInfo();
   const settings = useSettings();
   const [libraryFilter, setLibraryFilter] = useState("");
   const [openError, setOpenError] = useState<string | null>(null);
-  const [showSettings, setShowSettings] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>("shortcuts");
   const [onboardingStep, setOnboardingStep] = useState<number | null>(() => (onboarding.done() ? null : 0));
 
   function closeOnboarding() {
@@ -55,17 +55,14 @@ export default function Dashboard() {
 
   // The tray menu's Settings item.
   useEffect(() => {
-    const unlisten = onEvent("open-settings", () => setShowSettings(true));
+    const unlisten = onEvent("open-settings", () => setView("settings"));
     return () => { void unlisten.then(stop => stop()); };
   }, []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const isMod = event.ctrlKey || event.metaKey;
-      const kCombo = isMod && event.key.toLowerCase() === "k";
-      const shiftSpace =
-        isMod && event.shiftKey && event.code === "Space";
-      if (kCombo || shiftSpace) {
+      if (isMod && event.key.toLowerCase() === "k") {
         event.preventDefault();
         void openSpotlight();
       }
@@ -77,7 +74,7 @@ export default function Dashboard() {
   return (
     <div className="app">
       <Sidebar view={view} onNavigate={setView} index={index} settings={settings} semantic={semantic}
-        onSettings={() => setShowSettings(true)} onGettingStarted={() => setOnboardingStep(0)} />
+        onAiSettings={() => { setSettingsTab("ai"); setView("settings"); }} onGettingStarted={() => setOnboardingStep(0)} />
 
       <main className="main">
         {openError ? (
@@ -95,21 +92,13 @@ export default function Dashboard() {
             filter={libraryFilter} setFilter={setLibraryFilter} onOpen={path => void openFile(path)} />
         ) : view === "activity" ? (
           <ActivityPage {...activity} />
-        ) : (
+        ) : view === "system" ? (
           <SystemPage {...metrics} />
+        ) : (
+          <SettingsPage tab={settingsTab} setTab={setSettingsTab} api={settings} status={semantic} setup={setup} info={info}
+            setAutostart={setAutostart} changeShortcut={changeShortcut} onIndex={index.start} />
         )}
       </main>
-      {showSettings ? (
-        <SettingsPanel
-          api={settings}
-          status={semantic}
-          setup={setup}
-          info={info}
-          setAutostart={setAutostart}
-          onIndex={index.start}
-          onClose={() => setShowSettings(false)}
-        />
-      ) : null}
       {onboardingStep !== null ? (
         <Onboarding
           settings={settings}

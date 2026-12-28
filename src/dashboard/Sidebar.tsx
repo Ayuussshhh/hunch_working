@@ -4,7 +4,7 @@ import { Icon, type IconName } from "../components/Icon";
 import type { SettingsApi } from "../settings/useSettings";
 import type { IndexApi } from "./useIndex";
 
-export type View = "search" | "library" | "activity" | "system";
+export type View = "search" | "library" | "activity" | "system" | "settings";
 
 const VIEWS: { id: View; label: string; icon: IconName }[] = [
   { id: "search", label: "Search", icon: "search" },
@@ -19,12 +19,13 @@ interface Props {
   index: IndexApi;
   settings: SettingsApi;
   semantic: SemanticStatus;
-  onSettings: () => void;
+  /** Opens Settings where AI search is turned on. */
+  onAiSettings: () => void;
   onGettingStarted: () => void;
 }
 
 /** Navigation, and what the index is doing. */
-export function Sidebar({ view, onNavigate, index, settings, semantic, onSettings, onGettingStarted }: Props) {
+export function Sidebar({ view, onNavigate, index, settings, semantic, onAiSettings, onGettingStarted }: Props) {
   const roots = settings.settings?.roots ?? [];
   const paused = settings.state.paused;
   const indexStatus = paused
@@ -49,9 +50,10 @@ export function Sidebar({ view, onNavigate, index, settings, semantic, onSetting
       </nav>
 
       <div className="sidebar-foot">
-        {semantic.state !== "ready" ? <SemanticPill status={semantic} onClick={() => onSettings()} /> : null}
+        {semantic.state !== "ready" ? <SemanticPill status={semantic} onClick={onAiSettings} /> : null}
         <button type="button" className="nav-item" onClick={() => onGettingStarted()}><Icon name="help" />Getting started</button>
-        <button type="button" className="nav-item" onClick={() => onSettings()}><Icon name="settings" />Settings</button>
+        <button type="button" aria-current={view === "settings" ? "page" : undefined}
+          className={view === "settings" ? "nav-item is-active" : "nav-item"} onClick={() => onNavigate("settings")}><Icon name="settings" />Settings</button>
       </div>
 
       <section className="index-status" aria-label="Index">
