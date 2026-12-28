@@ -29,7 +29,8 @@ Three rules keep it easy to follow:
 | `spotlight/` | The search bar that opens over other apps |
 | `search/` | What both windows use to search: running a query, result rows, the preview |
 | `ai/` | Turning on AI search and showing its status |
-| `settings/`, `onboarding/` | The settings panel and first-run setup |
+| `files/` | What you can do with found files: selecting several, copying them, showing them in their folder |
+| `settings/`, `onboarding/` | The Settings page and first-run setup |
 | `components/`, `lib/`, `styles/` | Icons, formatting and file kinds, CSS |
 
 Dashboard state lives in hooks called by `Dashboard.tsx` (`useIndex`, `useDashboardSearch`, `useActivity`, `useSystemMetrics`), so it survives moving between pages. The pages receive it as props.
@@ -70,7 +71,14 @@ After the first run, `indexer/watcher.rs` watches the folders and calls `run.rs`
 ### Pasting a result
 
 1. The paste shortcut (`app/shortcuts.rs`) → `app/spotlight.rs`, which asks `platform/paste.rs` to remember the app in front, then opens the bar at its text box and sends `spotlight-shown`.
-2. Enter → `pasteHit` → `commands/spotlight.rs` `paste_hit` → `platform/paste.rs` hides the bar and pastes into that app.
+2. Tab adds a result to `picked` in `SpotlightWindow.tsx`.
+3. Enter → `pasteHits` → `commands/spotlight.rs` `paste_hits` joins the passages, or lists the files → `platform/paste.rs` hides the bar and pastes into that app.
+
+### Changing a shortcut
+
+1. `settings/ShortcutField.tsx` calls `recordShortcut(true)`, so `app/shortcuts.rs` lets go of the current shortcuts while it listens.
+2. The keys go to `set_shortcut`. `shortcuts.rs` checks them, registers them with Windows and saves them. If Windows refuses, the old ones stay and the error is shown.
+3. `recordShortcut(false)`, or leaving the window, takes the shortcuts back.
 
 ### Settings change
 
@@ -91,6 +99,9 @@ After the first run, `indexer/watcher.rs` watches the folders and calls `run.rs`
 | Add an event | `app.emit` in `app/`, and its name and payload in `src/api/events.ts` |
 | Add a dashboard page | a page in `src/dashboard/`, `VIEWS` in `Sidebar.tsx`, and `Dashboard.tsx` |
 | Change the database | `database.rs` (`migrate`) |
-| Change a shortcut | `app/shortcuts.rs` |
+| Change a default shortcut | `app/shortcuts.rs` |
+| Add an action on files | `src/files/FileActions.tsx` |
+| Add a setting | `src/settings/SettingsPage.tsx`, `settings.rs` |
+| Change the installer | `bundle.windows.nsis` in `tauri.conf.json`, pictures in `src-tauri/installer/` |
 
 For a longer, function-by-function walkthrough, see [docs/guide](guide/index.html). It was written for an early version, so trust this page and the code where they differ.
