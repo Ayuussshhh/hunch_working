@@ -92,10 +92,10 @@
         <tr><td>Search in the Find tab and in Spotlight</td><td>FTS on chunk text, then filename <code>LIKE</code>.</td></tr>
         <tr><td>Spotlight preview</td><td>Shows the snippet immediately, then replaces it with stored chunk text from SQLite.</td></tr>
         <tr><td>Open a file</td><td>PDFs with a page try <code>start file.pdf#page=N</code>. Otherwise the Tauri opener plugin.</td></tr>
-        <tr><td>Global shortcut</td><td>Tries <code>Ctrl+Win+Space</code>, then <code>Ctrl+Shift+Space</code>, then <code>Alt+Space</code>. First one that registers wins.</td></tr>
+        <tr><td>Global shortcut</td><td>One opens search (<code>Ctrl+Win+Space</code>, then <code>Alt+Space</code>), one opens it to paste (<code>Alt+Shift+Space</code> first). The first free one is used. Both can be changed in Settings.</td></tr>
         <tr><td>Auto-index on launch</td><td>Intentionally off. Index runs only when you click the button.</td></tr>
         <tr><td><code>debug_list_files</code></td><td>A Rust command exists. The UI never calls it.</td></tr>
-        <tr><td>Spotlight button in the header</td><td>The JSX is commented out. Ctrl+K and Ctrl+Shift+Space inside the dashboard still open it. The global shortcut also opens it.</td></tr>
+        <tr><td>Spotlight button in the header</td><td>The JSX is commented out. Ctrl+K inside the dashboard still opens it. The global shortcut also opens it.</td></tr>
       </tbody>
     </table>
 
