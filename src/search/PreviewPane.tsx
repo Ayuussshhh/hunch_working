@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
-import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import type { SearchHit } from "../api/types";
 import { FileIcon } from "../components/FileIcon";
+import { FileActions, type Notify } from "../files/FileActions";
 import { fileKind } from "../lib/fileKind";
 import { folderTrail, formatBytes } from "../lib/format";
 import { highlightPreview } from "./highlight";
@@ -21,12 +20,11 @@ interface Props {
   hit: SearchHit | undefined;
   query: string;
   onOpen: (hit: SearchHit) => void;
+  notify: Notify;
 }
 
-export function PreviewPane({ hit, query, onOpen }: Props) {
+export function PreviewPane({ hit, query, onOpen, notify }: Props) {
   const loaded = usePreview(hit, query);
-  const [revealError, setRevealError] = useState<string | null>(null);
-  useEffect(() => setRevealError(null), [hit]);
 
   if (!hit) return <aside className="preview is-empty"><p>Select a result to preview it</p></aside>;
   const data = loaded?.data;
@@ -70,10 +68,7 @@ export function PreviewPane({ hit, query, onOpen }: Props) {
         <span className="preview-facts">
           {[data?.location ?? hit.location, hit.file_type.toUpperCase(), data && data.size > 0 ? formatBytes(data.size) : ""].filter(Boolean).join(", ")}
         </span>
-        {revealError ? <span className="preview-error" role="alert">{revealError}</span> : null}
-        <button type="button" className="btn-ghost" onClick={() => {
-          revealItemInDir(hit.path).catch(() => setRevealError("The file was moved or deleted."));
-        }}>Show in folder</button>
+        <FileActions paths={[hit.path]} notify={notify} />
         <button type="button" className="btn-primary" onClick={() => onOpen(hit)}>
           {hit.page_number ? `Open page ${hit.page_number}` : "Open"}
         </button>

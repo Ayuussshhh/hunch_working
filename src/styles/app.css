@@ -97,14 +97,15 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .index-status .progress { width: 100%; margin-right: 8px; }
 
 .main { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--panel); }
-.toast { position: absolute; z-index: 5; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; max-width: 420px; padding: 8px 8px 8px 14px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--crit); box-shadow: var(--shadow); }
+.toast { position: absolute; z-index: 5; right: 16px; bottom: 72px; display: flex; align-items: center; gap: 8px; max-width: 420px; padding: 8px 8px 8px 14px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--panel); box-shadow: var(--shadow); }
+.toast.is-error { color: var(--crit); }
 
 /* ---------- Search ---------- */
 .find { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .search-box { flex: none; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 12px 0 20px; border-bottom: 1px solid var(--line); }
 .search-box > .icon { color: var(--muted); }
 .search-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 15px; }
-.search-shortcut { color: var(--muted); font-size: 12px; padding-right: 8px; }
+.search-shortcut { padding-right: 8px; }
 
 .filters { flex: none; display: flex; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--line); }
 .tab { appearance: none; height: 34px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); }
@@ -162,6 +163,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .sheet td:first-child { padding-left: 20px; }
 .preview-media { height: 100%; min-height: 160px; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--muted); padding: 20px; text-align: center; }
 .preview-note { padding: 16px 20px; color: var(--muted); }
+.preview-foot > span { flex-basis: 100%; }
 .preview-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--line); }
 .preview-facts { flex: 1; min-width: 90px; font-size: 12px; color: var(--muted); }
 .preview-error { color: var(--crit); font-size: 12px; }

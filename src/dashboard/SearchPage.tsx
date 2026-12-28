@@ -3,6 +3,8 @@ import AiSearchCard from "../ai/AiSearchCard";
 import type { AiSetup } from "../ai/useAiSetup";
 import type { SemanticStatus } from "../api/types";
 import { Icon } from "../components/Icon";
+import { Keys } from "../components/Keys";
+import { copyFilesWithNotice, showInFolder, type Notify } from "../files/FileActions";
 import { GROUPS, inGroup } from "../lib/fileKind";
 import { PreviewPane } from "../search/PreviewPane";
 import { ResultRow, SkeletonRows } from "../search/ResultRow";
@@ -20,10 +22,11 @@ interface Props {
   /** Keys of the global search shortcut, shown in the empty search box. */
   shortcut: string[] | null;
   onOpen: (path: string, pageNumber?: number | null) => void;
+  notify: Notify;
 }
 
 /** The search box with its results, or recent files before a search. */
-export function SearchPage({ search, index, roots, semantic, setup, shortcut, onOpen }: Props) {
+export function SearchPage({ search, index, roots, semantic, setup, shortcut, onOpen, notify }: Props) {
   const { query, setQuery, group, setGroup, active, setActive, hits, shownHits, selected, searching, stale, error } = search;
   const searchInput = useRef<HTMLInputElement>(null);
   const resultList = useRef<HTMLUListElement>(null);
@@ -35,13 +38,20 @@ export function SearchPage({ search, index, roots, semantic, setup, shortcut, on
 
   function onSearchKey(event: KeyboardEvent) {
     if (event.nativeEvent.isComposing) return;
+    const input = event.currentTarget as HTMLInputElement;
+    if (event.ctrlKey && event.key.toLowerCase() === "c" && selected && input.selectionStart === input.selectionEnd) {
+      event.preventDefault();
+      void copyFilesWithNotice([selected.path], notify);
+      return;
+    }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
       setActive(i => Math.max(0, Math.min(shownHits.length - 1, i + step)));
     } else if (event.key === "Enter" && selected && !stale) {
       event.preventDefault();
-      onOpen(selected.path, selected.page_number);
+      if (event.ctrlKey) void showInFolder([selected.path], notify);
+      else onOpen(selected.path, selected.page_number);
     } else if (event.key === "Escape" && query) {
       event.preventDefault();
       setQuery("");
@@ -57,7 +67,7 @@ export function SearchPage({ search, index, roots, semantic, setup, shortcut, on
         {searching ? <span className="spinner" role="status" aria-label="Searching" /> : null}
         {query ? (
           <button type="button" className="icon-button" aria-label="Clear search" onClick={() => { setQuery(""); searchInput.current?.focus(); }}><Icon name="close" /></button>
-        ) : shortcut ? <span className="search-shortcut" title="Opens search from any app">{shortcut.join("+")}</span> : null}
+        ) : shortcut ? <span className="search-shortcut" title="Opens search from any app"><Keys keys={shortcut} size="sm" /></span> : null}
       </div>
 
       {query.trim() ? (
@@ -88,13 +98,14 @@ export function SearchPage({ search, index, roots, semantic, setup, shortcut, on
             </div>
           ) : (
             <div className="results">
-              <ul ref={resultList} className={stale ? "hit-list is-stale" : "hit-list"} aria-busy={searching}>
+              <ul ref={resultList} className={stale ? "hit-list is-stale" : "hit-list"} aria-busy={searching}
+                onMouseDown={event => event.preventDefault() /* keep the keyboard in the search box */}>
                 {shownHits.map((hit, i) => (
                   <ResultRow key={`${hit.path}-${hit.chunk_id}-${i}`} hit={hit} active={hit === selected}
                     onSelect={() => setActive(i)} onOpen={() => onOpen(hit.path, hit.page_number)} />
                 ))}
               </ul>
-              <PreviewPane hit={selected} query={query} onOpen={hit => onOpen(hit.path, hit.page_number)} />
+              <PreviewPane hit={selected} query={query} onOpen={hit => onOpen(hit.path, hit.page_number)} notify={notify} />
             </div>
           )}
         </>

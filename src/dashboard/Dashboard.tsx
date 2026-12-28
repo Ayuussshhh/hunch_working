@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAiSetup } from "../ai/useAiSetup";
 import { useSemanticStatus } from "../ai/useSemanticStatus";
 import { openPath, openSpotlight } from "../api/commands";
@@ -34,9 +34,17 @@ export default function Dashboard() {
   const { info, setAutostart, changeShortcut } = useAppInfo();
   const settings = useSettings();
   const [libraryFilter, setLibraryFilter] = useState("");
-  const [openError, setOpenError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("shortcuts");
   const [onboardingStep, setOnboardingStep] = useState<number | null>(() => (onboarding.done() ? null : 0));
+
+  const notify = useCallback((text: string, isError = false) => setNotice({ text, isError }), []);
+  // Good news goes away on its own; a problem stays until dismissed.
+  useEffect(() => {
+    if (!notice || notice.isError) return;
+    const timer = window.setTimeout(() => setNotice(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   function closeOnboarding() {
     onboarding.finish();
@@ -44,12 +52,12 @@ export default function Dashboard() {
   }
 
   async function openFile(path: string, pageNumber?: number | null) {
-    setOpenError(null);
+    setNotice(null);
     try {
       await openPath(path, pageNumber);
     } catch (error) {
       console.error("Open failed", error);
-      setOpenError(`Could not open ${path.split(/[\\/]/).pop()}. It may have been moved or deleted.`);
+      notify(`Could not open ${path.split(/[\\/]/).pop()}. It may have been moved or deleted.`, true);
     }
   }
 
@@ -77,16 +85,16 @@ export default function Dashboard() {
         onAiSettings={() => { setSettingsTab("ai"); setView("settings"); }} onGettingStarted={() => setOnboardingStep(0)} />
 
       <main className="main">
-        {openError ? (
-          <div className="toast" role="alert">
-            {openError}
-            <button type="button" className="icon-button" aria-label="Dismiss" onClick={() => setOpenError(null)}><Icon name="close" /></button>
+        {notice ? (
+          <div className={notice.isError ? "toast is-error" : "toast"} role={notice.isError ? "alert" : "status"}>
+            {notice.text}
+            <button type="button" className="icon-button" aria-label="Dismiss" onClick={() => setNotice(null)}><Icon name="close" /></button>
           </div>
         ) : null}
 
         {view === "search" ? (
           <SearchPage search={search} index={index} roots={settings.settings?.roots ?? []} semantic={semantic} setup={setup}
-            shortcut={info?.shortcut ?? null} onOpen={(path, page) => void openFile(path, page)} />
+            shortcut={info?.shortcut ?? null} onOpen={(path, page) => void openFile(path, page)} notify={notify} />
         ) : view === "library" ? (
           <LibraryPage documents={index.documents} total={index.total} hasMore={index.hasMore} showMore={index.showMore}
             filter={libraryFilter} setFilter={setLibraryFilter} onOpen={path => void openFile(path)} />
