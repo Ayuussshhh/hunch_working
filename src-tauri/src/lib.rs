@@ -97,17 +97,22 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     );
     embeddings::start_in_background();
 
+    let db: database::Db = Arc::new(Mutex::new(conn));
+    app.manage(db.clone());
+    #[cfg(desktop)]
+    shortcuts::register(app.handle())?;
+
+    // Only now, not by Tauri before this function runs: a page asks for the
+    // files, settings and shortcuts as soon as it loads.
+    for window in app.config().app.windows.clone() {
+        tauri::WebviewWindowBuilder::from_config(app.handle(), &window)?.build()?;
+    }
     // Started by Windows at sign-in: wait in the tray until needed.
     if !std::env::args().any(|arg| arg == "--minimized") {
-        if let Some(window) = app.get_webview_window("main") {
-            let _ = window.show();
-            let _ = window.set_focus();
-        }
+        tray::show_main(app.handle());
     }
     tray::create(app.handle())?;
 
-    let db: database::Db = Arc::new(Mutex::new(conn));
-    app.manage(db.clone());
     activity::start_tracker(app.handle().clone(), db);
 
     // Once there is an index, keep it current: watch the folders, and
@@ -122,9 +127,6 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             let _ = index_jobs::spawn_index(handle, flag);
         });
     }
-
-    #[cfg(desktop)]
-    shortcuts::register(app.handle())?;
     Ok(())
 }
 
@@ -154,5 +156,19 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
     // Clicking anywhere else puts the search bar away.
     if matches!(event, tauri::WindowEvent::Focused(false)) && window.label() == "spotlight" {
         let _ = window.hide();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// A window Tauri creates itself loads before `setup` has opened the
+    /// database, and asking for anything then crashes Hunch.
+    #[test]
+    fn windows_are_created_by_setup() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        for window in config["app"]["windows"].as_array().unwrap() {
+            assert_eq!(window["create"], false, "{}", window["label"]);
+        }
     }
 }
