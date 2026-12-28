@@ -12,6 +12,7 @@
 
 mod activity;
 mod app;
+pub mod benchmark;
 mod commands;
 mod database;
 mod embeddings;

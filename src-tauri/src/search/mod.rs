@@ -73,7 +73,8 @@ fn build_fts_query(query: &str) -> Option<String> {
 /// that both retrievers agree on beat one that tops only a single list.
 const RRF_K: f32 = 60.0;
 
-fn ranked_hits(
+/// The ranking itself. An empty `vector` searches by keyword only.
+pub fn ranked_hits(
     conn: &Connection,
     query: &str,
     vector: &[f32],
