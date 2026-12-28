@@ -97,7 +97,7 @@ export default function Dashboard() {
             shortcut={info?.shortcut ?? null} onOpen={(path, page) => void openFile(path, page)} notify={notify} />
         ) : view === "library" ? (
           <LibraryPage documents={index.documents} total={index.total} hasMore={index.hasMore} showMore={index.showMore}
-            filter={libraryFilter} setFilter={setLibraryFilter} onOpen={path => void openFile(path)} />
+            filter={libraryFilter} setFilter={setLibraryFilter} onOpen={path => void openFile(path)} notify={notify} />
         ) : view === "activity" ? (
           <ActivityPage {...activity} />
         ) : view === "system" ? (
