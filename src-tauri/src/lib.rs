@@ -23,7 +23,7 @@ mod settings;
 mod test_support;
 
 use app::index_jobs::{self, IndexingFlag};
-use app::{paths, shortcuts, tray};
+use app::{autostart, paths, shortcuts, tray};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use tauri::Manager;
@@ -116,6 +116,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         tray::show_main(app.handle());
     }
     tray::create(app.handle())?;
+    std::thread::spawn(autostart::repair);
 
     activity::start_tracker(app.handle().clone(), db);
 
