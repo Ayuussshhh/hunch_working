@@ -1,0 +1,92 @@
+search_id,kind,search,right_file,keyword_rank,keyword_top5,hybrid_rank,hybrid_top5,meaning_rank,meaning_top5
+s01,description,how do I get out of my rental contract,file-150,23,file-220;file-136;file-296;file-105;file-055,2,file-296;file-150;file-220;file-105;file-210,1,file-150;file-269;file-335;file-222;file-296
+s02,mixed,landlord returning deposit after moving out,file-150,1,file-150;file-271;file-001;file-013;file-118,1,file-150;file-333;file-210;file-153;file-271,1,file-150;file-296;file-033;file-050;file-222
+s03,description,fix a leaking sink,file-241,not found,file-061;file-171;file-104;file-125;file-142,6,file-261;file-171;file-296;file-255;file-061,1,file-241;file-250;file-261;file-060;file-016
+s04,description,dal recipe,file-232,not found,,1,file-232;file-261;file-305;file-311;file-056,1,file-232;file-261;file-305;file-311;file-056
+s05,description,company trip plans,file-058,not found,,1,file-058;file-104;file-073;file-291;file-039,1,file-058;file-104;file-073;file-291;file-039
+s06,description,problem with my car,file-171,not found,file-232;file-220;file-055;file-105;file-040,1,file-171;file-232;file-158;file-220;file-016,1,file-171;file-158;file-016;file-014;file-247
+s07,description,how long should I take my medicine,file-271,4,file-220;file-223;file-202;file-271,1,file-271;file-223;file-220;file-202;file-311,1,file-271;file-311;file-267;file-150;file-110
+s08,description,candidate who knows databases,file-040,not found,file-264,3,file-020;file-264;file-040;file-145;file-305,2,file-020;file-040;file-145;file-305;file-182
+s09,description,job acceptance letter from the employer,file-020,not found,file-010;file-031;file-049;file-069;file-070,not found,file-137;file-138;file-133;file-140;file-077,1,file-020;file-040;file-121;file-137;file-138
+s10,mixed,Okafor offer letter,file-020,1,file-020,1,file-020;file-025;file-022;file-008;file-225,1,file-020;file-025;file-022;file-008;file-225
+s11,description,what food is dangerous for pets,file-305,not found,file-062;file-098;file-120;file-128;file-156,10,file-269;file-156;file-098;file-128;file-224,1,file-305;file-271;file-311;file-046;file-290
+s12,description,plant care while I am on holiday,file-136,not found,file-220;file-058;file-269;file-305;file-223,5,file-058;file-305;file-006;file-261;file-136,1,file-136;file-105;file-271;file-058;file-063
+s13,description,family history notes,file-028,not found,file-005;file-022;file-099;file-104;file-125,not found,file-017;file-178;file-234;file-141;file-099,1,file-028;file-129;file-311;file-305;file-226
+s14,description,wifi keeps disconnecting,file-269,not found,,1,file-269;file-189;file-153;file-140;file-195,1,file-269;file-189;file-153;file-140;file-195
+s15,description,hand luggage rules for my flight,file-231,2,file-058;file-231;file-220;file-040;file-151,1,file-231;file-220;file-058;file-296;file-250,1,file-231;file-055;file-305;file-311;file-202
+s16,description,insurance company said no,file-250,not found,file-005;file-021;file-022;file-027;file-082,14,file-126;file-060;file-228;file-027;file-012,1,file-250;file-060;file-038;file-001;file-253
+s17,description,leg workout plan,file-267,7,file-104;file-178;file-017;file-141;file-251,1,file-267;file-017;file-081;file-260;file-116,1,file-267;file-223;file-261;file-260;file-311
+s18,description,newborn sleep diary,file-311,not found,file-328,2,file-328;file-311;file-336;file-222;file-193,1,file-311;file-336;file-222;file-193;file-006
+s19,description,why did revenue go down,file-170,not found,file-231;file-021;file-027;file-082;file-089,1,file-170;file-231;file-021;file-257;file-027,1,file-170;file-257;file-111;file-085;file-065
+s20,description,can people send products back,file-296,1,file-296;file-220;file-040;file-021;file-027,1,file-296;file-150;file-068;file-226;file-143,1,file-296;file-143;file-204;file-209;file-250
+s21,description,office security rules,file-055,not found,file-064;file-084;file-121;file-214;file-256,24,file-033;file-145;file-019;file-029;file-288,1,file-055;file-033;file-105;file-150;file-019
+s22,description,notes about the school play,file-264,not found,file-005;file-022;file-099;file-167;file-176,not found,file-099;file-100;file-017;file-234;file-041,1,file-264;file-041;file-100;file-039;file-091
+s23,description,how to make concrete,file-261,not found,file-028;file-231;file-241;file-006;file-020,3,file-241;file-028;file-261;file-231;file-267,1,file-261;file-267;file-232;file-328;file-116
+s24,description,diary entry about public speaking,file-220,not found,file-005;file-022;file-099;file-104;file-125,not found,file-017;file-025;file-100;file-316;file-335,1,file-220;file-091;file-017;file-316;file-225
+s25,description,how much holiday do I get,file-105,not found,file-220;file-296;file-055;file-271,1,file-105;file-220;file-139;file-296;file-055,1,file-105;file-139;file-229;file-266;file-046
+s26,mixed,paid leave carry over March,file-105,1,file-105;file-257;file-231;file-020,1,file-105;file-257;file-020;file-287;file-153,1,file-105;file-287;file-153;file-118;file-159
+s27,description,biology homework about plants and light,file-219,1,file-219;file-276;file-005;file-022;file-099,1,file-219;file-276;file-017;file-116;file-088,1,file-219;file-136;file-261;file-305;file-018
+s28,description,"when is the rent due, Spanish contract",file-048,not found,file-028;file-276;file-062;file-098;file-120,not found,file-156;file-062;file-024;file-012;file-060,2,file-150;file-048;file-262;file-156;file-217
+s29,description,French hotel free cancellation,file-061,not found,file-058,2,file-058;file-061;file-105;file-100;file-222,1,file-061;file-105;file-100;file-222;file-150
+s30,exact,verify_token,file-304,1,file-304,1,file-304;file-314;file-072;file-155;file-071,1,file-304;file-314;file-072;file-155;file-071
+s31,description,code that checks if a login is valid,file-304,not found,file-271;file-313;file-250;file-269;file-219,36,file-072;file-086;file-071;file-144;file-133,6,file-072;file-144;file-086;file-314;file-133
+s32,description,function that tries again after a failure,file-328,not found,file-271;file-219;file-250;file-061;file-171,not found,file-077;file-137;file-271;file-049;file-140,1,file-328;file-275;file-077;file-126;file-137
+s33,description,query for people who have not paid,file-257,3,file-264;file-220;file-257;file-105;file-271,1,file-257;file-128;file-263;file-062;file-012,1,file-257;file-318;file-186;file-217;file-148
+s34,mixed,Brightline logo colour,file-278,1,file-278;file-098;file-085;file-113;file-117,1,file-278;file-085;file-098;file-131;file-117,1,file-278;file-337;file-131;file-085;file-303
+s35,mixed,Harrow Dental requirements,file-213,1,file-213;file-062;file-035;file-043;file-101,1,file-213;file-035;file-107;file-062;file-145,1,file-213;file-107;file-145;file-035;file-315
+s36,mixed,Priya comments on the report,file-006,1,file-006;file-058;file-269;file-305;file-223,1,file-006;file-019;file-226;file-129;file-036,1,file-006;file-226;file-316;file-091;file-335
+s37,mixed,Tomas passport documents needed,file-151,1,file-151,1,file-151;file-231;file-305;file-055;file-022,1,file-151;file-231;file-305;file-055;file-022
+s38,mixed,what could go wrong with Kestrel,file-313,1,file-313;file-232;file-231;file-040;file-264,1,file-313;file-278;file-232;file-254;file-127,1,file-313;file-254;file-127;file-332;file-076
+s39,mixed,Elm Street road works,file-280,1,file-280,1,file-280;file-153;file-287;file-003;file-027,1,file-280;file-153;file-287;file-003;file-027
+s40,mixed,Vantis boiler red light,file-276,1,file-276;file-219;file-232,1,file-276;file-219;file-232;file-122;file-216,1,file-276;file-122;file-216;file-253;file-049
+s41,mixed,marathon long run week 9,file-223,1,file-223;file-136;file-261;file-143;file-007,1,file-223;file-146;file-064;file-261;file-007,1,file-223;file-267;file-095;file-091;file-146
+s42,mixed,Lisbon tram tips,file-202,1,file-202,1,file-202;file-100;file-335;file-241;file-091,1,file-202;file-100;file-335;file-241;file-091
+s43,exact,invoice 2408,file-024,1,file-024;file-062;file-098;file-120;file-128,1,file-024;file-263;file-018;file-062;file-080,1,file-024;file-266;file-281;file-080;file-109
+s44,exact,invoice 1175,file-308,1,file-308;file-062;file-098;file-120;file-128,1,file-308;file-079;file-117;file-113;file-075,2,file-117;file-308;file-113;file-079;file-112
+s45,exact,invoice 7383,file-274,1,file-274;file-062;file-098;file-120;file-128,1,file-274;file-263;file-018;file-045;file-012,1,file-274;file-078;file-045;file-263;file-308
+s46,exact,invoice 5614,file-194,1,file-194;file-062;file-098;file-120;file-128,1,file-194;file-062;file-063;file-038;file-060,1,file-194;file-063;file-281;file-216;file-148
+s47,exact,invoice 1367,file-035,1,file-035;file-062;file-098;file-120;file-128,1,file-035;file-263;file-012;file-067;file-120,1,file-035;file-067;file-187;file-109;file-263
+s48,exact,8315,file-258,1,file-258,1,file-258;file-215;file-085;file-337;file-018,7,file-215;file-085;file-337;file-018;file-211
+s49,exact,2044,file-266,1,file-266,1,file-266;file-144;file-256;file-044;file-161,1,file-266;file-144;file-256;file-044;file-161
+s50,exact,1864,file-174,1,file-174,1,file-174;file-067;file-288;file-259;file-194,1,file-174;file-067;file-288;file-259;file-194
+s51,exact,please find the invoice with the number 2712,file-185,1,file-185;file-232;file-040;file-264;file-213,1,file-185;file-062;file-112;file-263;file-012,14,file-270;file-279;file-327;file-112;file-262
+s52,exact,please find the invoice with the number 7177,file-253,1,file-253;file-232;file-040;file-264;file-213,1,file-253;file-062;file-117;file-109;file-203,1,file-253;file-277;file-203;file-217;file-227
+s53,exact,ERR_409,file-228,1,file-228,1,file-228;file-010;file-016;file-155;file-090,1,file-228;file-010;file-016;file-155;file-090
+s54,exact,ERR_134,file-275,1,file-275,1,file-275;file-004;file-138;file-133;file-013,1,file-275;file-004;file-138;file-133;file-013
+s55,exact,ERR_801,file-147,1,file-147,1,file-147;file-010;file-082;file-071;file-072,1,file-147;file-010;file-082;file-071;file-072
+s56,exact,ERR_821,file-287,1,file-287,1,file-287;file-021;file-082;file-153;file-027,1,file-287;file-021;file-082;file-153;file-027
+s57,exact,ERR_480,file-122,1,file-122,1,file-122;file-049;file-147;file-016;file-228,1,file-122;file-049;file-147;file-016;file-228
+s58,exact,what does error ERR_644 mean,file-086,1,file-086,1,file-086;file-144;file-314;file-089;file-014,2,file-144;file-086;file-314;file-089;file-014
+s59,exact,what does error ERR_317 mean,file-046,1,file-046,1,file-046;file-319;file-286;file-090;file-287,1,file-046;file-319;file-286;file-090;file-287
+s60,exact,what does error ERR_409 mean,file-228,1,file-228,1,file-228;file-016;file-010;file-090;file-155,1,file-228;file-016;file-010;file-090;file-155
+s61,exact,order 13419,file-015,1,file-015;file-002;file-007;file-011;file-023,1,file-015;file-037;file-032;file-127;file-023,1,file-015;file-139;file-127;file-175;file-179
+s62,exact,order 30630,file-132,1,file-132;file-002;file-007;file-011;file-015,1,file-132;file-032;file-103;file-042;file-076,1,file-132;file-332;file-103;file-302;file-143
+s63,exact,order 84499,file-299,1,file-299;file-002;file-007;file-011;file-015,1,file-299;file-007;file-015;file-042;file-011,1,file-299;file-209;file-124;file-139;file-184
+s64,exact,order 85370,file-114,1,file-114;file-002;file-007;file-011;file-015,1,file-114;file-037;file-064;file-076;file-002,1,file-114;file-209;file-076;file-064;file-084
+s65,exact,where is my order 44326,file-254,1,file-254;file-257;file-220;file-002;file-007,1,file-254;file-032;file-121;file-007;file-103,1,file-254;file-211;file-256;file-332;file-293
+s66,exact,where is my order 54602,file-092,1,file-092;file-257;file-220;file-002;file-007,1,file-092;file-032;file-149;file-064;file-007,1,file-092;file-149;file-302;file-209;file-214
+s67,exact,where is my order 14166,file-056,1,file-056;file-257;file-220;file-002;file-007,1,file-056;file-007;file-015;file-076;file-121,1,file-056;file-121;file-143;file-115;file-160
+s68,check,water drips from the faucet all night,file-241,6,file-055;file-305;file-058;file-250;file-136,2,file-250;file-241;file-305;file-060;file-085,1,file-241;file-250;file-060;file-276;file-305
+s69,check,what should I pack for the plane,file-231,not found,file-220;file-040;file-151;file-269;file-250,9,file-151;file-296;file-025;file-220;file-113,1,file-231;file-267;file-058;file-305;file-039
+s70,check,why was my claim turned down,file-250,1,file-250;file-220;file-010;file-071;file-072,1,file-250;file-137;file-155;file-138;file-220,1,file-250;file-013;file-001;file-171;file-118
+s71,check,what is the policy for returning a purchase,file-296,2,file-250;file-296;file-267;file-271;file-261,1,file-296;file-250;file-012;file-224;file-060,1,file-296;file-150;file-332;file-209;file-204
+s72,check,tips for the gym,file-267,not found,file-040;file-151;file-269;file-250;file-062,8,file-269;file-025;file-083;file-045;file-102,1,file-267;file-136;file-271;file-305;file-223
+s73,check,who is allowed in the building,file-055,not found,file-264;file-031;file-049;file-069;file-070,9,file-305;file-077;file-140;file-250;file-028,1,file-055;file-305;file-105;file-280;file-153
+s74,check,how is the baby doing,file-311,1,file-311;file-031;file-049;file-069;file-070,1,file-311;file-077;file-016;file-070;file-090,1,file-311;file-006;file-016;file-090;file-147
+s75,check,a story about my grandmother,file-028,37,file-220;file-104;file-125;file-142;file-178,2,file-220;file-028;file-116;file-255;file-141,1,file-028;file-311;file-220;file-280;file-305
+s76,check,which shops did badly this year,file-170,2,file-040;file-170;file-021;file-027;file-082,1,file-170;file-228;file-040;file-257;file-021,1,file-170;file-257;file-159;file-153;file-068
+s77,check,what do I need for a new passport,file-151,1,file-151;file-213;file-220;file-271;file-055,1,file-151;file-116;file-180;file-123;file-055,1,file-151;file-222;file-231;file-121;file-167
+s78,check,the heating is not working and there is a red light,file-276,1,file-276;file-219;file-232;file-271;file-305,1,file-276;file-126;file-089;file-228;file-305,1,file-276;file-077;file-010;file-122;file-049
+s79,check,how often do I water the plants,file-136,5,file-220;file-055;file-271;file-250;file-136,1,file-136;file-250;file-241;file-271;file-261,1,file-136;file-250;file-018;file-105;file-241
+s80,check,notes from the visit to Portugal,file-202,not found,file-311;file-241;file-028;file-231;file-006,33,file-006;file-099;file-022;file-234;file-311,1,file-202;file-129;file-208;file-225;file-039
+s81,check,things that could delay the project,file-313,1,file-313;file-250;file-219;file-264;file-241,1,file-313;file-129;file-241;file-226;file-039,1,file-313;file-328;file-037;file-226;file-116
+s82,check,is it safe to give my dog fruit,file-305,2,file-241;file-305;file-220;file-269;file-202,1,file-305;file-046;file-014;file-090;file-150,1,file-305;file-311;file-046;file-155;file-153
+s83,check,where is the internet password,file-269,1,file-269;file-257;file-031;file-049;file-069,1,file-269;file-077;file-305;file-195;file-062,1,file-269;file-152;file-305;file-182;file-185
+s84,check,I was nervous but it went well,file-220,1,file-220;file-269;file-202;file-241;file-261,1,file-220;file-261;file-269;file-328;file-129,1,file-220;file-328;file-129;file-126;file-240
+s85,check,when will they repair our street,file-280,1,file-280;file-305;file-028;file-213;file-278,1,file-280;file-060;file-085;file-203;file-248,1,file-280;file-060;file-085;file-248;file-203
+s86,check,what changes did they ask for in the report,file-006,not found,file-213;file-278;file-021;file-027;file-082,21,file-169;file-083;file-102;file-025;file-208,1,file-006;file-237;file-019;file-226;file-169
+s87,check,curry for dinner,file-232,not found,file-058;file-040;file-151;file-062;file-098,14,file-128;file-224;file-062;file-120;file-215,2,file-128;file-232;file-224;file-109;file-194
+s88,check,the customer wants a different logo,file-278,2,file-255;file-278;file-257;file-054;file-068,1,file-278;file-054;file-068;file-255;file-257,1,file-278;file-335;file-185;file-054;file-068
+s89,check,results of the science experiment,file-219,1,file-219;file-105;file-171;file-040;file-280,1,file-219;file-171;file-223;file-276;file-305,1,file-219;file-311;file-261;file-305;file-129
+s90,check,how many days off can I take,file-105,7,file-220;file-296;file-271;file-202;file-241,1,file-105;file-150;file-296;file-271;file-139,1,file-105;file-150;file-328;file-287;file-286
+s91,check,a list of customers who owe us money,file-257,not found,file-296;file-171;file-136;file-267;file-264,2,file-255;file-257;file-296;file-171;file-253,1,file-257;file-253;file-327;file-038;file-283
