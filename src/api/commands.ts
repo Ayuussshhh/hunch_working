@@ -40,9 +40,12 @@ export const cancelAiSetup = () => invoke<void>("cancel_ai_setup");
 export const openSpotlight = () => invoke<void>("open_spotlight_window");
 export const hideSpotlight = () => invoke<void>("hide_spotlight");
 export const resizeSpotlight = (height: number) => invoke<void>("resize_spotlight", { height });
-/** Paste a result into the app Spotlight opened over: its passage, or the file itself. */
-export const pasteHit = (hit: SearchHit, kind: "text" | "file") =>
-  invoke<void>("paste_hit", { kind, chunkId: hit.chunk_id, path: hit.path });
+/** Paste results into the app Spotlight opened over: their passages, or the files themselves. */
+export const pasteHits = (hits: SearchHit[], kind: "text" | "file") =>
+  invoke<void>("paste_hits", { kind, items: hits.map(hit => ({ chunk_id: hit.chunk_id, path: hit.path })) });
+/** Copy files as File Explorer does, to paste into a folder, an email or a chat. */
+export const copyFiles = (paths: string[]) => invoke<void>("copy_files", { paths });
+export const copyText = (text: string) => invoke<void>("copy_text", { text });
 
 // activity.rs, system.rs
 export const getRecentActivity = () => invoke<ActivityEvent[]>("get_recent_activity");

@@ -1,13 +1,16 @@
+import type { MouseEvent } from "react";
 import type { SearchHit } from "../api/types";
 import { FileIcon } from "../components/FileIcon";
 import { folderTrail } from "../lib/format";
 import { highlightSnippet } from "./highlight";
 
 /** One search result, used by both result lists. */
-export function ResultRow({ hit, active, onSelect, onOpen, onHover }: {
+export function ResultRow({ hit, active, picked = false, onSelect, onOpen, onHover }: {
   hit: SearchHit;
   active: boolean;
-  onSelect: () => void;
+  /** One of several picked together. */
+  picked?: boolean;
+  onSelect: (event: MouseEvent) => void;
   onOpen?: () => void;
   onHover?: () => void;
 }) {
@@ -15,13 +18,13 @@ export function ResultRow({ hit, active, onSelect, onOpen, onHover }: {
     <li>
       <button
         type="button"
-        className={active ? "hit is-active" : "hit"}
+        className={`hit${active ? " is-active" : ""}${picked ? " is-picked" : ""}`}
         aria-current={active || undefined}
         onMouseMove={onHover}
         onClick={onSelect}
         onDoubleClick={onOpen}
       >
-        <FileIcon type={hit.file_type} />
+        {picked ? <span className="hit-check" role="img" aria-label="Picked">✓</span> : <FileIcon type={hit.file_type} />}
         <span className="hit-main">
           <span className="hit-top">
             <strong title={hit.name}>{hit.name}</strong>
