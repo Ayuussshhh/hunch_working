@@ -158,6 +158,43 @@ pub fn save(conn: &Connection, settings: Settings) -> Result<Settings, String> {
     Ok(settings)
 }
 
+/// The global shortcuts the user chose, such as "ctrl+alt+h". None is Hunch's
+/// default, and an empty string is off.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct Shortcuts {
+    pub search: Option<String>,
+    pub paste: Option<String>,
+}
+
+pub fn load_shortcuts(conn: &Connection) -> Shortcuts {
+    ensure_table(conn)
+        .and_then(|_| {
+            conn.query_row(
+                "SELECT value FROM settings WHERE key = 'shortcuts'",
+                [],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()
+        })
+        .ok()
+        .flatten()
+        .and_then(|json| serde_json::from_str(&json).ok())
+        .unwrap_or_default()
+}
+
+pub fn save_shortcuts(conn: &Connection, shortcuts: &Shortcuts) -> Result<(), String> {
+    ensure_table(conn).map_err(|e| e.to_string())?;
+    let json = serde_json::to_string(shortcuts).map_err(|e| e.to_string())?;
+    conn.execute(
+        "INSERT INTO settings(key, value) VALUES ('shortcuts', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        params![json],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 fn trim_folder(path: &str) -> String {
     let trimmed = path.trim().trim_end_matches(['\\', '/']);
     // Keep the separator of a drive root: "D:" alone means the current folder on D.
@@ -293,6 +330,18 @@ mod tests {
             root_of(&s, Path::new(r"C:\Users\me\Documents2\a.txt")),
             None
         );
+    }
+
+    #[test]
+    fn remembers_shortcuts() {
+        let conn = Connection::open_in_memory().unwrap();
+        assert_eq!(load_shortcuts(&conn), Shortcuts::default());
+        let chosen = Shortcuts {
+            search: Some("ctrl+alt+h".into()),
+            paste: Some(String::new()),
+        };
+        save_shortcuts(&conn, &chosen).unwrap();
+        assert_eq!(load_shortcuts(&conn), chosen);
     }
 
     #[test]

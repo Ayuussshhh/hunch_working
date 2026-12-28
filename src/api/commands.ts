@@ -2,7 +2,7 @@
 // src-tauri/src/commands. Nothing else in src/ calls `invoke`.
 import { invoke } from "@tauri-apps/api/core";
 import type {
-  ActivityEvent, AppInfo, DocumentRow, FilePreview, IndexState, ProcessInfo, SearchHit, SemanticStatus, Settings, SystemInfo,
+  ActivityEvent, AppInfo, DocumentRow, FilePreview, IndexState, ProcessInfo, SearchHit, SemanticStatus, Settings, SpotlightMode, SystemInfo,
 } from "./types";
 
 // search.rs
@@ -52,3 +52,7 @@ export const getProcessesInfo = () => invoke<ProcessInfo[]>("get_processes_info"
 // app.rs
 export const getAppInfo = () => invoke<AppInfo>("app_info");
 export const setAutostart = (enabled: boolean) => invoke<boolean>("set_autostart", { enabled });
+/** Keys such as "ctrl+alt+h", "" to turn the shortcut off, or null for the default. */
+export const setShortcut = (mode: SpotlightMode, keys: string | null) => invoke<AppInfo>("set_shortcut", { mode, keys });
+/** While true, the global shortcuts are let go, so Settings can listen for new keys. */
+export const recordShortcut = (recording: boolean) => invoke<void>("record_shortcut", { recording });

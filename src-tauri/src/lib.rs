@@ -72,6 +72,8 @@ pub fn run() {
             commands::settings::pick_folder,
             commands::app::app_info,
             commands::app::set_autostart,
+            commands::app::set_shortcut,
+            commands::app::record_shortcut,
             commands::app::quit_app
         ])
         .run(tauri::generate_context!())
@@ -152,6 +154,12 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
         if matches!(window.label(), "main" | "spotlight") && window.hide().is_ok() {
             api.prevent_close();
         }
+    }
+    // Settings lets go of the shortcuts while it listens for new keys. Leaving
+    // the window ends that, whatever the page was doing.
+    #[cfg(desktop)]
+    if matches!(event, tauri::WindowEvent::Focused(false)) && window.label() == "main" {
+        shortcuts::resume(window.app_handle());
     }
     // Clicking anywhere else puts the search bar away.
     if matches!(event, tauri::WindowEvent::Focused(false)) && window.label() == "spotlight" {
