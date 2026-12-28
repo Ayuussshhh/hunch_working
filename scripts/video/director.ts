@@ -115,19 +115,6 @@ function click(text: string, within = "body") {
   [...appDoc().querySelectorAll(`${within} button`)].find((b) => b.textContent?.trim().startsWith(text))?.click();
 }
 
-async function scrollIn(selector: string, to: number, ms: number) {
-  const element = appDoc().querySelector<HTMLElement>(selector);
-  if (!element) return;
-  const from = element.scrollTop;
-  const start = performance.now();
-  while (performance.now() - start < ms) {
-    const t = (performance.now() - start) / ms;
-    element.scrollTop = from + (to - from) * (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-    await wait(16);
-  }
-  element.scrollTop = to;
-}
-
 async function pressKeys(ms: number) {
   const keys = [...card.querySelectorAll("kbd")];
   await wait(900);
@@ -188,13 +175,12 @@ async function play() {
   await wait(600);
 
   // Folders and the watcher.
-  await loadApp("view=dashboard&settings=1&progress=0&ai=ready", 1100, 700, 1.16, 220, [
+  await loadApp("view=dashboard&settings=Folders&progress=0&ai=ready", 1100, 700, 1.16, 220, [
     "Choose the folders it reads",
     "New and changed files are searchable within seconds.",
   ]);
   await wait(2400);
-  await scrollIn(".settings-card", 700, 2800);
-  await wait(2400);
+  await wait(2800);
 
   // Turning on AI search.
   await loadApp("view=dashboard&ai=animate&progress=0", 1100, 700, 1.16, 220, [

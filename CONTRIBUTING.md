@@ -94,9 +94,10 @@ It writes `hunch-demo.mp4` and a poster to `out/`. Copy them to `website/src/ass
 cargo fmt --manifest-path src-tauri/Cargo.toml
 cargo test --manifest-path src-tauri/Cargo.toml
 npx tsc --noEmit
+npm run check:ui
 ```
 
-CI runs the same checks on every pull request.
+CI runs the first three on every pull request. `check:ui` clicks and types through the real UI with sample data (about a minute, in Microsoft Edge); run it when you change anything in `src/`, and add a check for what you built.
 
 Tests that need the model or sample media are marked `#[ignore]`. If you change the embedding or media code, run them with the model folder and the reference vectors from the Python pipeline:
 
