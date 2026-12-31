@@ -6,7 +6,7 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 
 ## [Unreleased]
 
-## [1.1.7] - 2026-12-28
+## [1.1.7] - 2026-12-31
 
 ### Added
 - **Choose your own shortcuts.** In **Settings > Shortcuts**, click the keys and press the ones you want, for searching and for pasting. Hunch tells you if another app already has them. You can also turn a shortcut off, or go back to the default.
