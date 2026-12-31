@@ -21,6 +21,10 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 - The installer has Hunch's own look. It still installs for your account only, so it needs no administrator password.
 - The program file is now `hunch.exe`, so it is easy to recognise in Task Manager. It was `files.exe`.
 
+### Fixed
+- **One damaged file no longer stops indexing.** A PDF that Hunch's reader could not handle ended indexing for good: every file after it was never searchable, and Pause and Resume did nothing. Such a file is now read with Windows' text recognition instead, and the rest carry on. After updating, Hunch reads the files it had missed.
+- **Resume always resumes.** It shows progress at once, and looks for changed files if nothing was waiting.
+
 ## [1.1.6] - 2026-12-22
 
 ### Added

@@ -2,7 +2,7 @@
 //! Closing the window keeps Hunch running here, so the shortcut and the folder
 //! watcher keep working.
 
-use super::index_jobs::emit_index_state;
+use super::index_jobs;
 use super::spotlight::{self, SpotlightMode};
 use crate::indexer::PAUSED;
 use std::sync::atomic::Ordering;
@@ -51,9 +51,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             "search" => spotlight::show(app, SpotlightMode::Search),
             "open" => show_main(app),
             "pause" => {
-                let paused = !PAUSED.load(Ordering::SeqCst);
-                PAUSED.store(paused, Ordering::SeqCst);
-                emit_index_state(app);
+                index_jobs::set_paused(app, !PAUSED.load(Ordering::SeqCst));
             }
             "settings" => {
                 show_main(app);

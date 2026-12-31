@@ -2,6 +2,7 @@
 
 use super::text::chunk_plain_text;
 use super::{ocr_enabled, TextChunk};
+use crate::indexer::guarded;
 use crate::platform::winmedia;
 use std::fs;
 use std::path::Path;
@@ -14,7 +15,13 @@ const SCANNED_PAGE_CHARS: usize = 40;
 
 /// Text of a PDF: its own text layer, and for scanned pages, what Windows OCR reads.
 pub fn extract(path: &str) -> Result<Vec<TextChunk>, String> {
-    let chunks = extract_pdf_text(path)?;
+    let bytes = fs::read(path).map_err(|e| format!("pdf read {path}: {e}"))?;
+    if bytes.len() < 5 || !bytes.starts_with(b"%PDF") {
+        return Err(format!("pdf {path}: not a PDF (bad header)"));
+    }
+    // A damaged PDF can crash the reader. Treat it as scanned then: Windows can
+    // often still show its pages, and OCR reads them.
+    let chunks = guarded(|| extract_pdf_text(&bytes)).unwrap_or_default();
     let readable: usize = chunks
         .iter()
         .map(|c| c.content.chars().filter(|ch| ch.is_alphanumeric()).count())
@@ -62,13 +69,8 @@ fn scanned_placeholder(path: &str) -> TextChunk {
     )
 }
 
-fn extract_pdf_text(path: &str) -> Result<Vec<TextChunk>, String> {
-    let bytes = fs::read(path).map_err(|e| format!("pdf read {path}: {e}"))?;
-    if bytes.len() < 5 || !bytes.starts_with(b"%PDF") {
-        return Err(format!("pdf {path}: not a PDF (bad header)"));
-    }
-
-    if let Ok(pages) = pdf_extract::extract_text_from_mem_by_pages(&bytes) {
+fn extract_pdf_text(bytes: &[u8]) -> Result<Vec<TextChunk>, String> {
+    if let Ok(pages) = pdf_extract::extract_text_from_mem_by_pages(bytes) {
         let mut out = Vec::new();
         for (i, page) in pages.into_iter().enumerate() {
             let content = page.trim().to_string();
@@ -82,9 +84,9 @@ fn extract_pdf_text(path: &str) -> Result<Vec<TextChunk>, String> {
         }
     }
 
-    let text = match pdf_extract::extract_text_from_mem(&bytes) {
+    let text = match pdf_extract::extract_text_from_mem(bytes) {
         Ok(t) if !t.trim().is_empty() => t,
-        _ => salvage_pdf_strings(&bytes),
+        _ => salvage_pdf_strings(bytes),
     };
 
     if text.trim().is_empty() {

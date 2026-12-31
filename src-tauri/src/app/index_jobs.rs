@@ -50,6 +50,17 @@ pub fn emit_index_state(app: &tauri::AppHandle) {
     let _ = app.emit("index-state", state);
 }
 
+/// Pause or resume indexing. Resuming also starts a run if none was waiting, so
+/// whatever changed meanwhile is read and pressing Resume always does something.
+pub fn set_paused(app: &tauri::AppHandle, paused: bool) {
+    let was_paused = indexer::PAUSED.swap(paused, Ordering::SeqCst);
+    emit_index_state(app);
+    let flag = app.state::<Arc<IndexingFlag>>().inner().clone();
+    if was_paused && !paused && !flag.running.load(Ordering::SeqCst) {
+        let _ = spawn_index(app.clone(), flag);
+    }
+}
+
 /// Watch the chosen folders (or stop, if watching is off) and report changes.
 pub fn restart_watcher(app: &tauri::AppHandle, settings: &settings::Settings) {
     let handle = app.clone();
@@ -78,13 +89,15 @@ pub fn spawn_index(app: tauri::AppHandle, flag: Arc<IndexingFlag>) -> Result<(),
 
     std::thread::spawn(move || loop {
         indexer::lower_thread_priority();
-        let result = (|| -> Result<IndexReport, String> {
+        // Whatever goes wrong, this run must end: `running` would otherwise stay
+        // set, and nothing could start indexing again.
+        let result = indexer::guarded(|| -> Result<IndexReport, String> {
             let conn = database::open_connection(app.state::<PathBuf>().inner())
                 .map_err(|e| e.to_string())?;
             indexer::index_machine_with_progress(&conn, |progress: IndexProgress| {
                 let _ = app.emit("index-progress", progress);
             })
-        })();
+        });
 
         let again = flag.again.swap(false, Ordering::SeqCst);
         if !again {
