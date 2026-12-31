@@ -1,18 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
-
-export interface SearchHit {
-  chunk_id: number | null;
-  path: string;
-  name: string;
-  snippet: string;
-  line_start: number | null;
-  line_end: number | null;
-  page_number: number | null;
-  slide_number: number | null;
-  file_type: string;
-  location: string;
-}
+import { searchFiles } from "../api/commands";
+import type { SearchHit } from "../api/types";
 
 // A slow model load can outlast many keystrokes. Keep only the newest waiting query.
 export function useFileSearch(query: string, revision = 0) {
@@ -34,7 +22,7 @@ export function useFileSearch(query: string, revision = 0) {
     async function search() {
       running.current = true;
       try {
-        const hits = await invoke<SearchHit[]>("search_files", { query: key });
+        const hits = await searchFiles(key);
         if (current) setResult({ key, revision, hits });
       } catch (error) {
         if (current) setResult({ key, revision, hits: [], error: String(error) });
