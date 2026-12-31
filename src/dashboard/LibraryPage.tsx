@@ -1,4 +1,5 @@
 import type { DocumentRow } from "../api/types";
+import type { Notify } from "../files/FileActions";
 import { FileTable } from "./FileTable";
 
 interface Props {
@@ -10,9 +11,10 @@ interface Props {
   filter: string;
   setFilter: (filter: string) => void;
   onOpen: (path: string) => void;
+  notify: Notify;
 }
 
-export function LibraryPage({ documents, total, hasMore, showMore, filter, setFilter, onOpen }: Props) {
+export function LibraryPage({ documents, total, hasMore, showMore, filter, setFilter, onOpen, notify }: Props) {
   const rows = documents.filter(doc =>
     doc.path.toLowerCase().includes(filter.trim().toLowerCase()));
 
@@ -23,7 +25,7 @@ export function LibraryPage({ documents, total, hasMore, showMore, filter, setFi
         <input type="text" className="field" value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filter by name or folder" aria-label="Filter the library" />
       </header>
       <div className="table-wrap">
-        <FileTable rows={rows} onOpen={onOpen}
+        <FileTable rows={rows} onOpen={onOpen} notify={notify}
           empty={documents.length ? "No file in this list matches." : "Nothing here yet. Update the index to fill the library."} />
         {hasMore ? (
           <button type="button" className="btn-ghost show-more" onClick={showMore}>Show more files</button>

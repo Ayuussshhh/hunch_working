@@ -15,9 +15,9 @@ Free · Open source · Runs offline on your PC · Windows 10 and 11
 
 **[Download for Windows](https://github.com/Keystones-Lab/hunch/releases/latest)** · [Website](https://hunch.ayushhh.me) · [Paste into AI tools](https://hunch.ayushhh.me/paste-into-ai) · [Changelog](https://hunch.ayushhh.me/changelog) · [Good first issues](https://github.com/Keystones-Lab/hunch/labels/good%20first%20issue)
 
-<a href="https://hunch.ayushhh.me/paste-into-ai"><img src="docs/media/hunch-paste-demo.gif" alt="In an AI chat, Ctrl+Shift+Space opens Hunch; typing &quot;refund policy&quot; finds the company policy, Enter pastes its passage into a reply to a customer, and in a job-application chat, Shift+Enter attaches the whole résumé PDF." width="820"></a>
+<a href="https://hunch.ayushhh.me/paste-into-ai"><img src="docs/media/hunch-paste-demo.gif" alt="In an AI chat, Alt+Shift+Space opens Hunch; typing &quot;refund policy&quot; finds the company policy, Enter pastes its passage into a reply to a customer, and in a job-application chat, Shift+Enter attaches the whole résumé PDF." width="820"></a>
 
-<sub>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any text box, describe the file, press <kbd>Enter</kbd>.</sub>
+<sub>Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any text box, describe the file, press <kbd>Enter</kbd>.</sub>
 
 </div>
 
@@ -26,7 +26,9 @@ Free · Open source · Runs offline on your PC · Windows 10 and 11
 | Press | What happens |
 |---|---|
 | <kbd>Ctrl</kbd> + <kbd>Win</kbd> + <kbd>Space</kbd> | **Search.** Describe the file in your own words, or type an exact word or number. Hunch looks *inside* your documents, PDFs, spreadsheets, slides, screenshots, photos and recordings. <kbd>Enter</kbd> opens it. |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> | **Paste** (new in 1.1.6). Press it in the message box of ChatGPT, Claude, Codex, an email or any app. Find what you need and <kbd>Enter</kbd> pastes the matching passage where you were typing; <kbd>Shift</kbd> + <kbd>Enter</kbd> attaches the whole file. |
+| <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> | **Paste.** Press it in the message box of ChatGPT, Claude, Codex, an email or any app. Find what you need and <kbd>Enter</kbd> pastes the matching passage where you were typing; <kbd>Shift</kbd> + <kbd>Enter</kbd> attaches the whole file. <kbd>Tab</kbd> picks several results to paste together. |
+
+Prefer other keys? Change both in **Settings > Shortcuts**.
 
 Search by meaning uses Google's EmbeddingGemma 2, running inside Hunch on your own PC. No account, no cloud, no telemetry: only what you choose to paste leaves your computer.
 
@@ -118,9 +120,15 @@ Closing the dashboard keeps Hunch in the notification area, so Spotlight and the
 
 ### Shortcuts
 
-**Search: Ctrl + Windows + Space** (or **Alt + Space** if another app took it). A search bar opens over whatever you are doing. **Enter** opens a result and **Ctrl+Enter** shows it in its folder.
+**Search: Ctrl + Windows + Space** (or **Alt + Space** if another app took it). A search bar opens over whatever you are doing. **Enter** opens a result and **Ctrl+Enter** shows it in its folder. **Ctrl+C** copies the file.
 
-**Paste: Ctrl + Shift + Space** (or **Ctrl + Alt + Space**). Press it while you type in any app, such as ChatGPT, Claude, Codex or an email. A small search bar opens right at the text box. Find what you need and press **Enter**: the passage is pasted where you were typing. **Shift+Enter** pastes the whole file instead, so apps that take files attach it, and **Alt+Enter** opens it. Your clipboard is put back afterwards if it held text.
+**Paste: Alt + Shift + Space** (or **Ctrl + Shift + Space** if another app took it). Press it while you type in any app, such as ChatGPT, Claude, Codex or an email. A small search bar opens right at the text box. Find what you need and press **Enter**: the passage is pasted where you were typing. **Shift+Enter** pastes the whole file instead, so apps that take files attach it, and **Alt+Enter** opens it. Your clipboard is put back afterwards if it held text.
+
+**Several at once: Tab.** In the paste bar, press **Tab** on each result you need. You can search again in between; your picks stay. **Enter** then pastes all the passages, each under its file's name, and **Shift+Enter** pastes the files.
+
+**Your own keys.** In **Settings > Shortcuts**, click the keys and press the ones you want. Hunch tells you if another app already has them. You can also turn a shortcut off.
+
+**Files, not only text.** In the main window, click to select a file and Ctrl+click or Shift+click to select more. Then copy the files (**Ctrl+C**) into a folder, an email or a chat, copy their paths, or show them in their folders.
 
 **Esc**, or clicking anywhere else, closes the bar. If no shortcut registers, choose **Search** in the tray menu.
 

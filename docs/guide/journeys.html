@@ -43,7 +43,7 @@
       </li>
       <li>That connection is wrapped in <code>Mutex</code> and <code>Arc</code> and given to Tauri with <code>manage</code>.</li>
       <li><code>start_tracker</code> spawns the activity thread. It will sleep 750 ms before the first sample.</li>
-      <li>The shortcut plugin is installed. The first free shortcut among Ctrl+Win+Space, Ctrl+Shift+Space, and Alt+Space is registered.</li>
+      <li>The shortcut plugin is installed. The search and paste shortcuts are registered: the user's own if they chose any, otherwise the first free default of each.</li>
       <li>Tauri creates the <code>main</code> window (visible) and the <code>spotlight</code> window (hidden). Both load the frontend.</li>
       <li>In each webview, <code>main.tsx</code> reads the label. Main renders <code>App</code>. Spotlight renders <code>SpotlightWindow</code>, which is invisible because the window is hidden. Its React tree still mounts.</li>
       <li><code>App</code>’s mount effect fires four loads and two intervals:

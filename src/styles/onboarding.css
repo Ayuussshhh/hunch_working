@@ -1,7 +1,4 @@
 /* First-run setup, settings and the AI search panel. */
-.keys, .keys-item { display: inline-flex; align-items: center; gap: 8px; }
-.keys kbd { font: 14px var(--sans); min-width: 52px; padding: 8px 12px; text-align: center; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
-.keys-plus { color: var(--muted); }
 
 .ai-card { padding: 14px 16px; margin-top: 16px; border: 1px solid var(--line); border-radius: 4px; }
 .ai-card .progress { margin-top: 10px; }
@@ -12,7 +9,7 @@
 
 .onboarding { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: var(--scrim); }
 .onboarding-card { width: min(540px, 100%); max-height: calc(100vh - 48px); overflow: auto; padding: 18px 24px 20px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: var(--shadow); }
-.onboarding-top, .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.onboarding-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .onboarding-step { color: var(--muted); font-size: 12px; }
 .onboarding-skip { appearance: none; border: 0; background: none; padding: 4px 0; color: var(--muted); font-size: 12px; }
 .onboarding-skip:hover { color: var(--ink); text-decoration: underline; }
@@ -33,11 +30,29 @@
 .onboarding-keys { margin: 24px 0 18px; }
 .onboarding-keys.is-done kbd { border-color: var(--signal); }
 
-.settings-card { width: min(620px, 100%); }
+.onboarding-hint { margin-top: 12px; }
+.settings-body { flex: 1; min-height: 0; overflow: auto; padding: 20px 20px 32px; }
+.settings-body > * { max-width: 660px; }
+.settings-body > .ai-card { margin-top: 0; }
+.settings-body h3 { margin-bottom: 2px; }
+.settings-lead { margin-bottom: 8px; color: var(--muted); }
+.settings-subhead { margin-top: 24px; }
+.shortcut { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.shortcut-text { min-width: 0; }
+.shortcut-text strong { display: block; font-weight: 600; }
+.shortcut-text span { display: block; font-size: 12px; color: var(--muted); }
+.shortcut-text .shortcut-error { margin-top: 4px; color: var(--crit); }
+.shortcut-controls { flex: none; display: grid; justify-items: end; gap: 4px; }
+.shortcut-keys { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 176px; height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--panel); }
+.shortcut-keys:hover { background: var(--hover); }
+.shortcut-keys.is-recording { border-color: var(--signal); outline: 1px solid var(--signal); color: var(--muted); }
+.shortcut-links { display: flex; gap: 12px; min-height: 18px; }
+.key-list { margin: 6px 0 0; }
+.key-list div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.key-list dt { color: var(--ink-2); }
+.key-list dd { margin: 0; color: var(--muted); }
 .settings-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .settings-section h3 { margin-bottom: 2px; }
-.settings-section .ai-card { margin: 0; padding: 0; border: 0; }
-.settings-section .ai-card h3 { font-weight: 400; }
 .settings-muted { color: var(--muted); font-size: 12px; }
 .settings-version { margin-top: 14px; }
 .settings-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
@@ -49,6 +64,7 @@
 .settings-toggle input:checked::after { background: var(--on-signal); transform: translateX(18px); }
 
 .folder-editor { margin-top: 10px; }
+.settings-body .folder-list { max-height: none; }
 .folder-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
 .folder-list li { display: flex; align-items: center; gap: 10px; padding: 4px 6px 4px 12px; }
 .folder-list li + li { border-top: 1px solid var(--line); }

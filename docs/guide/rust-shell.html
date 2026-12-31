@@ -150,7 +150,7 @@
           <li><code>activity::start_tracker(app.handle().clone(), db)</code>. The tracker thread starts before the windows finish showing.</li>
           <li>A comment records that auto-index on launch is intentionally not done.</li>
           <li>On desktop only (<code>#[cfg(desktop)]</code>): build the global shortcut plugin with a handler. The handler, on <code>ShortcutState::Pressed</code>, calls <code>show_spotlight_only</code>. The shortcut argument is ignored (<code>_shortcut</code>), so whichever shortcut was registered does the same thing.</li>
-          <li>Try to register, in order, <code>ctrl+super+space</code> (Ctrl+Win+Space), <code>ctrl+shift+space</code>, <code>alt+space</code>. The first Ok wins and the loop breaks. Failures are printed. If all three fail, it prints that you must use the in-app path. The in-app header button is commented out, so the remaining in-app path is Ctrl+K / Ctrl+Shift+Space while the dashboard is focused.</li>
+          <li><code>app/shortcuts.rs</code> registers two shortcuts, one for search and one for paste: the user’s own from Settings, or the first free default. Failures are printed. If one cannot be registered, Settings shows it as off; Ctrl+K in the dashboard and Search in the tray menu still work.</li>
         </ol>
       </li>
       <li><code>invoke_handler</code> with the twelve commands listed on the <a href="ipc.html">invoke page</a>.</li>

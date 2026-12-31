@@ -1,18 +1,18 @@
 //! The search bar's window: where it opens, in which mode, and how tall it is.
 
 use crate::platform::paste;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use tauri::{Emitter, Manager};
 
 /// What the search bar is for: finding and opening a file, or finding
 /// something to paste into the app the user is typing in.
-#[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub enum SpotlightMode {
-    /// Ctrl+Win+Space: Enter opens the result.
+    /// Enter opens the result.
     Search,
-    /// Ctrl+Shift+Space: opens at the text box, and Enter pastes the result there.
+    /// Opens at the text box, and Enter pastes the result there.
     Paste,
 }
 

@@ -6,6 +6,21 @@ To release, run `node scripts/release.mjs <version>`. It turns **Unreleased** in
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-31
+
+### Added
+- **Choose your own shortcuts.** In **Settings > Shortcuts**, click the keys and press the ones you want, for searching and for pasting. Hunch tells you if another app already has them. You can also turn a shortcut off, or go back to the default.
+- **Paste several results at once.** In the paste search bar, press **Tab** to pick each result you need, across as many searches as you like. **Enter** pastes all the passages, each under its file's name. **Shift+Enter** pastes the files themselves.
+- **Copy files straight from Hunch.** Ctrl+C on a result copies the file, ready to paste into a folder, an email or a chat. The preview has **Copy file** and **Copy path** too.
+- **Select several files** in results and in the Library with Ctrl+click and Shift+click, then copy them, copy their paths or show them in their folders.
+
+### Changed
+- **The paste shortcut is now Alt + Shift + Space.** Ctrl + Shift + Space is used by code editors, Word and Excel, so it is only a fallback. To keep it, set it in Settings.
+- **Settings is a page of its own**, with sections for shortcuts, folders, indexing, AI search and general options, instead of one long window.
+- In the Library and Recently indexed, one click selects a file and a double-click opens it, as in File Explorer.
+- The installer has Hunch's own look. It still installs for your account only, so it needs no administrator password.
+- The program file is now `hunch.exe`, so it is easy to recognise in Task Manager. It was `files.exe`.
+
 ## [1.1.6] - 2026-12-22
 
 ### Added
