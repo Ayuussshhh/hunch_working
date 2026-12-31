@@ -1,0 +1,92 @@
+search_id,kind,search,right_file
+s01,description,how do I get out of my rental contract,file-150
+s02,mixed,landlord returning deposit after moving out,file-150
+s03,description,fix a leaking sink,file-241
+s04,description,dal recipe,file-232
+s05,description,company trip plans,file-058
+s06,description,problem with my car,file-171
+s07,description,how long should I take my medicine,file-271
+s08,description,candidate who knows databases,file-040
+s09,description,job acceptance letter from the employer,file-020
+s10,mixed,Okafor offer letter,file-020
+s11,description,what food is dangerous for pets,file-305
+s12,description,plant care while I am on holiday,file-136
+s13,description,family history notes,file-028
+s14,description,wifi keeps disconnecting,file-269
+s15,description,hand luggage rules for my flight,file-231
+s16,description,insurance company said no,file-250
+s17,description,leg workout plan,file-267
+s18,description,newborn sleep diary,file-311
+s19,description,why did revenue go down,file-170
+s20,description,can people send products back,file-296
+s21,description,office security rules,file-055
+s22,description,notes about the school play,file-264
+s23,description,how to make concrete,file-261
+s24,description,diary entry about public speaking,file-220
+s25,description,how much holiday do I get,file-105
+s26,mixed,paid leave carry over March,file-105
+s27,description,biology homework about plants and light,file-219
+s28,description,"when is the rent due, Spanish contract",file-048
+s29,description,French hotel free cancellation,file-061
+s30,exact,verify_token,file-304
+s31,description,code that checks if a login is valid,file-304
+s32,description,function that tries again after a failure,file-328
+s33,description,query for people who have not paid,file-257
+s34,mixed,Brightline logo colour,file-278
+s35,mixed,Harrow Dental requirements,file-213
+s36,mixed,Priya comments on the report,file-006
+s37,mixed,Tomas passport documents needed,file-151
+s38,mixed,what could go wrong with Kestrel,file-313
+s39,mixed,Elm Street road works,file-280
+s40,mixed,Vantis boiler red light,file-276
+s41,mixed,marathon long run week 9,file-223
+s42,mixed,Lisbon tram tips,file-202
+s43,exact,invoice 2408,file-024
+s44,exact,invoice 1175,file-308
+s45,exact,invoice 7383,file-274
+s46,exact,invoice 5614,file-194
+s47,exact,invoice 1367,file-035
+s48,exact,8315,file-258
+s49,exact,2044,file-266
+s50,exact,1864,file-174
+s51,exact,please find the invoice with the number 2712,file-185
+s52,exact,please find the invoice with the number 7177,file-253
+s53,exact,ERR_409,file-228
+s54,exact,ERR_134,file-275
+s55,exact,ERR_801,file-147
+s56,exact,ERR_821,file-287
+s57,exact,ERR_480,file-122
+s58,exact,what does error ERR_644 mean,file-086
+s59,exact,what does error ERR_317 mean,file-046
+s60,exact,what does error ERR_409 mean,file-228
+s61,exact,order 13419,file-015
+s62,exact,order 30630,file-132
+s63,exact,order 84499,file-299
+s64,exact,order 85370,file-114
+s65,exact,where is my order 44326,file-254
+s66,exact,where is my order 54602,file-092
+s67,exact,where is my order 14166,file-056
+s68,check,water drips from the faucet all night,file-241
+s69,check,what should I pack for the plane,file-231
+s70,check,why was my claim turned down,file-250
+s71,check,what is the policy for returning a purchase,file-296
+s72,check,tips for the gym,file-267
+s73,check,who is allowed in the building,file-055
+s74,check,how is the baby doing,file-311
+s75,check,a story about my grandmother,file-028
+s76,check,which shops did badly this year,file-170
+s77,check,what do I need for a new passport,file-151
+s78,check,the heating is not working and there is a red light,file-276
+s79,check,how often do I water the plants,file-136
+s80,check,notes from the visit to Portugal,file-202
+s81,check,things that could delay the project,file-313
+s82,check,is it safe to give my dog fruit,file-305
+s83,check,where is the internet password,file-269
+s84,check,I was nervous but it went well,file-220
+s85,check,when will they repair our street,file-280
+s86,check,what changes did they ask for in the report,file-006
+s87,check,curry for dinner,file-232
+s88,check,the customer wants a different logo,file-278
+s89,check,results of the science experiment,file-219
+s90,check,how many days off can I take,file-105
+s91,check,a list of customers who owe us money,file-257

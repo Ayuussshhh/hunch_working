@@ -99,6 +99,8 @@ $env:HUNCH_MODEL_DIR = "C:\models\embeddinggemma-2-onnx"
 cargo test --release --manifest-path src-tauri/Cargo.toml --lib -- --ignored
 ```
 
+If you change how search ranks results, run the benchmark in [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and commit the new `benchmark/results.csv`, so the pull request shows which searches got better or worse.
+
 UI changes: include a screenshot in the pull request. `scripts/screenshots/README.md` shows how to render any screen with sample data, without indexing your own files.
 
 ## Branches and commits
