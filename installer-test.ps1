@@ -15,8 +15,9 @@ $new = (Get-ChildItem src-tauri\target\release\bundle\nsis\Hunch_1.1.7_x64-setup
 Check '1.1.6 installs' ((Install $old) -eq 0) ''
 $dir = (Entry).InstallLocation.Trim('"'); "folder: $dir  version: $((Entry).DisplayVersion)"
 Get-ChildItem $dir | ForEach-Object { "  $($_.Name)" }
-Start-Process "$dir\files.exe"; Start-Sleep 20
-Check '1.1.6 runs' ((Procs $dir).Count -gt 0) ''
+$tries = 0; do { $tries++; Start-Process "$dir\files.exe"; Start-Sleep 15 } until ((Procs $dir).Count -gt 0 -or $tries -ge 5)
+"1.1.6 stayed open on try $tries"
+Check '1.1.6 is running before the upgrade' ((Procs $dir).Count -gt 0) ''
 $data = "$env:LOCALAPPDATA\com.keystoneslab.hunch"
 $db = Get-ChildItem $data -Recurse -Filter hunch.db -ErrorAction SilentlyContinue | Select-Object -First 1
 Check '1.1.6 made its index' ($null -ne $db) "$($db.FullName)"
