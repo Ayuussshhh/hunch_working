@@ -72,6 +72,23 @@ What this says:
 - Hybrid beats keyword search, and finds every exact number, code and name.
 - **Hybrid does worse than meaning alone on descriptions.** It has the right file in the first five for 36 of 53 (`description` and `check`), against 52. Any word of a search may match, so common words such as "for" and "notes" bring in files that have nothing to do with it. This is a weakness in Hunch's ranking that we want to fix.
 
+## Searches an average can hide
+
+A better average can still lose single searches. This lists every search whose right file leaves or enters the first five between two modes:
+
+```powershell
+node scripts/benchmark-changes.mjs meaning hybrid
+```
+
+It only reads `benchmark/results.csv`, so it needs neither Windows nor the AI model. Add a path at the end to read another results file.
+
+| From | To | Lost | Gained |
+|---|---|---|---|
+| keyword | hybrid | 0 | 17 |
+| meaning | hybrid | 16 | 2 |
+
+The 16 are all descriptions (`description` and `check`). The 2 are exact numbers.
+
 ## Limits
 
 - The files are short, invented and in plain text. Long documents, PDFs, spreadsheets and pictures may behave differently.
@@ -82,7 +99,6 @@ What this says:
 
 All of this is open in [#76](https://github.com/Keystones-Lab/hunch/issues/76). Comment there before you start.
 
-- A list of every search whose right file drops out of the first five between two modes, which averages can hide
 - About 1,000 real, freely licensed files, with a script that downloads them
 - Searches that describe pictures
 - The same searches in Windows Search and other tools
