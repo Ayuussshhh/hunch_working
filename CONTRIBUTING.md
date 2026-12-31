@@ -116,11 +116,19 @@ UI changes: include a screenshot in the pull request. `scripts/screenshots/READM
 3. The Release workflow builds the installers and creates a **draft** GitHub release with the changelog section as its notes. Install it on a clean PC, then click **Publish**.
 4. Publishing rebuilds the website, so the download button and changelog page update. See `docs/MICROSOFT_STORE.md` for the Store submission.
 
-## Good first issues
+## Find something to work on
 
-Look for the `good first issue` label. Areas where help is especially welcome:
+[Start here](https://github.com/Keystones-Lab/hunch/issues/77) lists the open tasks. Small ones have the [good first issue](https://github.com/Keystones-Lab/hunch/labels/good%20first%20issue) label, bigger ones [help wanted](https://github.com/Keystones-Lab/hunch/labels/help%20wanted). Each says which files to start in and when it is done.
 
-- More file types: `.xlsx`, `.epub`, `.odt`, `.rtf`
+1. Comment on the issue, so two people don't do the same work.
+2. Fork the repository and make a branch from `main`.
+3. Open the pull request against `main` of **Keystones-Lab/hunch**, not against another fork. A draft is fine.
+
+Not sure about something? Ask in the issue.
+
+Areas where help is especially welcome:
+
+- More file types: `.epub`, `.odt`, `.rtf`, `.heic`
 - Faster first index on laptops (batching, GPU through DirectML)
 - Better snippets for long passages
 - macOS and Linux support

@@ -146,7 +146,9 @@ Hunch is your personal map of what’s on your computer and what you’ve been d
 
 ## Contributing
 
-Hunch is young, and there is plenty of room to shape it. Every kind of help counts:
+Hunch is young, and there is plenty of room to shape it. New here? **[Start with this issue](https://github.com/Keystones-Lab/hunch/issues/77)**: it lists what is open, from small first tasks to bigger pieces.
+
+Every kind of help counts:
 
 - **Try it and tell us what broke or what you missed.** Open an [issue](https://github.com/Keystones-Lab/hunch/issues/new/choose); the templates ask for what we need.
 - **Pick up a [good first issue](https://github.com/Keystones-Lab/hunch/labels/good%20first%20issue).** Each one says which file to start in and when it is done.
@@ -154,6 +156,10 @@ Hunch is young, and there is plenty of room to shape it. Every kind of help coun
 - **Improve the docs or the website**, which live in this repository under [`docs/`](docs) and [`website/`](website).
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build Hunch, how the code is organised (Rust and Tauri for the engine, React for the windows) and what CI checks. A development build keeps its own empty index, so cloning and running the project never touches your own files' index or anyone else's data. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+### Thank you
+
+[Everyone who has contributed code](https://github.com/Keystones-Lab/hunch/graphs/contributors) helps make Hunch better. The first pull request from outside the project came from [@danielfullsite](https://github.com/danielfullsite), who added the [list of searches that averages can hide](docs/BENCHMARKS.md#searches-an-average-can-hide).
 
 ## License
 

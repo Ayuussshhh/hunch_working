@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: I want to contribute
+    url: https://github.com/Keystones-Lab/hunch/issues/77
+    about: Open tasks for new contributors, from small first ones to bigger pieces.
