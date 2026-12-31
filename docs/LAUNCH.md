@@ -1,15 +1,15 @@
-# Hunch launch plan (1.1.6: paste into AI tools)
+# Hunch launch plan (1.1.7: paste into AI tools)
 
 The goal is users, then GitHub stars, suggestions and contributors, in that order. Stars follow people who used the app and liked it. Four rules:
 
-1. **Lead with the paste moment, not the technology.** In ChatGPT, press Ctrl+Shift+Space, type "refund policy", press Enter, and the policy's exact wording is in the message box. Nobody else does this on Windows. Search by meaning is the reason it works, so it comes second.
+1. **Lead with the paste moment, not the technology.** In ChatGPT, press Alt+Shift+Space, type "refund policy", press Enter, and the policy's exact wording is in the message box. Nobody else does this on Windows. Search by meaning is the reason it works, so it comes second.
 2. **Say private, free and open source in the first line.** That is what developer communities share.
 3. **Launch in one focused week, one channel a day,** and reply to every comment the same day.
 4. **Never fake activity.** No bought stars, no friends posting as "users", no sock-puppet comments. Communities detect it and it gets the project banned. Real issues from real users are worth more.
 
 ## Before launch (checklist)
 
-- [ ] Install the 1.1.6 draft release on a clean Windows PC, test both shortcuts, then **Publish** it on GitHub. Until a release is public, the site's Download button points to the repo.
+- [ ] Install the 1.1.7 draft release on a clean Windows PC, test both shortcuts, then **Publish** it on GitHub. Until a release is public, the site's Download button points to the repo.
 - [ ] Rebuild and redeploy the website after publishing, so Download points at the installer.
 - [ ] Record the 20-second paste GIF (script below) and put it at the top of the README in place of the screenshot.
 - [ ] Repo settings: description, website and topics. `scratchpad/create-issues.ps1` does this with `gh`.
@@ -28,7 +28,7 @@ Record real screens with OBS at 1080p. Use real files, not mock-ups: people noti
 | Time | On screen |
 |---|---|
 | 0–3s | ChatGPT open, drafting a reply to a customer: "Base the reply on our policy: " |
-| 3–6s | Press Ctrl+Shift+Space: the bar opens under the cursor |
+| 3–6s | Press Alt+Shift+Space: the bar opens under the cursor |
 | 6–10s | Type "refund policy" → *Refund policy 2026.docx* with its matching line |
 | 10–12s | Press Enter: the text appears in the ChatGPT box |
 | 12–16s | In Claude, "tailor my résumé to this role": Shift+Enter attaches Resume.pdf |
@@ -54,7 +54,7 @@ Post as yourself and say plainly that you built it. Change the wording to your o
 
 **Text:**
 
-> I kept doing the same thing ten times a day: switch to Explorer, find a file, open it, copy a paragraph, switch back to ChatGPT, paste. Hunch makes that one step. Press Ctrl+Shift+Space in any text box, type what you remember ("our refund policy", "notes on the Q3 budget"), and Enter pastes the matching passage where you were typing. Shift+Enter pastes the whole file instead, so chat apps attach it.
+> I kept doing the same thing ten times a day: switch to Explorer, find a file, open it, copy a paragraph, switch back to ChatGPT, paste. Hunch makes that one step. Press Alt+Shift+Space in any text box, type what you remember ("our refund policy", "notes on the Q3 budget"), and Enter pastes the matching passage where you were typing. Shift+Enter pastes the whole file instead, so chat apps attach it.
 >
 > It finds things by meaning, not just file names: EmbeddingGemma runs locally through ONNX Runtime, SQLite FTS5 handles exact words, and Reciprocal Rank Fusion merges the two. It reads Word, PDF, Excel, slides, code, and also images, audio and video.
 >
@@ -72,7 +72,7 @@ Stay in the thread for the first 3 hours. Answer technical questions in detail; 
 
 **Text:**
 
-> Feeding context to LLMs was my bottleneck, so I built this. In any text box (ChatGPT, Claude, LM Studio, Open WebUI, VS Code) press Ctrl+Shift+Space, describe what you need, press Enter, and the matching passage is pasted. It runs EmbeddingGemma 300M locally through ONNX Runtime with a hybrid BM25 + vector index in SQLite. Nothing leaves the PC.
+> Feeding context to LLMs was my bottleneck, so I built this. In any text box (ChatGPT, Claude, LM Studio, Open WebUI, VS Code) press Alt+Shift+Space, describe what you need, press Enter, and the matching passage is pasted. It runs EmbeddingGemma 2 locally through ONNX Runtime with a hybrid BM25 + vector index in SQLite. Nothing leaves the PC.
 >
 > Windows only for now. Questions about the setup are welcome: chunking, why RRF instead of re-ranking, how I kept indexing light (it used to eat RAM on large JSON files; now it caps text per file and indexes at background priority).
 >
@@ -88,7 +88,7 @@ Lead with the technical lessons. Three short sections (finding the caret in any 
 
 **Title:** Free tool: press one shortcut in ChatGPT to paste text from any file on your PC
 
-> No more dragging files in. Ctrl+Shift+Space in the message box, type what the file was about, Enter. It pastes the passage, or the whole file with Shift+Enter. Free and open source; it runs offline and uploads nothing. Windows 10/11. [GIF] https://hunch.ayushhh.me/paste-into-ai
+> No more dragging files in. Alt+Shift+Space in the message box, type what the file was about, Enter. It pastes the passage, or the whole file with Shift+Enter. Free and open source; it runs offline and uploads nothing. Windows 10/11. [GIF] https://hunch.ayushhh.me/paste-into-ai
 
 Read each subreddit's rules first. Some only allow self-promotion on a set weekday or in a megathread.
 
@@ -96,7 +96,7 @@ Read each subreddit's rules first. Some only allow self-promotion on a set weekd
 
 > I got tired of dragging files into ChatGPT.
 >
-> So now I press Ctrl+Shift+Space in the chat box, type "refund policy", and hit Enter. The exact clause is pasted.
+> So now I press Alt+Shift+Space in the chat box, type "refund policy", and hit Enter. The exact clause is pasted.
 >
 > It searches by meaning, offline, with Google's EmbeddingGemma. Free and open source for Windows.
 >
@@ -109,7 +109,7 @@ Tag @googledevs and @GoogleDeepMind on X: the Gemma team reshares community proj
 
 - **Name:** Hunch
 - **Tagline (60 chars):** Paste any file into ChatGPT with one shortcut, offline
-- **Description:** Press Ctrl+Shift+Space in any text box, describe the file or passage you need, and Enter pastes it. Hunch searches your Word files, PDFs, spreadsheets, photos and recordings by meaning, on your PC. Free and open source for Windows.
+- **Description:** Press Alt+Shift+Space in any text box, describe the file or passage you need, and Enter pastes it. Hunch searches your Word files, PDFs, spreadsheets, photos and recordings by meaning, on your PC. Free and open source for Windows.
 - **First comment:** why you built it, what is next, a direct question ("Which apps should it paste into better?").
 - Gallery: the GIF, the spotlight screenshot, `website/src/assets/og-paste.png`.
 
@@ -135,7 +135,7 @@ Each is free and takes 10–20 minutes. They are where people looking for a tool
 
 ```powershell
 winget install wingetcreate
-wingetcreate new https://github.com/Keystones-Lab/hunch/releases/download/v1.1.6/Hunch_1.1.6_x64-setup.exe
+wingetcreate new https://github.com/Keystones-Lab/hunch/releases/download/v1.1.7/Hunch_1.1.7_x64-setup.exe
 # Package id: KeystonesLab.Hunch, publisher: Keystones Lab, licence: Apache-2.0
 # then answer yes to "submit a pull request"
 ```

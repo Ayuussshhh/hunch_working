@@ -15,7 +15,7 @@ const ai = params.get("ai") ?? "ready";
 const onboard = params.get("onboard");
 const fresh = params.get("docs") === "0";
 // Open Settings over the dashboard.
-const showSettings = params.get("settings") === "1";
+const settingsTab = params.get("settings");
 if (onboard === null) localStorage.setItem("hunch.onboarded", "1");
 else localStorage.removeItem("hunch.onboarded");
 const BACKSLASH = String.fromCharCode(92);
@@ -113,9 +113,17 @@ const activity = ([
 }));
 
 let downloadStarted = 0;
+let info = {
+  version: "1.1.7", shortcut: ["Ctrl", "Win", "Space"], paste_shortcut: ["Alt", "Shift", "Space"] as string[] | null,
+  shortcut_custom: false, paste_shortcut_custom: false, autostart: true, ai_installed: ai !== "setup",
+};
+/** What the UI asked Rust to do, for scripts/check-ui.mjs. */
+const calls: [string, unknown][] = [];
+Object.assign(window, { hunchCalls: calls });
 mockWindows(view === "spotlight" ? "spotlight" : "main");
 mockIPC((cmd, args) => {
   const a = (args ?? {}) as Record<string, string>;
+  calls.push([cmd, args]);
   switch (cmd) {
     case "search_files": return results[a.query] ?? [];
     case "preview_file": {
@@ -133,7 +141,13 @@ mockIPC((cmd, args) => {
     case "setup_ai": downloadStarted = Date.now(); return null;
     case "list_documents": return fresh ? [] : docs;
     case "document_count": return fresh ? 0 : 5812;
-    case "app_info": return { version: "0.2.0", shortcut: ["Ctrl", "Win", "Space"], autostart: true, ai_installed: ai !== "setup" };
+    case "app_info": return info;
+    case "set_shortcut": {
+      if (a.keys === "ctrl+c") throw "Apps use Ctrl+C themselves. Add Alt, Shift or Win.";
+      const keys = a.keys === "" ? null : a.keys?.split("+").map((key) => key[0].toUpperCase() + key.slice(1)) ?? ["Alt", "Shift", "Space"];
+      info = { ...info, paste_shortcut: keys, paste_shortcut_custom: a.keys !== null };
+      return info;
+    }
     case "set_autostart": return (args as { enabled: boolean }).enabled;
     case "get_index_roots": return settings.roots;
     case "get_settings": return settings;
@@ -161,7 +175,13 @@ async function start() {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, query);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }
-    if (showSettings) void emit("open-settings", null);
+    if (settingsTab) {
+      void emit("open-settings", null);
+      setTimeout(() => [...document.querySelectorAll<HTMLButtonElement>("[role=tab]")].find((b) => b.textContent === settingsTab)?.click(), 100);
+    }
+    // Opened with the paste shortcut, over this app.
+    const target = params.get("paste");
+    if (target) void emit("spotlight-shown", { mode: "paste", target });
     const tab = params.get("tab");
     if (tab) [...document.querySelectorAll<HTMLButtonElement>(".nav-item")].find((b) => b.textContent === tab)?.click();
     // Walk the first-run setup forward to the requested step.

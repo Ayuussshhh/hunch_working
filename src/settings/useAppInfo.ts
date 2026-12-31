@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import * as api from "../api/commands";
-import type { AppInfo } from "../api/types";
+import type { AppInfo, SpotlightMode } from "../api/types";
+
+/** Set a shortcut: keys such as "ctrl+alt+h", "" for off, null for the default.
+ *  Resolves to what went wrong, or null. */
+export type ChangeShortcut = (mode: SpotlightMode, keys: string | null) => Promise<string | null>;
 
 /** Version, shortcuts and start at sign-in. */
 export function useAppInfo() {
@@ -23,5 +27,14 @@ export function useAppInfo() {
     }
   }, []);
 
-  return { info, reload, setAutostart };
+  const changeShortcut = useCallback<ChangeShortcut>(async (mode, keys) => {
+    try {
+      setInfo(await api.setShortcut(mode, keys));
+      return null;
+    } catch (error) {
+      return String(error);
+    }
+  }, []);
+
+  return { info, reload, setAutostart, changeShortcut };
 }

@@ -1,10 +1,6 @@
 //! Starting, pausing and following indexing.
 
-use crate::app::index_jobs::{
-    emit_index_state, index_state_of, spawn_index, IndexState, IndexingFlag,
-};
-use crate::indexer;
-use std::sync::atomic::Ordering;
+use crate::app::index_jobs::{self, index_state_of, spawn_index, IndexState, IndexingFlag};
 use std::sync::Arc;
 use tauri::State;
 
@@ -24,7 +20,6 @@ pub fn index_state(app: tauri::AppHandle) -> IndexState {
 
 #[tauri::command]
 pub fn set_paused(app: tauri::AppHandle, paused: bool) -> IndexState {
-    indexer::PAUSED.store(paused, Ordering::SeqCst);
-    emit_index_state(&app);
+    index_jobs::set_paused(&app, paused);
     index_state_of(&app)
 }

@@ -144,7 +144,7 @@ function render(t){
     st.innerHTML=`<div class="end" style="opacity:${v};transform:scale(${.97+.03*v})">
       <div class="logo"><img src="hunch.svg">Hunch</div>
       <h2>Your files, pasted into <span>any AI chat</span>.</h2>
-      <div class="k"><kbd>Ctrl</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>Space</kbd></div>
+      <div class="k"><kbd>Alt</kbd><span>+</span><kbd>Shift</kbd><span>+</span><kbd>Space</kbd></div>
       <div class="pill"><span>Free</span><span>Open source</span><span>Runs offline</span><span>Windows 10 &amp; 11</span></div>
       <div class="meta"><span><b>hunch.ayushhh.me</b></span><span>github.com/Keystones-Lab/hunch</span></div></div>`;
     // fade the window out underneath
@@ -183,15 +183,15 @@ function render(t){
     <div class="chat">${msgs}</div>
     <div class="composer">${chip}${comp}<div class="send">${SEND}</div></div></div>`;
 
-  const s1=spot(t,3.05,"refund policy",3.6,HITS1,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",7.6);
-  const s2=spot(t,12.55,"my resume",13.05,HITS2,"Enter to paste this passage into Google Chrome","Shift+Enter for the whole file",15.0);
+  const s1=spot(t,3.05,"refund policy",3.6,HITS1,"Enter to paste this passage into Google Chrome","Tab to pick several, Shift+Enter for the whole file",7.6);
+  const s2=spot(t,12.55,"my resume",13.05,HITS2,"Enter to paste this passage into Google Chrome","Tab to pick several, Shift+Enter for the whole file",15.0);
 
-  const k=keys(t,2.75,["Ctrl","Shift","Space"],"")+keys(t,7.45,["Enter"],"pastes the passage")
-        +keys(t,12.25,["Ctrl","Shift","Space"],"")+keys(t,14.85,["Shift","Enter"],"attaches the whole file");
+  const k=keys(t,2.75,["Alt","Shift","Space"],"")+keys(t,7.45,["Enter"],"pastes the passage")
+        +keys(t,12.25,["Alt","Shift","Space"],"")+keys(t,14.85,["Shift","Enter"],"attaches the whole file");
 
   const cap=caption(t,[
     [0.15,2.4,'Need something from your files in an AI chat?'],
-    [2.55,4.4,'Press <span>Ctrl + Shift + Space</span> where you type'],
+    [2.55,4.4,'Press <span>Alt + Shift + Space</span> where you type'],
     [4.6,7.2,'Describe it. Hunch finds it <span>by meaning</span>.<small>Searches your PC, offline. Nothing is uploaded.</small>'],
     [7.5,9.9,'<span>Enter</span> pastes the exact passage'],
     [10.5,14.6,'Applying for a job? Attach your résumé.<small>Same shortcut, then Shift + Enter for the whole file.</small>'],

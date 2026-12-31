@@ -24,7 +24,7 @@ mod settings;
 mod test_support;
 
 use app::index_jobs::{self, IndexingFlag};
-use app::{paths, shortcuts, tray};
+use app::{autostart, paths, shortcuts, tray};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use tauri::Manager;
@@ -63,7 +63,9 @@ pub fn run() {
             commands::spotlight::open_spotlight_window,
             commands::spotlight::hide_spotlight,
             commands::spotlight::resize_spotlight,
-            commands::spotlight::paste_hit,
+            commands::spotlight::paste_hits,
+            commands::spotlight::copy_files,
+            commands::spotlight::copy_text,
             commands::ai::semantic_status,
             commands::ai::start_semantic,
             commands::ai::setup_ai,
@@ -73,6 +75,8 @@ pub fn run() {
             commands::settings::pick_folder,
             commands::app::app_info,
             commands::app::set_autostart,
+            commands::app::set_shortcut,
+            commands::app::record_shortcut,
             commands::app::quit_app
         ])
         .run(tauri::generate_context!())
@@ -98,17 +102,23 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     );
     embeddings::start_in_background();
 
-    // Started by Windows at sign-in: wait in the tray until needed.
-    if !std::env::args().any(|arg| arg == "--minimized") {
-        if let Some(window) = app.get_webview_window("main") {
-            let _ = window.show();
-            let _ = window.set_focus();
-        }
-    }
-    tray::create(app.handle())?;
-
     let db: database::Db = Arc::new(Mutex::new(conn));
     app.manage(db.clone());
+    #[cfg(desktop)]
+    shortcuts::register(app.handle())?;
+
+    // Only now, not by Tauri before this function runs: a page asks for the
+    // files, settings and shortcuts as soon as it loads.
+    for window in app.config().app.windows.clone() {
+        tauri::WebviewWindowBuilder::from_config(app.handle(), &window)?.build()?;
+    }
+    // Started by Windows at sign-in: wait in the tray until needed.
+    if !std::env::args().any(|arg| arg == "--minimized") {
+        tray::show_main(app.handle());
+    }
+    tray::create(app.handle())?;
+    std::thread::spawn(autostart::repair);
+
     activity::start_tracker(app.handle().clone(), db);
 
     // Once there is an index, keep it current: watch the folders, and
@@ -123,9 +133,6 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             let _ = index_jobs::spawn_index(handle, flag);
         });
     }
-
-    #[cfg(desktop)]
-    shortcuts::register(app.handle())?;
     Ok(())
 }
 
@@ -152,8 +159,28 @@ fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
             api.prevent_close();
         }
     }
+    // Settings lets go of the shortcuts while it listens for new keys. Leaving
+    // the window ends that, whatever the page was doing.
+    #[cfg(desktop)]
+    if matches!(event, tauri::WindowEvent::Focused(false)) && window.label() == "main" {
+        shortcuts::resume(window.app_handle());
+    }
     // Clicking anywhere else puts the search bar away.
     if matches!(event, tauri::WindowEvent::Focused(false)) && window.label() == "spotlight" {
         let _ = window.hide();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// A window Tauri creates itself loads before `setup` has opened the
+    /// database, and asking for anything then crashes Hunch.
+    #[test]
+    fn windows_are_created_by_setup() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        for window in config["app"]["windows"].as_array().unwrap() {
+            assert_eq!(window["create"], false, "{}", window["label"]);
+        }
     }
 }

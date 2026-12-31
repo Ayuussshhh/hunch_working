@@ -16,7 +16,7 @@ mod passages;
 mod run;
 pub mod watcher;
 
-pub use control::{lower_thread_priority, PAUSED, RUN_LOCK};
+pub use control::{guarded, lock_run, lower_thread_priority, PAUSED};
 pub use documents::{forget_skipped, list_documents, remove_under};
 pub use files::{list_text_files, media_kind, DocumentsType};
 pub use run::{index_machine_with_progress, sync_path, IndexProgress, IndexReport, SyncResult};
@@ -86,6 +86,114 @@ mod tests {
         .unwrap()
         .content
         .contains("washer"));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// A one-page PDF whose font table crashes the PDF reader.
+    fn crashing_pdf() -> Vec<u8> {
+        let map = "/CMapName /X def 1 beginbfrange <41> <42> <004142> endbfrange ";
+        let page = "BT /F1 12 Tf 72 720 Td (AB) Tj ET";
+        let objects = [
+            "<</Type /Catalog /Pages 2 0 R>>".to_string(),
+            "<</Type /Pages /Kids [3 0 R] /Count 1>>".to_string(),
+            "<</Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources <</Font <</F1 5 0 R>>>>>>".to_string(),
+            format!("<</Length {}>>\nstream\n{page}\nendstream", page.len()),
+            "<</Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 6 0 R>>".to_string(),
+            format!("<</Length {}>>\nstream\n{map}\nendstream", map.len()),
+        ];
+        let mut pdf = "%PDF-1.4\n".to_string();
+        let mut offsets = Vec::new();
+        for (n, object) in objects.iter().enumerate() {
+            offsets.push(pdf.len());
+            pdf += &format!("{} 0 obj\n{object}\nendobj\n", n + 1);
+        }
+        let table = pdf.len();
+        pdf += "xref\n0 7\n0000000000 65535 f \n";
+        for offset in offsets {
+            pdf += &format!("{offset:010} 00000 n \n");
+        }
+        pdf += &format!("trailer\n<</Size 7 /Root 1 0 R>>\nstartxref\n{table}\n%%EOF\n");
+        pdf.into_bytes()
+    }
+
+    #[test]
+    fn a_file_that_crashes_its_reader_does_not_stop_the_run() {
+        let dir = std::env::temp_dir().join(format!("hunch-crash-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a-damaged.pdf"), crashing_pdf()).unwrap();
+        std::fs::write(dir.join("b-notes.txt"), "quarterly budget meeting").unwrap();
+        // The file really crashes the reader; otherwise this proves nothing.
+        assert!(
+            std::panic::catch_unwind(|| pdf_extract::extract_text_from_mem_by_pages(
+                &crashing_pdf()
+            ))
+            .is_err()
+        );
+
+        let conn = fixture();
+        conn.pragma_update(None, "foreign_keys", true).unwrap();
+        let settings = Settings {
+            roots: vec![dir.to_string_lossy().into_owned()],
+            excludes: vec![],
+            watch: false,
+            ocr: false,
+        };
+        let report = run::index_folders(&conn, &settings, |_| {}).unwrap();
+        assert_eq!((report.scanned, report.indexed, report.failed), (2, 2, 0));
+        assert_eq!(search(&conn, "budget", 5).unwrap()[0].name, "b-notes.txt");
+        // The damaged file is still found by name, and is not read again.
+        assert_eq!(
+            search(&conn, "a-damaged", 5).unwrap()[0].name,
+            "a-damaged.pdf"
+        );
+        let again = run::index_folders(&conn, &settings, |_| {}).unwrap();
+        assert_eq!((again.indexed, again.skipped), (0, 2));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_crashed_run_does_not_block_the_next_one() {
+        let crashed = std::thread::spawn(|| {
+            let _running = lock_run();
+            panic!("a crash while indexing");
+        });
+        assert!(crashed.join().is_err());
+        drop(lock_run());
+        let error = guarded::<()>(|| panic!("bad file {}", 7)).unwrap_err();
+        assert!(error.contains("bad file 7"));
+    }
+
+    #[test]
+    fn a_paused_run_continues_when_resumed() {
+        use std::sync::{atomic::Ordering::SeqCst, mpsc};
+        use std::time::Duration;
+        let dir = std::env::temp_dir().join(format!("hunch-pause-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for n in 0..3 {
+            std::fs::write(dir.join(format!("{n}.txt")), "meeting notes").unwrap();
+        }
+        let root = dir.to_string_lossy().into_owned();
+        let (send, phases) = mpsc::channel();
+        PAUSED.store(true, SeqCst);
+        let run = std::thread::spawn(move || {
+            let settings = Settings {
+                roots: vec![root],
+                excludes: vec![],
+                watch: false,
+                ocr: false,
+            };
+            run::index_folders(&fixture(), &settings, |p| {
+                let _ = send.send((p.phase, p.scanned));
+            })
+            .unwrap()
+        });
+        let next = || phases.recv_timeout(Duration::from_secs(10)).unwrap();
+        while next().0 != "paused" {}
+        assert!(phases.recv_timeout(Duration::from_millis(700)).is_err());
+        PAUSED.store(false, SeqCst);
+        // Said at once, before the next file is read, so the window can show it.
+        assert_eq!(next(), ("indexing", 0));
+        assert_eq!(run.join().unwrap().indexed, 3);
         std::fs::remove_dir_all(dir).unwrap();
     }
 

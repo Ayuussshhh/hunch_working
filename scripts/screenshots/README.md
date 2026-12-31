@@ -14,6 +14,6 @@ Renders the real `Dashboard` and `SpotlightWindow` components in a browser, with
    ```
 4. Crop, convert to WebP, and copy into the website's `src/assets/screens/`.
 
-More options: `q` can be any query in `shots.tsx`, `tab=Library|Activity|System` opens another page, `settings=1` opens Settings, `onboard=0..3` shows first-run setup, and `progress=0` hides the indexing progress. For the dark theme, emulate `prefers-color-scheme: dark`.
+More options: `q` can be any query in `shots.tsx`, `tab=Library|Activity|System` opens another page, `settings=Shortcuts|Folders|Indexing|AI search|General` opens that part of Settings, `paste=Claude` shows the search bar pasting into an app, `onboard=0..3` shows first-run setup, and `progress=0` hides the indexing progress. For the dark theme, emulate `prefers-color-scheme: dark`.
 
 The sample files, results and previews are in `shots.tsx`. Keep them to what the app can really return: for example, it does not transcribe recordings.

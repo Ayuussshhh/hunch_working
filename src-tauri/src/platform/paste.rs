@@ -90,6 +90,14 @@ pub fn typing_spot() -> Option<Spot> {
     imp::typing_spot(window)
 }
 
+/// What goes on the clipboard.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Content {
+    Text(String),
+    /// Paths of files, copied as File Explorer does.
+    Files(Vec<String>),
+}
+
 /// Whether the result was pasted into the remembered app, or only copied.
 #[derive(serde::Serialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
@@ -98,18 +106,23 @@ pub enum Outcome {
     Copied,
 }
 
-/// Put `content` (text, or a file's path for [`Kind::File`]) on the clipboard and
+/// Put `content` on the clipboard and
 /// paste it into the remembered window. `hide` puts Spotlight away; it is called
 /// after the other window is brought back, so Windows lets that happen. Without a
 /// window to go back to, the content is only copied.
-pub fn paste(kind: Kind, content: &str, hide: impl FnOnce()) -> Result<Outcome, String> {
+pub fn paste(content: Content, hide: impl FnOnce()) -> Result<Outcome, String> {
     let target = TARGET.lock().ok().and_then(|mut slot| slot.take());
-    imp::paste(kind, content, target.map(|t| t.window), hide)
+    imp::paste(content, target.map(|t| t.window), hide)
+}
+
+/// Put `content` on the clipboard and leave it there.
+pub fn copy(content: Content) -> Result<(), String> {
+    imp::write(&content)
 }
 
 #[cfg(windows)]
 mod imp {
-    use super::{Kind, Outcome};
+    use super::{Content, Outcome};
     use std::time::{Duration, Instant};
     use windows::core::w;
     use windows::Win32::Foundation::{HANDLE, HGLOBAL, HWND};
@@ -240,8 +253,7 @@ mod imp {
     }
 
     pub fn paste(
-        kind: Kind,
-        content: &str,
+        content: Content,
         window: Option<isize>,
         hide: impl FnOnce(),
     ) -> Result<Outcome, String> {
@@ -249,7 +261,7 @@ mod imp {
             .map(|w| HWND(w as *mut core::ffi::c_void))
             .filter(|&w| unsafe { IsWindow(Some(w)).as_bool() });
         let previous = read_text();
-        write(kind, content)?;
+        write(&content)?;
         let Some(window) = window else {
             hide();
             return Ok(Outcome::Copied);
@@ -274,7 +286,7 @@ mod imp {
             // Give the app time to read the clipboard before putting it back.
             std::thread::sleep(Duration::from_millis(900));
             if let Some(text) = previous {
-                let _ = write(Kind::Text, &text);
+                let _ = write(&Content::Text(text));
             }
         });
         Ok(Outcome::Pasted)
@@ -380,16 +392,16 @@ mod imp {
             .collect()
     }
 
-    fn write(kind: Kind, content: &str) -> Result<(), String> {
+    pub fn write(content: &Content) -> Result<(), String> {
         let _open = Clipboard::open()?;
         unsafe {
             EmptyClipboard().map_err(|e| e.to_string())?;
-            match kind {
-                Kind::Text => {
-                    SetClipboardData(CF_UNICODETEXT, Some(global(&utf16z(content))?))
+            match content {
+                Content::Text(text) => {
+                    SetClipboardData(CF_UNICODETEXT, Some(global(&utf16z(text))?))
                         .map_err(|e| e.to_string())?;
                 }
-                Kind::File => {
+                Content::Files(paths) => {
                     // DROPFILES: where the list starts (20 bytes in), a drop
                     // point, and "wide" set, then the paths, each ending in a
                     // zero, and one more zero to end the list.
@@ -397,7 +409,9 @@ mod imp {
                     bytes.extend(20u32.to_le_bytes());
                     bytes.extend([0u8; 12]);
                     bytes.extend(1u32.to_le_bytes());
-                    bytes.extend(utf16z(content));
+                    for path in paths {
+                        bytes.extend(utf16z(path));
+                    }
                     bytes.extend([0u8, 0]);
                     SetClipboardData(CF_HDROP, Some(global(&bytes)?)).map_err(|e| e.to_string())?;
                     // Copy, not move, for apps that paste files into folders.
@@ -414,13 +428,15 @@ mod imp {
 
 #[cfg(not(windows))]
 mod imp {
-    use super::{Kind, Outcome};
+    use super::{Content, Outcome};
+    pub fn write(_content: &Content) -> Result<(), String> {
+        Err("Copying works on Windows only".into())
+    }
     pub fn typing_spot(_window: isize) -> Option<super::Spot> {
         None
     }
     pub fn paste(
-        _kind: Kind,
-        _content: &str,
+        _content: Content,
         _window: Option<isize>,
         _hide: impl FnOnce(),
     ) -> Result<Outcome, String> {

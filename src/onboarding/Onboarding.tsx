@@ -3,21 +3,9 @@ import AiSearchCard from "../ai/AiSearchCard";
 import type { AiSetup } from "../ai/useAiSetup";
 import { onEvent } from "../api/events";
 import type { AppInfo, SemanticStatus } from "../api/types";
+import { Keys } from "../components/Keys";
 import { FolderEditor } from "../settings/FolderEditor";
 import type { SettingsApi } from "../settings/useSettings";
-
-function Keys({ keys, size = "md" }: { keys: string[]; size?: "md" | "lg" }) {
-  return (
-    <span className={`keys keys-${size}`}>
-      {keys.map((key, i) => (
-        <span key={key} className="keys-item">
-          {i > 0 ? <span className="keys-plus" aria-hidden>+</span> : null}
-          <kbd>{key}</kbd>
-        </span>
-      ))}
-    </span>
-  );
-}
 
 interface Props {
   initialStep?: number;
@@ -150,13 +138,14 @@ export default function Onboarding(props: Props) {
                 </p>
                 {pasteShortcut ? (
                   <p className="onboarding-lead">
-                    Typing in ChatGPT, Claude or an email? Press <Keys keys={pasteShortcut} /> there instead, find what you need, and Enter pastes it where you were typing.
+                    Typing in ChatGPT, Claude or an email? Press <Keys keys={pasteShortcut} size="sm" /> there instead, find what you need, and Enter pastes it where you were typing.
                   </p>
                 ) : null}
+                <p className="settings-muted onboarding-hint">Prefer other keys? Change both in Settings.</p>
               </>
             ) : (
               <p className="onboarding-lead">
-                Another app is using Hunch's shortcuts, so open search from the dashboard instead.
+                Another app is using Hunch's shortcut. Choose your own keys in Settings, under Shortcuts.
               </p>
             )}
             <div className="onboarding-actions">

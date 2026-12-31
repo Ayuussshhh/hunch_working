@@ -1,7 +1,7 @@
 //! The two ways files get indexed: a full run over every chosen folder, and
 //! syncing one changed path for the folder watcher.
 
-use super::control::{wait_if_paused, RUN_LOCK};
+use super::control::{guarded, lock_run, wait_if_paused};
 use super::documents::{remove_missing, remove_under, stored_hash};
 use super::files::{list_text_files, path_to_document, read_order, wanted_file};
 use super::passages::{index_document_content, lexical_fingerprint};
@@ -37,18 +37,29 @@ pub struct IndexProgress {
     pub current_path: String,
 }
 
-/// Index every chosen folder: list the files, forget missing ones, then read
-/// what is new or changed.
+/// Index every folder chosen in Settings.
 pub fn index_machine_with_progress<F>(
     conn: &Connection,
+    on_progress: F,
+) -> Result<IndexReport, String>
+where
+    F: FnMut(IndexProgress),
+{
+    let _running = lock_run();
+    index_folders(conn, &settings::load(conn), on_progress)
+}
+
+/// List the files in the folders of `settings`, forget missing ones, then read
+/// what is new or changed. The caller holds the run lock.
+pub fn index_folders<F>(
+    conn: &Connection,
+    settings: &Settings,
     mut on_progress: F,
 ) -> Result<IndexReport, String>
 where
     F: FnMut(IndexProgress),
 {
-    let _running = RUN_LOCK.lock().map_err(|e| e.to_string())?;
-    let settings = settings::load(conn);
-    let filter = Filter::new(&settings);
+    let filter = Filter::new(settings);
     let roots: Vec<PathBuf> = settings.roots.iter().map(PathBuf::from).collect();
     if roots.is_empty() {
         return Err("Choose at least one folder for Hunch to read in Settings.".into());
@@ -92,7 +103,7 @@ where
         total,
         current_path: String::new(),
     });
-    let removed = remove_missing(conn, &settings, &filter, &seen).unwrap_or(0);
+    let removed = remove_missing(conn, settings, &filter, &seen).unwrap_or(0);
 
     // Report at most ~8 times a second, so a fast run of unchanged files does
     // not flood the UI and a run of failing files still shows movement.
@@ -112,7 +123,9 @@ where
     };
 
     for path in paths {
-        wait_if_paused(|| report("paused", indexed, skipped, scanned, &path, true));
+        if wait_if_paused(|| report("paused", indexed, skipped, scanned, &path, true)) {
+            report("indexing", indexed, skipped, scanned, &path, true);
+        }
         scanned += 1;
         let doc = match path_to_document(&path) {
             Ok(d) => d,
@@ -149,7 +162,7 @@ where
         }
 
         report("indexing", indexed, skipped, scanned, &path, false);
-        match index_document_content(conn, &doc, semantic == Some(true)) {
+        match guarded(|| index_document_content(conn, &doc, semantic == Some(true))) {
             Ok(()) => indexed += 1,
             Err(error) => {
                 failed += 1;
@@ -227,7 +240,7 @@ pub fn sync_path(
         if stored.as_deref() == Some(current.as_str()) {
             continue;
         }
-        index_document_content(conn, &doc, semantic)?;
+        guarded(|| index_document_content(conn, &doc, semantic))?;
         result.indexed += 1;
     }
     Ok(result)

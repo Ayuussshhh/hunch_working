@@ -348,7 +348,7 @@ mod tests {
     use super::*;
 
     /// Run with HUNCH_MEDIA (holding screen.png) and HUNCH_VIDEO set. Scanned PDFs
-    /// are read by the app's helper process: `files.exe --ocr-pdf <file> 3`.
+    /// are read by the app's helper process: `hunch.exe --ocr-pdf <file> 3`.
     #[test]
     #[ignore = "needs sample files"]
     fn reads_pictures_pdfs_and_videos() {

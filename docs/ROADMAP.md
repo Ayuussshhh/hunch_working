@@ -10,6 +10,7 @@ No other tool in the comparison has all of these together:
 - **Keyword and meaning in one ranked list**, so codes and descriptions both work in the same box.
 - **Photos, voice notes and videos found by what is in them**, not just their names.
 - **Text in screenshots and scanned PDFs**, with the OCR built into Windows.
+- **Part of the work, not a stop on the way:** press a shortcut where you type, pick one or several results, and their passages or files land there.
 - **Free, open source, offline, no account.**
 
 ## Gaps, by priority
@@ -18,25 +19,27 @@ Each item names the tool that does it today, so we know what "good" looks like.
 
 ### Next release
 
-1. **Excel and more formats** (`.xlsx`, `.xls`, `.odt`, `.ods`, `.rtf`, `.epub`, `.msg`/`.eml`). AnyTXT, Everything 1.5 and Copernic index spreadsheets; it's the most common "why didn't it find it?" gap.
+1. **More formats** (`.odt`, `.rtf`, `.epub`, `.msg`/`.eml`). Excel and `.ods` spreadsheets are done.
 2. **File-name search everywhere, instantly.** Everything lists every name on a drive at once. Hunch matches names only in indexed folders; reading the NTFS file table (or the USN journal) would cover whole drives.
 3. **Filters in the search box:** type, date and folder (`type:pdf`, `after:2026-01`, `in:Documents`). Every power tool has them.
-4. **Open-file actions:** open containing folder, copy path, and drag a result into another app.
+4. **Drag a result into another app.** Copying files, copying paths and showing the folder are done.
+5. **A local MCP server**, so Claude, Cursor and other AI tools can search your files through Hunch, on your PC and only when you allow it.
+6. **Updates from inside the app**, so people don't have to download each version by hand.
 
 ### After that
 
-5. **Explorer integration:** search from File Explorer and Open/Save dialogs, like Listary.
-6. **Outlook and Thunderbird email**, the main reason people pay for Copernic and X1.
-7. **Search inside archives** (`.zip`, `.7z`), like FileLocator Pro.
-8. **Question answering over results:** a short answer with the passage it came from, using a small local model, kept optional and offline.
-9. **Smaller AI download:** offer a quantized text model (about 200 MB) for laptops, with the full model as an upgrade.
+7. **Explorer integration:** search from File Explorer and Open/Save dialogs, like Listary.
+8. **Outlook and Thunderbird email**, the main reason people pay for Copernic and X1.
+9. **Search inside archives** (`.zip`, `.7z`), like FileLocator Pro.
+10. **Question answering over results:** a short answer with the passage it came from, using a small local model, kept optional and offline.
+11. **Smaller AI download:** offer a quantized text model (about 200 MB) for laptops, with the full model as an upgrade.
 
 ### Trust and reach
 
-10. **Signed installer and Microsoft Store listing**, so SmartScreen doesn't warn first-time users.
-11. **Winget package** (`winget install Hunch`).
-12. **Translations** of the app and website.
-13. **Public benchmarks:** index speed, memory, and search quality on a shared sample set, compared with the tools above.
+12. **Signed installer and Microsoft Store listing**, so SmartScreen doesn't warn first-time users.
+13. **Winget package** (`winget install Hunch`).
+14. **Translations** of the app and website.
+15. **Public benchmarks:** index speed, memory, and search quality on a shared sample set, compared with the tools above.
 
 ## How to help
 

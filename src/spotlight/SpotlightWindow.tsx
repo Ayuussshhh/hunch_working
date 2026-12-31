@@ -17,6 +17,11 @@ function pastesAsText(hit: SearchHit) {
   return hit.chunk_id != null && kind !== "image" && kind !== "audio" && kind !== "video";
 }
 
+/** Whether two results are the same passage of the same file. */
+function samePassage(a: SearchHit, b: SearchHit) {
+  return a.path === b.path && a.chunk_id === b.chunk_id;
+}
+
 /** The search bar: only an input until there is something to show, then a short list under it. */
 export default function SpotlightWindow() {
   const [query, setQuery] = useState("");
@@ -24,6 +29,8 @@ export default function SpotlightWindow() {
   const [target, setTarget] = useState<string | null>(null);
   /** "paste" when opened with the paste shortcut: Enter pastes instead of opening. */
   const [mode, setMode] = useState<SpotlightMode>("search");
+  /** Results picked with Tab, kept across searches, to paste together. */
+  const [picked, setPicked] = useState<SearchHit[]>([]);
   const [revision, setRevision] = useState(0);
   const { hits, searching, stale, error } = useFileSearch(query, revision);
   const [active, setActive] = useState(0);
@@ -60,14 +67,29 @@ export default function SpotlightWindow() {
     }
   }
 
-  async function pasteHit(hit: SearchHit, kind: "text" | "file") {
+  async function paste(hits: SearchHit[], kind: "text" | "file") {
     setOpenError(null);
     try {
-      await api.pasteHit(hit, kind);
+      await api.pasteHits(hits, kind);
+      setPicked([]);
     } catch (error) {
       console.error(error);
       setOpenError(String(error));
     }
+  }
+
+  async function copyFiles(hits: SearchHit[]) {
+    setOpenError(null);
+    try {
+      await api.copyFiles(hits.map(hit => hit.path));
+      await hide();
+    } catch (error) {
+      setOpenError(String(error));
+    }
+  }
+
+  function togglePick(hit: SearchHit) {
+    setPicked(now => (now.some(p => samePassage(p, hit)) ? now.filter(p => !samePassage(p, hit)) : [...now, hit]));
   }
 
   useEffect(() => {
@@ -79,6 +101,7 @@ export default function SpotlightWindow() {
       setTarget(shown?.target ?? null);
       setMode(shown?.mode ?? "search");
       setActive(0);
+      setPicked([]);
       setRevision(r => r + 1);
       setOpenError(null);
       // Keep the last search, selected, so typing starts a new one.
@@ -124,23 +147,51 @@ export default function SpotlightWindow() {
         setActive((i) => Math.max(i - 1, 0));
         return;
       }
-      if (event.key === "Enter" && !event.isComposing && hits[active] && !stale) {
+      const hit = stale ? undefined : hits[active];
+      if (event.key === "Tab" && mode === "paste") {
         event.preventDefault();
-        const hit = hits[active];
-        if (event.ctrlKey) void revealHit(hit);
-        else if (event.altKey || mode === "search") void openHit(hit);
+        if (hit) togglePick(hit);
+        return;
+      }
+      const chosen = picked.length > 0 ? picked : hit ? [hit] : [];
+      const input = inputRef.current;
+      if (event.ctrlKey && event.key.toLowerCase() === "c" && chosen.length > 0 && input?.selectionStart === input?.selectionEnd) {
+        event.preventDefault();
+        void copyFiles(chosen);
+        return;
+      }
+      if (event.key === "Enter" && !event.isComposing && chosen.length > 0) {
+        event.preventDefault();
+        if (event.ctrlKey) { if (hit) void revealHit(hit); }
+        else if (event.altKey || mode === "search") { if (hit) void openHit(hit); }
         // Shift+Enter: the whole file, attached where the app takes files.
-        else if (event.shiftKey) void pasteHit(hit, "file");
-        else void pasteHit(hit, pastesAsText(hit) ? "text" : "file");
+        else void paste(chosen, event.shiftKey || !chosen.every(pastesAsText) ? "file" : "text");
       }
     }
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [hits, active, stale, mode]);
+  }, [hits, active, stale, mode, picked]);
 
-  const selected = hits[active];
+  const chosen = picked.length > 0 ? picked : hits[active] ? [hits[active]] : [];
+  const asText = chosen.every(pastesAsText);
+  const what = chosen.length > 1
+    ? `${chosen.length} ${asText ? "passages" : "files"}`
+    : asText ? "this passage" : "the file";
 
   const searched = query.trim() !== "";
+  const footer = (
+    <footer className="spotlight-foot">
+      {openError
+        ? <span className="preview-error" role="alert">{openError}</span>
+        : mode === "paste"
+          ? <span title={`Alt+Enter opens the file. Ctrl+Enter shows it in its folder.${semantic.state === "ready" ? "" : " Keyword search only for now."}`}>
+              Enter to {target ? "paste" : "copy"} {what}{target ? ` into ${target}` : ""}
+            </span>
+          : <span>Enter to open{semantic.state === "ready" ? "" : " (keyword search only for now)"}</span>}
+      <span>{mode === "search" ? "Ctrl+Enter to show in folder" : `Tab to pick ${picked.length > 0 ? "more" : "several"}, Shift+Enter for ${chosen.length > 1 ? "whole files" : "the whole file"}`}</span>
+    </footer>
+  );
+
   return (
     <div ref={panel} className="spotlight" role="dialog" aria-modal="true" aria-label="Search your files">
       <div className="spotlight-input-wrap">
@@ -156,32 +207,33 @@ export default function SpotlightWindow() {
           spellCheck={false}
           autoFocus
         />
+        {picked.length > 0 ? <span className="spotlight-count">{picked.length} picked</span> : null}
         {searching ? <span className="spinner" role="status" aria-label="Searching" /> : null}
       </div>
 
       {searched && hits.length > 0 ? (
         <>
-          <ul ref={resultList} className={stale ? "hit-list is-stale" : "hit-list"} aria-busy={searching}>
+          <ul ref={resultList} className={stale ? "hit-list is-stale" : "hit-list"} aria-busy={searching}
+            onMouseDown={event => event.preventDefault() /* keep the keyboard in the search box */}>
             {hits.map((hit, index) => (
               <ResultRow key={`${hit.path}-${hit.chunk_id}-${index}`} hit={hit} active={index === active}
+                picked={picked.some(p => samePassage(p, hit))}
                 onHover={() => setActive(index)}
-                onSelect={() => void (mode === "paste" ? pasteHit(hit, pastesAsText(hit) ? "text" : "file") : openHit(hit))} />
+                onSelect={event => {
+                  if (mode === "search") void openHit(hit);
+                  else if (event.ctrlKey || picked.length > 0) togglePick(hit);
+                  else void paste([hit], pastesAsText(hit) ? "text" : "file");
+                }} />
             ))}
           </ul>
-          <footer className="spotlight-foot">
-            {openError
-              ? <span className="preview-error" role="alert">{openError}</span>
-              : mode === "paste"
-                ? <span title={`Alt+Enter opens the file. Ctrl+Enter shows it in its folder.${semantic.state === "ready" ? "" : " Keyword search only for now."}`}>
-                    Enter to {target ? "paste" : "copy"} {selected && !pastesAsText(selected) ? "the file" : "this passage"}{target ? ` into ${target}` : ""}
-                  </span>
-                : <span>Enter to open{semantic.state === "ready" ? "" : " (keyword search only for now)"}</span>}
-            <span>{mode === "paste" ? "Shift+Enter for the whole file" : "Ctrl+Enter to show in folder"}</span>
-          </footer>
+          {footer}
         </>
-      ) : searched && !searching ? (
-        <p className="spotlight-note">{error || "No files match. Try describing it another way."}</p>
-      ) : null}
+      ) : (
+        <>
+          {searched && !searching ? <p className="spotlight-note">{error || "No files match. Try describing it another way."}</p> : null}
+          {picked.length > 0 ? footer : null}
+        </>
+      )}
     </div>
   );
 }

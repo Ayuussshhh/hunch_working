@@ -53,9 +53,7 @@ fn apply_changes(database: PathBuf, receive: Receiver<Batch>, on_update: OnUpdat
             *paths.entry(path).or_default() |= new_folder;
         }
         // Wait for a full index to finish; it may already cover these files.
-        let Ok(_running) = indexer::RUN_LOCK.lock() else {
-            continue;
-        };
+        let _running = indexer::lock_run();
         let Ok(conn) = crate::database::open_connection(&database) else {
             continue;
         };

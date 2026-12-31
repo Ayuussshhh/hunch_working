@@ -2,7 +2,7 @@
 // src-tauri/src/commands. Nothing else in src/ calls `invoke`.
 import { invoke } from "@tauri-apps/api/core";
 import type {
-  ActivityEvent, AppInfo, DocumentRow, FilePreview, IndexState, ProcessInfo, SearchHit, SemanticStatus, Settings, SystemInfo,
+  ActivityEvent, AppInfo, DocumentRow, FilePreview, IndexState, ProcessInfo, SearchHit, SemanticStatus, Settings, SpotlightMode, SystemInfo,
 } from "./types";
 
 // search.rs
@@ -40,9 +40,12 @@ export const cancelAiSetup = () => invoke<void>("cancel_ai_setup");
 export const openSpotlight = () => invoke<void>("open_spotlight_window");
 export const hideSpotlight = () => invoke<void>("hide_spotlight");
 export const resizeSpotlight = (height: number) => invoke<void>("resize_spotlight", { height });
-/** Paste a result into the app Spotlight opened over: its passage, or the file itself. */
-export const pasteHit = (hit: SearchHit, kind: "text" | "file") =>
-  invoke<void>("paste_hit", { kind, chunkId: hit.chunk_id, path: hit.path });
+/** Paste results into the app Spotlight opened over: their passages, or the files themselves. */
+export const pasteHits = (hits: SearchHit[], kind: "text" | "file") =>
+  invoke<void>("paste_hits", { kind, items: hits.map(hit => ({ chunk_id: hit.chunk_id, path: hit.path })) });
+/** Copy files as File Explorer does, to paste into a folder, an email or a chat. */
+export const copyFiles = (paths: string[]) => invoke<void>("copy_files", { paths });
+export const copyText = (text: string) => invoke<void>("copy_text", { text });
 
 // activity.rs, system.rs
 export const getRecentActivity = () => invoke<ActivityEvent[]>("get_recent_activity");
@@ -52,3 +55,7 @@ export const getProcessesInfo = () => invoke<ProcessInfo[]>("get_processes_info"
 // app.rs
 export const getAppInfo = () => invoke<AppInfo>("app_info");
 export const setAutostart = (enabled: boolean) => invoke<boolean>("set_autostart", { enabled });
+/** Keys such as "ctrl+alt+h", "" to turn the shortcut off, or null for the default. */
+export const setShortcut = (mode: SpotlightMode, keys: string | null) => invoke<AppInfo>("set_shortcut", { mode, keys });
+/** While true, the global shortcuts are let go, so Settings can listen for new keys. */
+export const recordShortcut = (recording: boolean) => invoke<void>("record_shortcut", { recording });
